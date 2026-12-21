@@ -13,6 +13,12 @@ as an app. The whole game builds into one HTML file.
 ## World
 Landforms follow the real geography of the Deccan: Konkan deltas and dense coastal forest, Sahyadri passes and shola ridges, Maval valleys, dry Deccan and Karnatak scrub. Nine rivers run continuously from spring ponds to the sea, to another river or to a lake, with bridges where roads cross. Trees, rocks, wells, carts and cannons are solid; you stay visible as a silhouette behind them.
 
+## Saves
+Progress autosaves in the browser. It is also written to a folder automatically:
+- **Android app:** `Documents/Rajgatha/rajgatha-save.json`, no setup. The folder survives uninstalling, and the app offers to restore it.
+- **Chrome / Edge on PC:** Settings → *Save folder* → pick a folder once. Browsers ask to allow it once per session.
+- **Other browsers:** no folder access exists; use More → Saved games → Export for a backup file.
+
 ## Install on Android
 **APK (recommended):** [Download Rajgatha.apk](https://github.com/rathikeshav43-ca/Rajgatha/releases/latest/download/Rajgatha.apk)
 (built automatically by `.github/workflows/android.yml` on every push; plays offline, in landscape). On the phone,

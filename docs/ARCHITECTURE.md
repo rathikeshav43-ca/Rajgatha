@@ -11,6 +11,8 @@ only needs the files named here.
 |---|---|---|
 | Core state, quests, actors, iso drawing primitives | `020` core | `state`, `ZONES`, `QUESTS`, `handle`, `interact`, `panel`, `render`, `house`, `wall`, `tree`, `person` |
 | Keyboard, joystick, minimap | `030` | `keys`, `joy`, `nearActor` |
+| Save folder (Android Documents / PC folder picker) | `platform/40-savefolder.js` | `SaveFolder45`, `rgSaveFolder.queue()` called from the last `save` |
+| Quest prop retirement (training yard, dummies, flags) | `world/placement.js` | `RETIRE45`, `retireProps45()` called from the last `syncSites` |
 | **Touch controls & PC/mobile mode** | `platform/10-touch.js`, `platform/20-device.js`, `platform/platform.css` | `TouchPad`, `DeviceMode`, `html[data-device]` |
 | First-person view (**disabled** via `config/features.js`, code kept), weapons, mounting | `040`, `190` | `switchView`, `cycleWeapon`, `useWeapon`, `mount` |
 | Old timing combat & encounters | `050`, `080` | `startEncounter`, `combat`, `timing`, `fortTiming` |

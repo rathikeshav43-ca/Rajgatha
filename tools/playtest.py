@@ -37,6 +37,12 @@ with sync_playwright() as p:
     fp = pg.evaluate("FEATURES.firstPerson")
     check(fp or pg.evaluate("viewMode==='iso'&&getComputedStyle(document.getElementById('viewToggle')).display==='none'"),
           'PC: first-person view is off (V does nothing, button hidden) while FEATURES.firstPerson is false')
+    pg.evaluate("panel('character')"); pg.wait_for_timeout(400)
+    check(pg.evaluate("(()=>{let r=document.getElementById('dialog').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth})()"), 'dialog box fits the screen')
+    pg.evaluate("close()")
+    gone = pg.evaluate("(()=>{let q=state.q,ids=()=>ZONES.fort.landmarks.map(l=>l.id);state.q=1;syncSites();let a=ids();state.q=q;syncSites();return {afterLesson:['ring','dummy','target1','target2','target3'].filter(i=>a.includes(i)),gateKept:a.includes('gate')}})()")
+    check(not gone['afterLesson'] and gone['gateKept'], f'training props removed after the first lesson (left: {gone["afterLesson"]})')
+    check(pg.evaluate("typeof SaveFolder45==='object'&&['app','picker','none'].includes(SaveFolder45.mode)&&(save(),true)"), 'save also queues the save folder without errors')
     check(not errs, f'PC: no page errors {errs}')
     # ---- Phase 2: world ----
     kinds = pg.evaluate("[...new Set(Object.values(meta25).map(m=>LAND45.get(ZONES[m.id])))].sort().join()")
@@ -81,6 +87,9 @@ with sync_playwright() as p:
     check(abs(after[0] - before[0]) + abs(after[1] - before[1]) > 0.5, f'mobile: joystick moves player {before} -> {after}')
     pg.evaluate("modal&&close();startEncounter('training')"); pg.wait_for_timeout(1500)
     check(pg.evaluate('!!battle44'), 'world fight starts')
+    strip = pg.evaluate("(()=>{let r=document.getElementById('worldBattle44').getBoundingClientRect();return [r.y,r.bottom]})()")
+    check(strip[1] < 110, f'fight: drill panel sits in the top strip (bottom at {strip[1]:.0f}px)')
+    check(pg.evaluate("document.documentElement.scrollWidth<=innerWidth"), 'mobile: page never wider than the screen')
     cdp = touch(ctx, pg, '#guard50', 300); check(pg.evaluate('guard44') is True, 'fight: holding Guard guards')
     cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); pg.wait_for_timeout(200)
     check(pg.evaluate('guard44') is False, 'fight: releasing Guard stops guarding')

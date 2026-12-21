@@ -69,3 +69,19 @@ function waterKind45(name = '') {
   if (/cistern|storage|rock-cut|tanke/i.test(name)) return [cistern, smallTank];
   return [tank, smallTank]; // tank, pond, pool, basin, reservoir, sagar, moat
 }
+
+// Temporary quest props are removed once the quest that needs them is finished, so training rings, dummies,
+// targets and checkpoint flags do not litter the world for the rest of the game. Read by syncSites (runtime/590).
+//   zone: [[quest id that must be complete, [landmark ids]], …]
+const RETIRE45 = {
+  fort: [['lesson', ['ring', 'dummy', 'target1', 'target2', 'target3']], // "The first lesson": training yard, dummy, targets
+         ['road', ['gate']]],                                            // "Master the road": riding checkpoint flag
+};
+function questDone45(id) { const i = QUESTS.findIndex(q => q.id === id); return i >= 0 && state.q > i; }
+function retired45(zoneId, landmarkId) {
+  for (const [quest, ids] of RETIRE45[zoneId] || []) if (ids.includes(landmarkId) && questDone45(quest)) return true;
+  return false;
+}
+function retireProps45() {
+  for (const id of Object.keys(RETIRE45)) { const z = ZONES[id]; if (z) z.landmarks = z.landmarks.filter(l => !retired45(id, l.id)); }
+}

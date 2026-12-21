@@ -62,3 +62,31 @@ html[data-device=mobile] #hint{top:104px!important;font-size:10px!important;padd
 html[data-device=mobile] #toast{top:124px!important}
 /* the belt would collide with a very short screen's joystick: shrink it further */
 @media (max-height:360px){html[data-device=mobile] #belt19 button{width:32px!important;height:32px!important}html[data-device=mobile] #belt19{top:76px!important}}
+
+/* ---- fights: the drill/battle panel is a slim strip at the top; instructions stack beneath it ---- */
+#worldBattle44:not([hidden]){position:fixed!important;top:52px!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;
+ display:flex!important;align-items:center;gap:10px;width:auto!important;max-width:min(560px,calc(100vw - 600px));min-width:230px;padding:4px 10px!important;z-index:4}
+#worldBattle44 b{font-size:13px!important;white-space:nowrap}#worldBattle44 small{font-size:11px!important;white-space:nowrap;margin:0!important}
+#worldBattle44>div{display:flex!important;gap:4px;margin:0 0 0 auto!important}#worldBattle44 button{padding:3px 9px!important;font-size:11px!important;min-height:0!important}
+body:has(#worldBattle44:not([hidden])) #coach41{top:94px!important}
+body:has(#worldBattle44:not([hidden])) #hint{top:166px!important}
+body:has(#worldBattle44:not([hidden])) #toast{top:94px!important}
+body:has(#worldBattle44:not([hidden])):has(#coach41:not([hidden])) #toast{top:170px!important}
+/* arena fights: coach and notices just under the top bar instead of mid-screen */
+#battleCoach41{top:58px!important;max-height:64px;overflow:hidden}
+#battleNotice40{top:128px!important}
+#battle40:has(#battleCoach41:not([hidden])) #battleNotice40{top:128px!important}
+
+/* ---- the dialog box always fits the screen (scrolls inside when the content is long) ---- */
+#overlay{padding:10px!important}
+#dialog{max-height:calc(100dvh - 20px)!important;max-width:calc(100vw - 20px)!important;overflow:auto!important;overscroll-behavior:contain}
+
+html[data-device=mobile] #worldBattle44:not([hidden]){top:42px!important;max-width:min(440px,calc(100vw - 470px));min-width:200px;padding:3px 8px!important}
+html[data-device=mobile] #worldBattle44 b{font-size:11px!important}html[data-device=mobile] #worldBattle44 small{font-size:9.5px!important}
+html[data-device=mobile] body:has(#worldBattle44:not([hidden])) #coach41{top:76px!important}
+html[data-device=mobile] body:has(#worldBattle44:not([hidden])) #hint{top:136px!important}
+html[data-device=mobile] body:has(#worldBattle44:not([hidden])) #toast{top:76px!important}
+html[data-device=mobile] body:has(#worldBattle44:not([hidden])):has(#coach41:not([hidden])) #toast{top:138px!important}
+html[data-device=mobile] #battleCoach41{top:50px!important;max-height:52px}
+html[data-device=mobile] #battleNotice40{top:108px!important}
+html[data-device=mobile] #dialog{padding:14px!important}

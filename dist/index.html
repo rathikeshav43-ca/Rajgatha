@@ -112,6 +112,34 @@ html[data-device=mobile] #toast{top:124px!important}
 /* the belt would collide with a very short screen's joystick: shrink it further */
 @media (max-height:360px){html[data-device=mobile] #belt19 button{width:32px!important;height:32px!important}html[data-device=mobile] #belt19{top:76px!important}}
 
+/* ---- fights: the drill/battle panel is a slim strip at the top; instructions stack beneath it ---- */
+#worldBattle44:not([hidden]){position:fixed!important;top:52px!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;
+ display:flex!important;align-items:center;gap:10px;width:auto!important;max-width:min(560px,calc(100vw - 600px));min-width:230px;padding:4px 10px!important;z-index:4}
+#worldBattle44 b{font-size:13px!important;white-space:nowrap}#worldBattle44 small{font-size:11px!important;white-space:nowrap;margin:0!important}
+#worldBattle44>div{display:flex!important;gap:4px;margin:0 0 0 auto!important}#worldBattle44 button{padding:3px 9px!important;font-size:11px!important;min-height:0!important}
+body:has(#worldBattle44:not([hidden])) #coach41{top:94px!important}
+body:has(#worldBattle44:not([hidden])) #hint{top:166px!important}
+body:has(#worldBattle44:not([hidden])) #toast{top:94px!important}
+body:has(#worldBattle44:not([hidden])):has(#coach41:not([hidden])) #toast{top:170px!important}
+/* arena fights: coach and notices just under the top bar instead of mid-screen */
+#battleCoach41{top:58px!important;max-height:64px;overflow:hidden}
+#battleNotice40{top:128px!important}
+#battle40:has(#battleCoach41:not([hidden])) #battleNotice40{top:128px!important}
+
+/* ---- the dialog box always fits the screen (scrolls inside when the content is long) ---- */
+#overlay{padding:10px!important}
+#dialog{max-height:calc(100dvh - 20px)!important;max-width:calc(100vw - 20px)!important;overflow:auto!important;overscroll-behavior:contain}
+
+html[data-device=mobile] #worldBattle44:not([hidden]){top:42px!important;max-width:min(440px,calc(100vw - 470px));min-width:200px;padding:3px 8px!important}
+html[data-device=mobile] #worldBattle44 b{font-size:11px!important}html[data-device=mobile] #worldBattle44 small{font-size:9.5px!important}
+html[data-device=mobile] body:has(#worldBattle44:not([hidden])) #coach41{top:76px!important}
+html[data-device=mobile] body:has(#worldBattle44:not([hidden])) #hint{top:136px!important}
+html[data-device=mobile] body:has(#worldBattle44:not([hidden])) #toast{top:76px!important}
+html[data-device=mobile] body:has(#worldBattle44:not([hidden])):has(#coach41:not([hidden])) #toast{top:138px!important}
+html[data-device=mobile] #battleCoach41{top:50px!important;max-height:52px}
+html[data-device=mobile] #battleNotice40{top:108px!important}
+html[data-device=mobile] #dialog{padding:14px!important}
+
 /* Platform layer: PC vs mobile layout, device picker, rotate screen. Loaded after all legacy CSS. */
 
 /* ---------- Device picker (same look as the language picker) ---------- */
@@ -178,10 +206,10 @@ html[data-device=mobile] .controls .joystick-wrap>small{display:none}
 @media (max-height:360px){html[data-device=mobile] .controls .joystick-wrap{--joy-size:100px}}
 
 /* ---------- World: drifting mist over shola ridges and passes (opacity set by world/terrain.js) ---------- */
-#mist45{position:absolute;inset:-10%;pointer-events:none;opacity:0;transition:opacity 2.5s;z-index:1;
+#mist45{position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 2.5s;z-index:1;background-size:130% 130%!important;
  background:radial-gradient(ellipse 55% 35% at 25% 40%,#e9efe8aa,transparent 70%),radial-gradient(ellipse 50% 30% at 75% 65%,#dfe7e2a0,transparent 70%),radial-gradient(ellipse 45% 28% at 55% 20%,#eef2ec90,transparent 70%);
  animation:mist45 38s ease-in-out infinite alternate}
-@keyframes mist45{from{transform:translate(-4%,1%)}to{transform:translate(4%,-2%)}}
+@keyframes mist45{from{background-position:0% 40%}to{background-position:100% 60%}} /* drifts inside the screen; never widens the page */
 @media (prefers-reduced-motion:reduce){#mist45{animation:none}}
 
 /* ---------- Skills: big button = equipped skill (inactive until learned); small buttons = other learned skills ---------- */
@@ -5158,8 +5186,8 @@ let translationQueued47=false;function localize47(){if(translationQueued47)retur
 const languageRefresh47=refresh;refresh=function(){let result=languageRefresh47();localize47();return result;};
 const languageOpen47=open;open=function(...args){let result=languageOpen47(...args);localize47();return result;};
 const languageNotify47=notify;notify=function(t){let result=languageNotify47(tr47(t));localize47();return result;};
-const languagePanel47=panel;panel=function(p){let result=languagePanel47(p);if(p==='settings'&&modal)$('content').insertAdjacentHTML('afterbegin',btn(tr47('Language'),'English · हिन्दी · मराठी','language47',false,true)+btn(tr47('Controls'),DeviceMode.label(),'device50',false,true)+(/Android/i.test(navigator.userAgent)&&!window.Capacitor?btn('Android app','Download the APK · plays offline in landscape','apk45',false,true):''));localize47();return result;};
-const langHandle47=handle;handle=function(k){if(k==='language47'){chooseLanguage47();return;}if(k==='device50'){close();DeviceMode.choose();return;}if(k==='apk45'){window.open('https://github.com/rathikeshav43-ca/Rajgatha/releases/latest/download/Rajgatha.apk','_blank');return;}return langHandle47(k);};
+const languagePanel47=panel;panel=function(p){let result=languagePanel47(p);if(p==='settings'&&modal)$('content').insertAdjacentHTML('afterbegin',btn(tr47('Language'),'English · हिन्दी · मराठी','language47',false,true)+btn(tr47('Controls'),DeviceMode.label(),'device50',false,true)+btn('Save folder',SaveFolder45.label(),'folder45',false,true)+(/Android/i.test(navigator.userAgent)&&!window.Capacitor?btn('Android app','Download the APK · plays offline in landscape','apk45',false,true):''));localize47();return result;};
+const langHandle47=handle;handle=function(k){if(k==='language47'){chooseLanguage47();return;}if(k==='device50'){close();DeviceMode.choose();return;}if(k==='folder45'){SaveFolder45.choose();return;}if(k==='apk45'){window.open('https://github.com/rathikeshav43-ca/Rajgatha/releases/latest/download/Rajgatha.apk','_blank');return;}return langHandle47(k);};
 function setLanguage47(l){if(!['en','hi','mr'].includes(l))return;globalThis.rajLang47=l;document.documentElement.lang=l;try{localStorage.setItem('rajgatha-language',l);}catch(e){}state.language047=l;for(let list of Object.values(signs27))for(let a of list)a.img=signArt27(a.rows);sprite42.clear();languagePending47=false;$('language47')?.remove();if(modal&&$('worldMap25'))mapPanel25();localize47();if(!loading13)save();dispatchEvent(new Event('rajgatha:language'));}
 function chooseLanguage47(){if($('language47'))return;languagePending47=true;let el=document.createElement('div');el.id='language47';el.innerHTML='<section><div class="langSeal47">र</div><h1>RAJGATHA · राजगाथा</h1><p>Choose your language · भाषा चुनें · भाषा निवडा</p><button data-lang="en">English</button><button data-lang="hi">हिन्दी</button><button data-lang="mr">मराठी</button><small>Change anytime in Settings · भाषा सेटिंग्स में बदलें · सेटिंग्जमध्ये भाषा बदला</small></section>';document.body.append(el);el.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>setLanguage47(b.dataset.lang));}
 const langValidate47=validate13;validate13=function(raw){let s=langValidate47(raw);if(['en','hi','mr'].includes(raw.language047))s.language047=raw.language047;return s;};
@@ -5225,7 +5253,7 @@ function fogSVG48(){markFog48();if(fogCache48.version===fogVersion48)return fogC
 function maskMini48(sx,sy,w,h){ensureFog48();mini.fillStyle='#26362e';for(let y=Math.floor(sy/FOG48);y<=Math.floor((sy+h)/FOG48);y++)for(let x=Math.floor(sx/FOG48);x<=Math.floor((sx+w)/FOG48);x++){if(x>=0&&x<FC48&&y>=0&&y<FR48&&fogSet48.has(y*FC48+x))continue;let a=clamp((x*FOG48-sx)*170/w,0,170),b=clamp((y*FOG48-sy)*115/h,0,115),c=clamp(((x+1)*FOG48-sx)*170/w,0,170),d=clamp(((y+1)*FOG48-sy)*115/h,0,115);mini.fillRect(a,b,c-a,d-b);}}
 const fogValidate48=validate13;validate13=function(raw){let s=fogValidate48(raw);if(Array.isArray(raw.exploration048))s.exploration048=validFog48(raw.exploration048);return s;};
 const fogApply48=applyState13;applyState13=function(s){let r=fogApply48(s);markFog48();healQuiet48=0;healPrevious48=state.hp;return r;};
-const fogSave48=save;save=function(){markFog48();return fogSave48();};
+const fogSave48=save;save=function(){markFog48();let r=fogSave48();globalThis.rgSaveFolder?.queue();/* also write the save folder: platform/40-savefolder.js */return r;};
 const mapFog48=mapPanel25;mapPanel25=function(){markFog48();let r=mapFog48();let toolbar=$('content').querySelector('.atlastools18'),g=hub25(mapTarget25)?mapTarget25:goal18();if(toolbar&&hub25(g)&&allowed25(g)&&!seenHub48(g)){let b=document.createElement('button');b.textContent=tr47('Follow quest directions');b.onclick=()=>handle('worldTrack25:'+g);toolbar.append(b);if(storyPassAllowed26(g)){let c=document.createElement('button');c.textContent=tr47('Join a story convoy');c.onclick=()=>handle('storyPass26:'+g);toolbar.append(c);}}return r;};
 let healQuiet48=0,healPrevious48=100;
 function recoverHealth48(dt){if(state.hp<healPrevious48-.001||combat||rt40||battle44||busy||state.hp<=0){healQuiet48=0;}else if(!modal){healQuiet48+=dt;if(healQuiet48>=12&&state.hp<100)state.hp=Math.min(100,state.hp+dt*.20);}healPrevious48=state.hp;}
@@ -5281,7 +5309,7 @@ function socialPanel48(a){let status=state.life048?.[a.id]||0;open('<div class="
 const socialInteract48=interact;interact=function(id){let a=social48[id];if(a&&a.z===state.zone&&!modal){if(dist(a)>2.05){go(id);return;}socialPanel48(a);return;}if(caves48[state.zone]?.id===id){if(adventure().cleared[id]){notify('The cave is clear.');return;}if(dist(caves48[state.zone])>2.05){go(id);return;}startEncounter(state.zone);return;}return socialInteract48(id);};
 const lifeHandle48=handle;handle=function(k){let [action,id]=String(k).split(':'),a=social48[id];if(a&&a.z===state.zone&&dist(a)<2.1&&['lifeAccept48','lifeGive48'].includes(action)){let st=state.life048??={};if(action==='lifeAccept48'&&!st[id])st[id]=1;let item=a.council?'grain':'food';if(action==='lifeGive48'&&st[id]===1&&count(item)>0){state.items[item]--;st[id]=2;state.xp+=30;state.coins+=3;log('Helped '+a.name);refresh();}save();socialPanel48(a);return;}return lifeHandle48(k);};
 const lifeValidate48=validate13;validate13=function(raw){let s=lifeValidate48(raw);s.life048={};for(let id of Object.keys(social48))if([1,2].includes(raw.life048?.[id]))s.life048[id]=raw.life048[id];return s;};
-const lifeSync48=syncSites;syncSites=function(){lifeSync48();for(let [id,a] of Object.entries(caves48)){let z=ZONES[id];z.landmarks=z.landmarks.filter(l=>l.id!==a.id);if(!adventure().cleared[a.id])z.landmarks.push(a);}};
+const lifeSync48=syncSites;syncSites=function(){lifeSync48();for(let [id,a] of Object.entries(caves48)){let z=ZONES[id];z.landmarks=z.landmarks.filter(l=>l.id!==a.id);if(!adventure().cleared[a.id])z.landmarks.push(a);}retireProps45();/* Phase 2: finished-quest props (world/placement.js) */};
 function tickCivilVehicles48(dt){let id=state.zone,z=zone();if(!['pune','agra','surat','golconda','bijapur','rajgad'].includes(id)||z.indoor)return;let n=vehicleNav48(z),ls=civilVehicles48[id];if(!ls){ls=civilVehicles48[id]=[];let [x,y]=z.spawn;for(let [k,kind] of ['horseCart48','palanquin48'].entries()){let p=nearest12(n,x+4+k*8,y+5);if(p<0)continue;let a=agent12(kind,'',p,n,kind);a.heading42=0;a.home=p;ls.push(a);}}for(let a of ls){a.moving=false;if(state.minute<360||state.minute>1140)continue;if(!a.path.length){let f=floodAgents12(n,nearest12(n,a.x,a.y)),opts=Array.from(f.q.slice(0,f.end)).filter(i=>f.d[i]>5&&f.d[i]<16&&roadAt14(z,...point12(n,i)));if(!opts.length)continue;a.path=pathAgent12(n,a,opts[Math.floor(Math.random()*opts.length)]);}let x=a.x,y=a.y;advanceAgent12(a,dt,a.kind==='horseCart48'?1.5:.8);if(a.moving)a.heading42=Math.atan2(a.y-y,a.x-x);}}
 const lifeUpdate48=update;update=function(dt){let r=lifeUpdate48(dt);if(!modal&&!busy&&!combat&&!battle44)tickCivilVehicles48(dt);return r;};
 const meshLife48=meshFirst39;meshFirst39=function(a,F){if(kind42(a)==='hiddenWell48')return true;return meshLife48(a,F);};
@@ -5503,6 +5531,22 @@ function waterKind45(name = '') {
   if (/well|water stop|vihir/i.test(name)) return [well];
   if (/cistern|storage|rock-cut|tanke/i.test(name)) return [cistern, smallTank];
   return [tank, smallTank]; // tank, pond, pool, basin, reservoir, sagar, moat
+}
+
+// Temporary quest props are removed once the quest that needs them is finished, so training rings, dummies,
+// targets and checkpoint flags do not litter the world for the rest of the game. Read by syncSites (runtime/590).
+//   zone: [[quest id that must be complete, [landmark ids]], …]
+const RETIRE45 = {
+  fort: [['lesson', ['ring', 'dummy', 'target1', 'target2', 'target3']], // "The first lesson": training yard, dummy, targets
+         ['road', ['gate']]],                                            // "Master the road": riding checkpoint flag
+};
+function questDone45(id) { const i = QUESTS.findIndex(q => q.id === id); return i >= 0 && state.q > i; }
+function retired45(zoneId, landmarkId) {
+  for (const [quest, ids] of RETIRE45[zoneId] || []) if (ids.includes(landmarkId) && questDone45(quest)) return true;
+  return false;
+}
+function retireProps45() {
+  for (const id of Object.keys(RETIRE45)) { const z = ZONES[id]; if (z) z.landmarks = z.landmarks.filter(l => !retired45(id, l.id)); }
 }
 // Solid scenery (Phase 2). Trees, rocks, boulders, wells, carts, cannons, tents and big animals block movement.
 // Grass, ferns and reeds are passable; thorn scrub and reeds slow you down.
@@ -5853,6 +5897,72 @@ const Theme45 = (() => {
   run();
   return {tint, run};
 })();
+
+// ===== platform/40-savefolder.js =====
+// Automatic save to a folder, in addition to the browser storage the game already uses.
+//   Android app (Capacitor + @capacitor/filesystem): Documents/Rajgatha/rajgatha-save.json, no prompts.
+//     That folder survives uninstalling the app, so a reinstall can restore progress.
+//   Chrome/Edge on PC (File System Access API): the player picks a folder once (Settings → Save folder);
+//     after that every save also writes rajgatha-save.json there. Browsers ask once per session to allow it.
+//   Other browsers: no folder access exists, so the existing browser autosave + Export remain.
+// Writes are debounced (2 s) and also flushed when the app goes to the background. The file is the same JSON
+// as Export, so it can be imported anywhere. Restore uses the game's own validate13 → applyState13 path.
+const SaveFolder45 = (() => {
+  const FILE = 'rajgatha-save.json', DIR = 'Rajgatha';
+  const fs = () => window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.Filesystem;
+  const mode = fs() ? 'app' : ('showDirectoryPicker' in window ? 'picker' : 'none');
+  let timer = 0, dirHandle = null, lastStatus = '', lastWrite = 0;
+  const status = t => { lastStatus = t; };
+
+  // ---- remembered folder handle (picker mode) ----
+  const idb = (fn) => new Promise((res, rej) => { const r = indexedDB.open('rajgatha-folder45', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onerror = () => rej(r.error);
+    r.onsuccess = () => { const tx = r.result.transaction('kv', 'readwrite'), st = tx.objectStore('kv'), q = fn(st); tx.oncomplete = () => res(q?.result); tx.onerror = () => rej(tx.error); }; });
+  const loadHandle = async () => { try { dirHandle = await idb(st => st.get('dir')) || null; } catch (e) { dirHandle = null; } };
+  const permitted = async (ask) => { if (!dirHandle) return false; const o = {mode: 'readwrite'};
+    if (await dirHandle.queryPermission?.(o) === 'granted') return true; return ask ? (await dirHandle.requestPermission?.(o)) === 'granted' : false; };
+
+  async function write() {
+    const raw = JSON.stringify(state, null, 2);
+    try {
+      if (mode === 'app') {
+        await fs().writeFile({path: `${DIR}/${FILE}`, data: raw, directory: 'DOCUMENTS', encoding: 'utf8', recursive: true});
+        status('Saved to Documents/Rajgatha'); lastWrite = Date.now(); return true;
+      }
+      if (mode === 'picker' && await permitted(false)) {
+        const fh = await dirHandle.getFileHandle(FILE, {create: true}), w = await fh.createWritable();
+        await w.write(raw); await w.close(); status('Saved to folder “' + dirHandle.name + '”'); lastWrite = Date.now(); return true;
+      }
+    } catch (e) { status('Folder save failed: ' + (e.message || e)); }
+    return false;
+  }
+  function queue() { if (mode === 'none' || (mode === 'picker' && !dirHandle)) return; clearTimeout(timer); timer = setTimeout(write, 2000); }
+
+  async function choose() {
+    if (mode !== 'picker') { notify(mode === 'app' ? 'Saves go to Documents/Rajgatha automatically.' : 'This browser cannot save to a folder. Use Export, the Android app, or Chrome/Edge on a PC.'); return; }
+    try { dirHandle = await window.showDirectoryPicker({id: 'rajgatha', mode: 'readwrite', startIn: 'documents'});
+      await idb(st => st.put(dirHandle, 'dir')); if (await write()) notify('Autosave folder set: ' + dirHandle.name); }
+    catch (e) { if (e.name !== 'AbortError') notify('Folder not set: ' + e.message); }
+  }
+  // Restore from the folder file (Android app: e.g. after a reinstall). Only offered when it is ahead of the current game.
+  async function offerRestore() {
+    if (mode !== 'app') return;
+    try {
+      const r = await fs().readFile({path: `${DIR}/${FILE}`, directory: 'DOCUMENTS', encoding: 'utf8'}), raw = r.data;
+      const saved = JSON.parse(raw), ahead = (saved.q || 0) > (state.q || 0) || ((saved.q || 0) === (state.q || 0) && (saved.step || 0) > (state.step || 0));
+      if (!ahead || !confirm('A saved game was found in Documents/Rajgatha (further along than this one). Restore it?')) return;
+      applyState13(validate13(saved)); save(); restoreFight13?.(); notify('Progress restored from Documents/Rajgatha.');
+    } catch (e) { /* no file yet */ }
+  }
+  const label = () => mode === 'app' ? 'Automatic · Documents/Rajgatha' : mode === 'picker' ? (dirHandle ? 'Folder: ' + dirHandle.name + (lastStatus ? ' · ' + lastStatus.replace(/^Saved to folder.*$/, 'saved') : '') : 'Not set · choose a folder') : 'Not available in this browser';
+
+  // picker mode: the browser forgets the permission between sessions; ask again on the first click/tap.
+  addEventListener('pointerdown', async function once() { removeEventListener('pointerdown', once, true); if (mode === 'picker' && dirHandle && await permitted(true)) queue(); }, true);
+  document.addEventListener('visibilitychange', () => { if (document.hidden && timer) { clearTimeout(timer); timer = 0; write(); } });
+  if (mode === 'picker') loadHandle(); else if (mode === 'app') setTimeout(offerRestore, 1500);
+  globalThis.rgSaveFolder = {queue};
+  return {mode, choose, write, queue, label, status: () => lastStatus, lastWrite: () => lastWrite};
+})();
 </script><script>
 (()=>{addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||typeof e.key!=='string')e.stopImmediatePropagation()},true);const el=id=>document.getElementById(id),tips=['Follow gold objective markers to find your next mission.','Tap a hostile or press Attack (F) within reach to engage.','Guard (G) reduces incoming damage; Dodge (Space) avoids attacks.','Use Character to allocate attributes and equip traditional weapons.','Bow attacks consume arrows. Switch to melee if you run out.','Export a JSON save before moving to another browser or game version.','Choose Wide, Normal, Close or Close-up with the camera button (Z); it stays selected.','Stop moving briefly to recover stamina; use rations on long journeys.'];let i=0,done=false;const timer=setInterval(()=>{if(!done)el('loadTip41').textContent='Tip: '+tips[++i%tips.length]},3500);window.rajLoad41={phase(msg,p){if(done)return;el('loadPhase41').textContent=msg;el('loadBar41').style.width=p+'%'},finish(){if(done&&el('load41').hidden)return;done=true;clearInterval(timer);el('loadBar41').style.width='100%';el('loadPhase41').textContent='Ready';const overlay=el('load41');overlay.style.opacity='0';setTimeout(()=>overlay.hidden=true,250)},error(){if(done)return;done=true;clearInterval(timer);el('loadPhase41').textContent='The game could not start. Retry loading; your saved progress has not been intentionally reset.';el('loadRetry41').hidden=false}};addEventListener('error',()=>window.rajLoad41.error());addEventListener('unhandledrejection',()=>window.rajLoad41.error());requestAnimationFrame(()=>requestAnimationFrame(()=>{window.rajLoad41.phase('Preparing the regional landscapes',22);setTimeout(()=>{const source=el('runtime41');const script=document.createElement('script');script.text=source.textContent;document.body.appendChild(script);source.remove()},0)}))})();
-</script><script>window.RAJGATHA_VERSION="0.43.0";if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
+</script><script>window.RAJGATHA_VERSION="0.44.0";if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
