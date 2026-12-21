@@ -1,4 +1,5 @@
 [
+ "config/features.js",
  "010-b001-use-strict.js",
  "020-b001-core-state-actors-iso-renderer.js",
  "030-b002-input-keyboard-joystick-minimap.js",

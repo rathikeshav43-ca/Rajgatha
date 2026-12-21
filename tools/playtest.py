@@ -33,6 +33,10 @@ with sync_playwright() as p:
 
     ctx, pg, errs = start(1366, 768, 'PC / Laptop', False); enter(pg)
     check(pg.evaluate("getComputedStyle(document.querySelector('.controls')).display") == 'none', 'PC: touch pad hidden')
+    pg.keyboard.press('v'); pg.wait_for_timeout(300)
+    fp = pg.evaluate("FEATURES.firstPerson")
+    check(fp or pg.evaluate("viewMode==='iso'&&getComputedStyle(document.getElementById('viewToggle')).display==='none'"),
+          'PC: first-person view is off (V does nothing, button hidden) while FEATURES.firstPerson is false')
     check(not errs, f'PC: no page errors {errs}')
     # ---- Phase 2: world ----
     kinds = pg.evaluate("[...new Set(Object.values(meta25).map(m=>LAND45.get(ZONES[m.id])))].sort().join()")

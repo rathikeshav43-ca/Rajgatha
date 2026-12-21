@@ -20,6 +20,7 @@ header .header-actions>button::before{font-size:19px;line-height:1;color:#f0cf8f
 #town37::before{content:'▦'}
 #jobs31::before{content:'⚒'}
 #distance21::before{content:'⤢'}
+html.no-first-person #viewToggle,html.no-first-person #turnL,html.no-first-person #turnR{display:none!important} /* FPV off: config/features.js */
 #viewToggle::before{content:'◉'}body.first #viewToggle::before{content:'◈'}
 #music::before{content:'♫'}
 #pause::before{content:'⚙';font-size:21px!important}

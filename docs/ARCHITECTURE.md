@@ -12,7 +12,7 @@ only needs the files named here.
 | Core state, quests, actors, iso drawing primitives | `020` core | `state`, `ZONES`, `QUESTS`, `handle`, `interact`, `panel`, `render`, `house`, `wall`, `tree`, `person` |
 | Keyboard, joystick, minimap | `030` | `keys`, `joy`, `nearActor` |
 | **Touch controls & PC/mobile mode** | `platform/10-touch.js`, `platform/20-device.js`, `platform/platform.css` | `TouchPad`, `DeviceMode`, `html[data-device]` |
-| First-person view, weapons, mounting | `040`, `190` | `switchView`, `cycleWeapon`, `useWeapon`, `mount` |
+| First-person view (**disabled** via `config/features.js`, code kept), weapons, mounting | `040`, `190` | `switchView`, `cycleWeapon`, `useWeapon`, `mount` |
 | Old timing combat & encounters | `050`, `080` | `startEncounter`, `combat`, `timing`, `fortTiming` |
 | Arena fights (full-screen) | `500` | `rt40`, `pressed40`, `strike40`, `dodge40` |
 | World battles & direct field combat | `540`, `550` | `battle44`, `guard44`, `hold44`, `attackWorld44` |

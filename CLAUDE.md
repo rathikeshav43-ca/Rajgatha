@@ -22,6 +22,7 @@ The game is ~1.2 MB of JavaScript. **Never read whole files.** Find the exact sp
 ## Layout
 ```
 src/shell.html          page markup with {{inc …}} slots
+src/config/features.js  feature switches (first-person view is OFF; its code is kept)
 src/css/                legacy CSS (core, loader, scale)
 src/boot/               data.js (zones, quests, cast) · art.js · music.js · loader.js
 src/runtime/            the game, one file per legacy build section, run in ORDER.json order
