@@ -1,0 +1,12 @@
+{
+  "name": "rajgatha",
+  "version": "0.39.0",
+  "description": "Rajgatha: The Rise of Swarajya. A historical RPG that runs in the browser and installs on Android.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "symbols": "node tools/symbols.mjs",
+    "test": "node build.mjs && python3 tools/playtest.py dist/index.html"
+  }
+}

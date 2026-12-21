@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Automated playtest of dist/index.html in headless Chrome. Exits non-zero on failure.
+Checks: no page errors · device picker after language · PC mode hides touch pad · portrait rotate screen ·
+mobile buttons send the right keys · joystick moves the player · hold-Guard/hold-Attack in a world fight.
+Usage: python3 tools/playtest.py [dist/index.html] [chrome path]"""
+import sys, pathlib
+from playwright.sync_api import sync_playwright
+
+page = sys.argv[1] if len(sys.argv) > 1 else 'dist/index.html'
+chrome = sys.argv[2] if len(sys.argv) > 2 else '/usr/bin/google-chrome'
+url = pathlib.Path(page).resolve().as_uri()
+fails = []
+def check(ok, msg): print(('PASS ' if ok else 'FAIL ') + msg); ok or fails.append(msg)
+
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=chrome, args=['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'])
+    def start(w, h, device, touch):
+        ctx = b.new_context(viewport={'width': w, 'height': h}, is_mobile=touch, has_touch=touch)
+        pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
+        pg.goto(url); pg.wait_for_timeout(5000)
+        pg.get_by_text('English').first.click(force=True); pg.wait_for_timeout(500)
+        check(pg.locator('#device50').count() == 1, f'{w}x{h}: device picker appears after language')
+        pg.get_by_text(device).first.click(force=True); pg.wait_for_timeout(500)
+        return ctx, pg, errs
+    def enter(pg):
+        for t in ['Watch prologue', 'Skip cinematic']: pg.get_by_text(t).first.click(force=True); pg.wait_for_timeout(700)
+    def touch(ctx, pg, sel, ms):
+        r = pg.locator(sel).bounding_box(); cdp = ctx.new_cdp_session(pg); x, y = r['x'] + r['width'] / 2, r['y'] + r['height'] / 2
+        cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y, 'id': 1}]}); pg.wait_for_timeout(ms)
+        return cdp
+
+    ctx, pg, errs = start(1366, 768, 'PC / Laptop', False); enter(pg)
+    check(pg.evaluate("getComputedStyle(document.querySelector('.controls')).display") == 'none', 'PC: touch pad hidden')
+    check(not errs, f'PC: no page errors {errs}'); ctx.close()
+
+    ctx, pg, errs = start(390, 844, 'Mobile / Tablet', True)
+    check(pg.locator('#rotate50').count() == 1, 'portrait phone: rotate screen shown'); ctx.close()
+
+    ctx, pg, errs = start(844, 390, 'Mobile / Tablet', True); enter(pg)
+    pg.evaluate("window.__k=[];addEventListener('keydown',e=>__k.push(e.key),true)")
+    for sel in ['#dodge50', '#guard50', '#attackBtn']:
+        touch(ctx, pg, sel, 80).send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); pg.wait_for_timeout(200)
+    check(pg.evaluate('__k.join()') == ' ,g,f', 'mobile: Dodge/Guard/Attack send Space/G/F')
+    before = pg.evaluate('[state.x,state.y]')
+    j = pg.locator('#joystick').bounding_box(); cx, cy = j['x'] + j['width'] / 2, j['y'] + j['height'] / 2; cdp = ctx.new_cdp_session(pg)
+    cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': cx, 'y': cy, 'id': 2}]})
+    for i in range(1, 8): cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': cx + 6 * i, 'y': cy - 6 * i, 'id': 2}]}); pg.wait_for_timeout(40)
+    pg.wait_for_timeout(800); cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+    after = pg.evaluate('[state.x,state.y]')
+    check(abs(after[0] - before[0]) + abs(after[1] - before[1]) > 0.5, f'mobile: joystick moves player {before} -> {after}')
+    pg.evaluate("modal&&close();startEncounter('training')"); pg.wait_for_timeout(1500)
+    check(pg.evaluate('!!battle44'), 'world fight starts')
+    cdp = touch(ctx, pg, '#guard50', 300); check(pg.evaluate('guard44') is True, 'fight: holding Guard guards')
+    cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); pg.wait_for_timeout(200)
+    check(pg.evaluate('guard44') is False, 'fight: releasing Guard stops guarding')
+    cdp = touch(ctx, pg, '#attackBtn', 300); check(pg.evaluate('hold44') is True, 'fight: holding Attack keeps striking')
+    cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+    check(not errs, f'mobile: no page errors {errs}'); ctx.close()
+    b.close()
+print(f'\n{len(fails)} failure(s)'); sys.exit(1 if fails else 0)

@@ -1,0 +1,64 @@
+/* Platform layer: PC vs mobile layout, device picker, rotate screen. Loaded after all legacy CSS. */
+
+/* ---------- Device picker (same look as the language picker) ---------- */
+#device50{position:fixed;inset:0;background:#101d19ed;z-index:100000;display:grid;place-items:center;padding:16px;overflow:auto;font-family:system-ui,sans-serif;text-align:center;color:#f3e5c3}
+#device50 section{width:min(560px,95vw);padding:20px;border:1px solid #b79e69;border-radius:18px;background:#20352c;box-shadow:0 20px 60px #0007}
+#device50 h1{font-size:22px;margin:10px 0 14px}
+#device50 .device50-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#device50 button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 10px;background:#304c3b;border:1px solid #a78a50;color:#f9e9bd;border-radius:12px}
+#device50 button span{font-size:34px;line-height:1}#device50 button b{font-size:18px}#device50 button small{font-size:12px;color:#d6c9a8;margin:0}
+#device50 button em{font-style:normal;font-size:10px;letter-spacing:.5px;color:#16211d;background:#e8bd77;border-radius:20px;padding:2px 8px;margin-top:4px}
+#device50 .rec50{border-color:#f0c778;box-shadow:0 0 0 2px #f0c77855}
+#device50>section>small{display:block;margin-top:12px;color:#d0c3a4;font-size:12px}
+
+/* Language picker: fit a phone held sideways (it was cut off below the second button). */
+#language47{overflow:auto}
+@media (max-height:520px){
+ #language47 section,#device50 section{padding:12px 16px}
+ #language47 h1,#device50 h1{font-size:18px;margin:6px 0}
+ #language47 p{font-size:13px;margin:4px 0}
+ #language47 button{padding:9px;font-size:17px;margin:6px 0}
+ .langSeal47{width:40px!important;height:40px!important;font-size:22px!important}
+ #device50 button{padding:10px 8px}#device50 button span{font-size:26px}
+}
+
+/* ---------- Rotate screen (mobile mode, portrait) ---------- */
+#rotate50{position:fixed;inset:0;z-index:100002;background:#101d19;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:28px;text-align:center;color:#f3e5c3;font-family:system-ui,sans-serif}
+#rotate50 h1{font:22px Georgia,serif;margin:14px 0 0;color:#f5dfb4}#rotate50 p{max-width:300px;color:#d0c3a4}
+#rotate50 button{margin-top:18px;background:transparent;border-color:#a78a50;font-size:13px}
+.phone50{width:54px;height:92px;border:3px solid #e8bd77;border-radius:10px;position:relative;animation:turn50 2.2s ease-in-out infinite}
+.phone50::after{content:'';position:absolute;left:50%;bottom:5px;width:10px;height:3px;margin-left:-5px;background:#e8bd77;border-radius:2px}
+@keyframes turn50{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
+@media (prefers-reduced-motion:reduce){.phone50{animation:none;transform:rotate(-90deg)}}
+
+/* ---------- PC mode: keyboard and mouse, no touch controls ---------- */
+html[data-device=pc] .controls,html[data-device=pc] #stick40{display:none!important}
+
+/* ---------- Mobile mode: floating controls ---------- */
+html[data-device=mobile] .controls{display:flex!important}
+html[data-device=mobile] .controls .actions{position:fixed!important;display:block!important;right:max(6px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));width:236px;height:212px;margin:0;padding:0;background:none;border:0;box-shadow:none;pointer-events:none;z-index:3}
+html[data-device=mobile] .controls .actions button{position:absolute!important;pointer-events:auto;border-radius:50%!important;padding:0!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;font-size:20px!important;line-height:1;background:#1d2924e0;border:1.5px solid #e8bd7799;color:#f7e6c4;box-shadow:0 3px 10px #0007;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .06s,opacity .2s;grid-column:auto!important;grid-row:auto!important;margin:0!important}
+html[data-device=mobile] .controls .actions button small{font-size:8px!important;margin-top:2px!important;letter-spacing:.3px;opacity:.9}
+html[data-device=mobile] .controls .actions button.down50,html[data-device=mobile] .controls .actions button:active{transform:scale(.92);background:#5a4630f0;border-color:#f0c778}
+/* right-thumb arc, measured from the bottom-right corner */
+html[data-device=mobile] .actions #attackBtn{right:14px;bottom:18px;width:78px!important;height:78px!important;font-size:30px!important;background:#704731f0;border-color:#e7bd77}
+html[data-device=mobile] .actions #dodge50  {right:102px;bottom:10px;width:56px!important;height:56px!important}
+html[data-device=mobile] .actions #guard50  {right:94px;bottom:80px;width:56px!important;height:56px!important}
+html[data-device=mobile] .actions #skill50  {right:22px;bottom:106px;width:56px!important;height:56px!important}
+html[data-device=mobile] .actions #interact {right:168px;bottom:10px;width:54px!important;height:54px!important;background:#4f5a37f0;border-color:#dbbd78}
+html[data-device=mobile] .actions #weaponToggle{right:162px;bottom:76px;width:46px!important;height:46px!important;font-size:16px!important}
+html[data-device=mobile] .actions #mount    {right:92px;bottom:150px;width:46px!important;height:46px!important;font-size:17px!important}
+html[data-device=mobile] .actions #gallopBtn{right:150px;bottom:136px;width:46px!important;height:46px!important;font-size:17px!important}
+html[data-device=mobile] .actions #gallopBtn[style*="none"]{display:none!important} /* game hides it inline when on foot */
+html[data-device=mobile] .actions #turnL,html[data-device=mobile] .actions #turnR{display:none!important}
+/* fight-only buttons stay visible but dim when nothing is attacking */
+html[data-device=mobile]:not(.fight50) .actions #guard50,html[data-device=mobile]:not(.fight50) .actions #dodge50{opacity:.45}
+/* hide the pad while a panel/dialog is open, and during the full-screen arena (it has its own pad) */
+html[data-device=mobile].panel50 .controls{visibility:hidden}
+html[data-device=mobile] body:has(#battle40:not([hidden])) .controls{visibility:hidden}
+/* world battles: the pad replaces the text buttons; keep the name, strength and Pause */
+html[data-device=mobile] #guard44,html[data-device=mobile] #dodge44,html[data-device=mobile] #art44{display:none!important}
+/* left thumb: joystick in the bottom-left corner */
+html[data-device=mobile] .controls .joystick-wrap{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));--joy-size:118px;z-index:3}
+html[data-device=mobile] .controls .joystick-wrap>small{display:none}
+@media (max-height:360px){html[data-device=mobile] .controls .joystick-wrap{--joy-size:100px}}
