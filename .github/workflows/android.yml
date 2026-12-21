@@ -65,6 +65,7 @@ jobs:
           sed -i '/name="AppTheme.NoActionBar"/a\        <item name="android:windowFullscreen">true</item>' app/src/main/res/values/styles.xml
           for d in app/src/main/res/mipmap-*; do
             [ -d "$d" ] || continue
+            case "$d" in *anydpi*) continue;; esac   # adaptive-icon XML lives there
             for f in ic_launcher.png ic_launcher_round.png ic_launcher_foreground.png; do cp ../../public/icons/icon-512.png "$d/$f"; done
           done
           sed -i "s/versionCode [0-9]*/versionCode ${GITHUB_RUN_NUMBER}/; s/versionName \"[^\"]*\"/versionName \"${VERSION}\"/" app/build.gradle
