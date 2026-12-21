@@ -11,6 +11,8 @@ only needs the files named here.
 |---|---|---|
 | Core state, quests, actors, iso drawing primitives | `020` core | `state`, `ZONES`, `QUESTS`, `handle`, `interact`, `panel`, `render`, `house`, `wall`, `tree`, `person` |
 | Keyboard, joystick, minimap | `030` | `keys`, `joy`, `nearActor` |
+| See-through around Shivaji (6-tile radius) | `world/seethrough.js` (called by `depthDraw16` in runtime/180) | `SEE_RADIUS45`, `SEE_ALPHA45` |
+| Device-specific help text (`'PC || mobile'`) | `config/features.js` | `isMobile45()`, `dv45()`; used by coach lessons, drill, controls dialog |
 | Save folder (Android Documents / PC folder picker) | `platform/40-savefolder.js` | `SaveFolder45`, `rgSaveFolder.queue()` called from the last `save` |
 | Quest prop retirement (training yard, dummies, flags) | `world/placement.js` | `RETIRE45`, `retireProps45()` called from the last `syncSites` |
 | **Touch controls & PC/mobile mode** | `platform/10-touch.js`, `platform/20-device.js`, `platform/platform.css` | `TouchPad`, `DeviceMode`, `html[data-device]` |

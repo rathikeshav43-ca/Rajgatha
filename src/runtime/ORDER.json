@@ -63,5 +63,6 @@
  "590-b048-048-vehicle-footprint-navigation-exploration.js",
  "600-b049-049-physically-contextual-entrances-purpose.js",
  "world/placement.js",
- "world/solids.js"
+ "world/solids.js",
+ "world/seethrough.js"
 ]

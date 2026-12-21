@@ -9,35 +9,35 @@ const tools41=toolsRefresh;toolsRefresh=function(){tools41();$('weaponToggle').t
 $('attackBtn').onclick=()=>useWeapon();
 const coach41=document.createElement('aside');coach41.id='coach41';coach41.hidden=true;document.getElementById('game').append(coach41);
 const lessons41={
- 'talk:jijabai':['Move & speak','Joystick / WASD · tap Jijabai or press E nearby. Follow the gold objective marker.'],
- 'talk:captain':['Meet your instructor','Follow the gold marker to the captain. Tap him or use E to begin the safe combat drill.'],
+ 'talk:jijabai':['Move & speak','Walk with WASD or click the ground. Press E near Jijabai to speak. Follow the gold marker.||Drag the joystick or tap the ground. Tap Jijabai or press Interact nearby. Follow the gold marker.'],
+ 'talk:captain':['Meet your instructor','Follow the gold marker to the captain and press E to begin the safe combat drill.||Follow the gold marker to the captain. Tap him or press Interact to begin the safe combat drill.'],
  'spar':['Learn close combat','Speak to the captain to enter the practice yard. You will learn Attack, Guard and Dodge in order.'],
  'talk:stable':['Prepare for travel','Visit the stable keeper. Optional: ask the captain for the bow lesson before leaving this chapter.'],
- 'mission39:watch':['Apply your training','Find the marked mission objective. Tap a hostile to engage; Attack (F), Guard (G), Dodge (Space).'],
- 'mount':['Mount your horse','Use Mount near the stable. Tap the road or use the joystick / WASD.'],
- 'ride:gate':['Ride the checkpoint','Follow the marker through the gate. Use Gallop or Shift for speed; slow down near people.'],
- 'talk:head':['Speak to the village head','Dismount if needed; approach and use Interact (E). Read the choices before accepting.'],
+ 'mission39:watch':['Apply your training','Find the marked objective. Click a hostile to engage: F Attack, hold G Guard, Space Dodge.||Find the marked objective. Tap a hostile to engage, then use Attack, Guard and Dodge.'],
+ 'mount':['Mount your horse','Press H near the stable to mount. Ride with WASD or click the road.||Press Mount near the stable. Ride with the joystick or tap the road.'],
+ 'ride:gate':['Ride the checkpoint','Follow the marker through the gate. Hold Shift to gallop; slow down near people.||Follow the marker through the gate. Use Gallop for speed; slow down near people.'],
+ 'talk:head':['Speak to the village head','Dismount if needed (H), approach and press E. Read the choices before accepting.||Dismount if needed, approach and press Interact. Read the choices before accepting.'],
  'mission39:escort':['Complete the escort','Follow the mission objective. Keep watch for hostiles; use Guard and Dodge when attacked.'],
- 'inspect:well':['Inspect the well','Approach the gold objective and use Interact (E).'],
- 'inspect:field':['Investigate the field','Inspect the highlighted field with Interact (E).'],
+ 'inspect:well':['Inspect the well','Approach the gold objective and press E.||Approach the gold objective and press Interact.'],
+ 'inspect:field':['Investigate the field','Inspect the highlighted field with E.||Inspect the highlighted field with Interact.'],
  'buy:grain':['Use the market','Speak to the merchant, purchase 3 grain sacks, and check Satchel for your supplies.'],
  'deliver:farmer':['Deliver supplies','Interact with the farmer to deliver two sacks.'],
  'deliver:widow':['Deliver supplies','Interact with the resident to deliver the last sack.']
 };
-function coachRefresh41(){let lesson=state.q<=3?lessons41[active()]:null;if(practiceActive41())lesson=['Optional archery · '+state.rangeHits.length+'/3','Select Bow (2), tap a marked target to aim, use Attack (F). Finish three targets, or end practice via Settings.'];coach41.hidden=!lesson;if(lesson){coach41.innerHTML='<b>'+esc(lesson[0])+'</b><span>'+esc(lesson[1])+'</span>';}}
+function coachRefresh41(){let lesson=state.q<=3?lessons41[active()]:null;if(practiceActive41())lesson=['Optional archery · '+state.rangeHits.length+'/3','Press 2 for the bow, click a marked target, then F. Finish three targets, or end practice in Settings.||Select the bow (slot 2), tap a marked target, then Attack. Finish three targets, or end practice in Settings.'];coach41.hidden=!lesson;if(lesson){coach41.innerHTML='<b>'+esc(lesson[0])+'</b><span>'+esc(dv45(lesson[1]))+'</span>';}}
 const refresh41=refresh;refresh=function(){if(state.q!==0||state.rangeDone)state.training=false;refresh41();coachRefresh41();};
 const battleCoach41=document.createElement('div');battleCoach41.id='battleCoach41';battleCoach41.hidden=true;layer40.append(battleCoach41);
 const drill41=[
- ['1 / 4 · Attack','Tap the captain or approach with movement. Press Attack (F) to land one controlled strike.'],
- ['2 / 4 · Guard','Stay close. Hold Guard (G) until the captain’s next practice swing is blocked.'],
- ['3 / 4 · Dodge','Release Guard, then tap Dodge or press Space to evade.'],
+ ['1 / 4 · Attack','Approach the captain and press F to land one controlled strike.||Tap the captain or walk up to him, then press Attack to land one controlled strike.'],
+ ['2 / 4 · Guard','Stay close. Hold G until the captain’s next practice swing is blocked.||Stay close. Hold Guard until the captain’s next practice swing is blocked.'],
+ ['3 / 4 · Dodge','Release G, then press Space to evade.||Release Guard, then press Dodge to evade.'],
  ['4 / 4 · Finish','Approach the captain again and land the final two strikes.']
 ];
 const prepare41=prepareArena40;prepareArena40=function(){if(sparCoachActive41()&&(!rt40||rt40.owner!==combat)){let hp=combat.remaining[0]?.hp??3;if(!combat.arena040&&hp===3)tutorial41().stage=0;else if(hp<3&&tutorial41().stage===0)tutorial41().stage=1;}prepare41();};showEncounter=prepareArena40;
-const arenaUI41=updateArenaUI40;updateArenaUI40=function(){arenaUI41();if(!rt40)return;battleCoach41.hidden=!sparCoachActive41();if(!battleCoach41.hidden){let q=drill41[tutorial41().stage]||drill41[0];battleCoach41.innerHTML='<b>'+q[0]+'</b><span>'+q[1]+'</span>';}let desktop=!matchMedia('(pointer:coarse)').matches;for(let [id,label,key] of [['battleAttack40','Attack','F'],['battleGuard40','Guard','G'],['battleDodge40','Dodge','Space'],['battleSwitch40','Weapon','X'],['battleTonic40','Tonic '+count('tonic'),'T']]){let e=$(id).querySelector('small');if(e)e.textContent=label+(desktop?' · '+key:'');}};
+const arenaUI41=updateArenaUI40;updateArenaUI40=function(){arenaUI41();if(!rt40)return;battleCoach41.hidden=!sparCoachActive41();if(!battleCoach41.hidden){let q=drill41[tutorial41().stage]||drill41[0];battleCoach41.innerHTML='<b>'+q[0]+'</b><span>'+dv45(q[1])+'</span>';}let desktop=!isMobile45();for(let [id,label,key] of [['battleAttack40','Attack','F'],['battleGuard40','Guard','G'],['battleDodge40','Dodge','Space'],['battleSwitch40','Weapon','X'],['battleTonic40','Tonic '+count('tonic'),'T']]){let e=$(id).querySelector('small');if(e)e.textContent=label+(desktop?' · '+key:'');}};
 $('battleHelp40').textContent='Tap enemy to approach · hold Attack · Guard · Dodge';
-$('battlePausePanel40').querySelector('p').textContent='Move: WASD / joystick · Attack: F · Guard: hold G · Dodge: Space · Tonic: T · Weapon: X · Skills: 1–9. Save and resume when ready.';
-showControls13=function(first=false){open(`<div class="tag">Rajgatha · Controls & combat</div><h1>${first?'Your journey begins':'Controls reference'}</h1><p>${first?'The first missions teach movement, conversation, combat, travel and supplies through actual tasks.':'Use mouse, keyboard or the on-screen controls.'}</p><div class="controlGuide41"><section><b>Explore</b><p>Joystick / WASD / arrows: move. Tap terrain to walk. Tap a person or press <kbd>E</kbd> nearby. Gold markers show objectives.</p></section><section><b>Fight directly</b><p>Tap a hostile to approach. Use <kbd>F</kbd> Attack (hold for repeated strikes), hold <kbd>G</kbd> Guard, <kbd>Space</kbd> Dodge, <kbd>T</kbd> Tonic. <kbd>X</kbd> switches weapon; use <kbd>K</kbd> for the equipped combat skill when unlocked.</p></section><section><b>Equip & travel</b><p>Outside combat use belt slots 1–4 or tap supplies. Character equips weapons and spends attribute points. Mount near a horse; Shift / Gallop rides faster. Camera distance: top button.</p></section><section><b>Save your progress</b><p>Autosaves run locally. Use More → Saved games to export a JSON backup before changing browsers, devices or HTML versions.</p></section></div>${btn(first?'Watch prologue and begin':'Return to play','','controlsDone:'+Number(first),false,true)}`,first);};
+$('battlePausePanel40').querySelector('p').textContent=dv45('Move: WASD · Attack: F · Guard: hold G · Dodge: Space · Tonic: T · Weapon: X · Skills: 1–9. Save and resume when ready.||Move with the joystick, then use the Attack, Guard, Dodge and skill buttons. Save and resume when ready.');
+/* showControls13 lives in runtime/140 (device-specific; this override was merged there). */
 const handle41=handle;handle=function(a){if(a==='rangeStart'&&(state.q!==0||state.rangeDone||!count('woodSword')))return;if(a==='rangeStop41'){state.training=false;selectedTarget=null;projectile=null;close();refresh();save();notify('Archery practice ended. Continue your main quest.');return;}return handle41(a);};
 const panel41=panel;panel=function(p){panel41(p);if(p==='settings'&&modal)$('content').insertAdjacentHTML('beforeend',btn('Controls & combat guide','Review any time; does not restart training','help13')+(practiceActive41()?btn('End optional archery practice','','rangeStop41'):''));};
 const render41=render;render=function(){render41();window.rajLoad41?.finish();};

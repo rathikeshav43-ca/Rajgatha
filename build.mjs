@@ -25,7 +25,7 @@ const html = src('shell.html')
     '<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="icon" href="icons/icon-192.png">')
   .replace('</head>', () => `<style>${platformCss}</style></head>`)
   .replace('</body>', () => `<script>window.RAJGATHA_VERSION=${JSON.stringify(pkg.version)};` +
-    `if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body>`);
+    `if('serviceWorker'in navigator&&location.protocol.startsWith('http')&&!window.Capacitor)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body>`);
 
 const out = join(root, 'dist');
 mkdirSync(out, {recursive: true});

@@ -140,6 +140,46 @@ html[data-device=mobile] #battleCoach41{top:50px!important;max-height:52px}
 html[data-device=mobile] #battleNotice40{top:108px!important}
 html[data-device=mobile] #dialog{padding:14px!important}
 
+/* ---- compact text boxes (PC and mobile) ----
+   Ordinary dialogs: narrower, smaller type. Wide panels (atlas, ledgers: .wide18) keep their width.
+   Story scenes: a compact card with a short banner, one row of controls and Skip as a small link. */
+#dialog:not(:has(.wide18)){width:min(540px,calc(100vw - 20px))!important;padding:18px 20px!important}
+#content h1{font-size:23px!important;margin:4px 30px 8px 0!important}
+#content p{font-size:13px;line-height:1.5}
+#content .tag{font-size:10px}
+#content .choice{padding:8px 12px!important;margin:6px 0!important}#content .choice b{font-size:13px!important}#content .choice small{font-size:11px!important}
+#content .controlGuide41{gap:8px!important;margin:8px 0!important}#content .controlGuide41 section{padding:8px 10px!important}#content .controlGuide41 p{font-size:12px!important;margin:4px 0 0!important}
+#content kbd{font:600 11px system-ui;border:1px solid #e9a04a88;border-radius:4px;padding:0 4px;margin:0 1px;color:#f3c278}
+/* story scenes */
+#dialog:has(.scene-frame){width:min(560px,calc(100vw - 20px))!important;padding:12px 14px!important}
+#content .scene-frame{height:110px!important;min-height:0!important;margin:0 0 8px!important;border-radius:10px}
+#content .scene-frame canvas.scene-actor{max-height:80px}
+#content .scene-year{font-size:14px!important}
+#content .scene-caption{font-size:13px!important;padding:0!important;min-height:0!important}
+#content .scene-caption h1{font-size:19px!important;margin:2px 0 4px!important}
+#content .scene-caption p{font-size:13px!important;margin:4px 0!important}
+#content .scene-controls{gap:6px!important;margin:6px 0!important}#content .scene-controls button{padding:6px 10px!important;font-size:12px!important;min-height:0!important}
+#content .scene-controls~.choice,#content .scene-caption .choice{padding:5px 10px!important;margin:4px 0!important;background:transparent!important;border-color:transparent!important;text-align:center}
+#content .scene-controls~.choice b,#content .scene-caption .choice b{font-size:12px!important;font-weight:500;text-decoration:underline}
+#content .scene-frame~.note,#dialog:has(.scene-frame) .note{display:none}
+/* instruction box: smaller on both devices */
+#coach41{width:min(380px,calc(100vw - 640px))!important;padding:5px 10px!important}#coach41 b{font-size:11.5px!important}#coach41 span{font-size:11px!important}
+
+/* mobile: dialogs take at most ~60% of the width so the game stays visible beside them */
+html[data-device=mobile] #dialog:not(:has(.wide18)){width:min(480px,62vw)!important;padding:12px 14px!important;max-height:calc(100dvh - 16px)!important}
+html[data-device=mobile] #content h1{font-size:17px!important;margin:2px 26px 6px 0!important}
+html[data-device=mobile] #content p{font-size:11.5px}
+html[data-device=mobile] #content .controlGuide41{grid-template-columns:1fr 1fr!important}
+html[data-device=mobile] #content .controlGuide41 p{font-size:10.5px!important}
+html[data-device=mobile] #dialog:has(.scene-frame){width:min(460px,58vw)!important;padding:8px 10px!important}
+html[data-device=mobile] #content .scene-frame{height:72px!important}
+html[data-device=mobile] #content .scene-frame canvas.scene-actor{max-height:56px}
+html[data-device=mobile] #content .scene-caption h1{font-size:15px!important}
+html[data-device=mobile] #content .scene-caption p{font-size:11.5px!important}
+html[data-device=mobile] #content .scene-controls button{padding:4px 8px!important;font-size:11px!important}
+html[data-device=mobile] #coach41{width:min(300px,calc(100vw - 520px))!important;padding:3px 8px!important}
+html[data-device=mobile] #coach41 b{font-size:10px!important}html[data-device=mobile] #coach41 span{font-size:9.5px!important}
+
 /* Platform layer: PC vs mobile layout, device picker, rotate screen. Loaded after all legacy CSS. */
 
 /* ---------- Device picker (same look as the language picker) ---------- */
@@ -521,6 +561,11 @@ document.getElementById('music').addEventListener('click',toggleMusic);document.
 //   All FPV code stays in place (runtime/040, 190, 560 …). To bring it back, set this to true and run `npm test`.
 const FEATURES = {firstPerson: false};
 document.documentElement.classList.toggle('no-first-person', !FEATURES.firstPerson);
+
+// Device-specific text. Write help as 'PC text || mobile text'; dv45() returns the half for the current device.
+// The device comes from the PC/Mobile choice (platform/20-device.js); before it is made, the pointer type decides.
+function isMobile45() { const d = document.documentElement.dataset.device; return d ? d === 'mobile' : matchMedia('(pointer:coarse)').matches; }
+function dv45(s) { if (typeof s !== 'string' || !s.includes('||')) return s; const [pc, m] = s.split('||'); return (isMobile45() ? m : pc).trim(); }
 'use strict';
 const $=id=>document.getElementById(id), canvas=$('world'), ctx=canvas.getContext('2d'), mini=$('miniCanvas').getContext('2d');
 // 026: increasing XP thresholds, with a one-time legacy progression credit.
@@ -611,7 +656,7 @@ for(const ev of ['pointerup','pointercancel','lostpointercapture'])joyEl.addEven
 joyEl.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('blur',joyReset);addEventListener('resize',joyReset);document.addEventListener('visibilitychange',()=>{if(document.hidden)joyReset()});
 function joystickMoving(){return !!(joy.x||joy.y)}
-function update(dt){if(modal)return;let old=[state.x,state.y],vx=0,vy=0,speed=(state.horse?(gallopActive()?10.5:7):(sprinting30?5.9:3.8))*(state.stamina<10?.55:1)*grade28()*(state.horse?1:(globalThis.rgSlow?.(zone(),state.x,state.y)??1));let k=(...a)=>a.some(v=>keys.has(v));if(viewMode==='first'){let f=(k('w','arrowup')?1:0)-(k('s','arrowdown')?1:0),r=(k('d','arrowright')?1:0)-(k('a','arrowleft')?1:0);vx=Math.cos(state.yaw)*f-Math.sin(state.yaw)*r;vy=Math.sin(state.yaw)*f+Math.cos(state.yaw)*r}else{if(k('w','arrowup')){vx--;vy--}if(k('s','arrowdown')){vx++;vy++}if(k('a','arrowleft')){vx--;vy++}if(k('d','arrowright')){vx++;vy--}}let force=1;if(joystickMoving()){force=Math.hypot(joy.x,joy.y);if(viewMode==='first'){let f=-joy.y,r=joy.x;vx=Math.cos(state.yaw)*f-Math.sin(state.yaw)*r;vy=Math.sin(state.yaw)*f+Math.cos(state.yaw)*r}else{vx=joy.x/TW+joy.y/TH;vy=-joy.x/TW+joy.y/TH}}if(vx||vy){path=[];pending=null;let d=Math.hypot(vx,vy);vx=vx/d*speed*dt*force;vy=vy/d*speed*dt*force;if(segment16(zone(),state.x,state.y,state.x+vx,state.y))state.x+=vx;if(segment16(zone(),state.x,state.y,state.x,state.y+vy))state.y+=vy}else if(path.length){let [x,y]=path[0],d=Math.hypot(x-state.x,y-state.y),s=speed*dt;if(d<=s){if(segment16(zone(),state.x,state.y,x,y)){state.x=x;state.y=y;path.shift()}else{path=[];pending=null;notify('Path obstructed. Try another route.')}}else{let nx=state.x+(x-state.x)/d*s,ny=state.y+(y-state.y)/d*s;if(segment16(zone(),state.x,state.y,nx,ny)){state.x=nx;state.y=ny}else{path=[];pending=null;notify('Path obstructed. Try another route.')}}if(!path.length&&pending){let id=pending;pending=null;interact(id)}}let moved=Math.hypot(state.x-old[0],state.y-old[1]);if(moved>.001){moveAcc+=moved;if(state.horse)rideAcc+=moved;if(moveAcc>2){state.stamina=Math.max(10,state.stamina-(state.horse?(gallopActive()?1.05:.25):(sprinting30?1.0:.45)));moveAcc=0;refresh()}if(rideAcc>25){rideAcc=0;practiceAward13("riding","Horsemanship",8);refresh()}let gate=getActor('gate');if(gate&&state.horse&&active()==='ride:gate'&&Math.hypot(state.x-gate.x,state.y-gate.y)<1.5){addSkill('Horsemanship',2);advance('ride:gate')}}else{state.stamina=Math.min(100,state.stamina+dt*2.2)}cam.x+=(state.x-cam.x)*Math.min(1,dt*9);cam.y+=(state.y-cam.y)*Math.min(1,dt*9);for(let n of zone().npcs){if(n[0]==='guard1'||n[0]==='guard2'||n[0]==='pguard'){let s=frameTime/3000+(n[0]==='guard2'?2:0),x=n[2]+Math.sin(s)*1.8,y=n[3]+Math.cos(s)*.5;if(walkable(x,y))npcPositions[n[0]]=[x,y]}}let a=nearActor();$('hint').textContent=a?`${matchMedia("(pointer:coarse)").matches?"Interact":"E / Tap"} · ${a.name}`:path.length?'Following route…':'Drag joystick or tap ground';if(frameTime-lastSave>4000){lastSave=frameTime;save();refresh()}}
+function update(dt){if(modal)return;let old=[state.x,state.y],vx=0,vy=0,speed=(state.horse?(gallopActive()?10.5:7):(sprinting30?5.9:3.8))*(state.stamina<10?.55:1)*grade28()*(state.horse?1:(globalThis.rgSlow?.(zone(),state.x,state.y)??1));let k=(...a)=>a.some(v=>keys.has(v));if(viewMode==='first'){let f=(k('w','arrowup')?1:0)-(k('s','arrowdown')?1:0),r=(k('d','arrowright')?1:0)-(k('a','arrowleft')?1:0);vx=Math.cos(state.yaw)*f-Math.sin(state.yaw)*r;vy=Math.sin(state.yaw)*f+Math.cos(state.yaw)*r}else{if(k('w','arrowup')){vx--;vy--}if(k('s','arrowdown')){vx++;vy++}if(k('a','arrowleft')){vx--;vy++}if(k('d','arrowright')){vx++;vy--}}let force=1;if(joystickMoving()){force=Math.hypot(joy.x,joy.y);if(viewMode==='first'){let f=-joy.y,r=joy.x;vx=Math.cos(state.yaw)*f-Math.sin(state.yaw)*r;vy=Math.sin(state.yaw)*f+Math.cos(state.yaw)*r}else{vx=joy.x/TW+joy.y/TH;vy=-joy.x/TW+joy.y/TH}}if(vx||vy){path=[];pending=null;let d=Math.hypot(vx,vy);vx=vx/d*speed*dt*force;vy=vy/d*speed*dt*force;if(segment16(zone(),state.x,state.y,state.x+vx,state.y))state.x+=vx;if(segment16(zone(),state.x,state.y,state.x,state.y+vy))state.y+=vy}else if(path.length){let [x,y]=path[0],d=Math.hypot(x-state.x,y-state.y),s=speed*dt;if(d<=s){if(segment16(zone(),state.x,state.y,x,y)){state.x=x;state.y=y;path.shift()}else{path=[];pending=null;notify('Path obstructed. Try another route.')}}else{let nx=state.x+(x-state.x)/d*s,ny=state.y+(y-state.y)/d*s;if(segment16(zone(),state.x,state.y,nx,ny)){state.x=nx;state.y=ny}else{path=[];pending=null;notify('Path obstructed. Try another route.')}}if(!path.length&&pending){let id=pending;pending=null;interact(id)}}let moved=Math.hypot(state.x-old[0],state.y-old[1]);if(moved>.001){moveAcc+=moved;if(state.horse)rideAcc+=moved;if(moveAcc>2){state.stamina=Math.max(10,state.stamina-(state.horse?(gallopActive()?1.05:.25):(sprinting30?1.0:.45)));moveAcc=0;refresh()}if(rideAcc>25){rideAcc=0;practiceAward13("riding","Horsemanship",8);refresh()}let gate=getActor('gate');if(gate&&state.horse&&active()==='ride:gate'&&Math.hypot(state.x-gate.x,state.y-gate.y)<1.5){addSkill('Horsemanship',2);advance('ride:gate')}}else{state.stamina=Math.min(100,state.stamina+dt*2.2)}cam.x+=(state.x-cam.x)*Math.min(1,dt*9);cam.y+=(state.y-cam.y)*Math.min(1,dt*9);for(let n of zone().npcs){if(n[0]==='guard1'||n[0]==='guard2'||n[0]==='pguard'){let s=frameTime/3000+(n[0]==='guard2'?2:0),x=n[2]+Math.sin(s)*1.8,y=n[3]+Math.cos(s)*.5;if(walkable(x,y))npcPositions[n[0]]=[x,y]}}let a=nearActor();$('hint').textContent=a?`${matchMedia("(pointer:coarse)").matches&&isMobile45()?"Interact":"E"} · ${a.name}`:path.length?'Following route…':(isMobile45()?'Drag joystick or tap ground':'WASD or click the ground');if(frameTime-lastSave>4000){lastSave=frameTime;save();refresh()}}
 let loopError44=0;function loop(t){requestAnimationFrame(loop);frameTime=t;let dt=Math.min(.05,Math.max(0,(t-lastTick)/1000));lastTick=t;try{clockFrame47(t);if(!languagePending47)update(dt);}catch(e){path=[];pending=null;keys.clear();joyReset();if(t-loopError44>2000){loopError44=t;console.error('Update recovered',e);notify('Movement paused after an error. You can continue or reload.');}}try{render();}catch(e){if(t-loopError44>2000){loopError44=t;console.error('Render recovered',e);}}}
 canvas.addEventListener('pointerdown',e=>{if(e.button>0||modal||viewMode==='first')return;if(weaponClick(e))return;let px=e.clientX,py=e.clientY;let hits=targets.map(a=>{let p=project(a.x,a.y,a.type==='npc'?20:7);return {...a,d:Math.hypot(px-p.x,py-p.y)}}).filter(a=>a.d<(a.type==='npc'?Math.max(25,32*zoom):25)).sort((a,b)=>a.d-b.d);if(hits.length){go(hits[0].id);return}let p=unproject(px,py),r=route(p.x,p.y);if(r){path=r;pending=null}});
 addEventListener('keydown',e=>{if(typeof e.key!=='string'||e.ctrlKey||e.metaKey||e.altKey||e.target?.matches?.('input,textarea,select,[contenteditable]'))return;let k=String(e.key||'').toLowerCase();if(modal&&k!=='escape')return;if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' ','e','h','m','j'].includes(k))e.preventDefault();if(e.repeat)return;if(k==='escape'){close();return}if(modal)return;if(k==='e'){let a=nearActor();if(a)interact(a.id);else notify('Move closer to a person or object.')}else if(k==='h')mount();else if(k==='m')panel('map');else if(k==='j')panel('journal');else keys.add(k)});addEventListener('keyup',e=>keys.delete(String(e.key||'').toLowerCase()));addEventListener('blur',()=>keys.clear());for(let b of document.querySelectorAll('[data-key]')){let stop=()=>keys.delete(b.dataset.key);b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);if(!modal)keys.add(b.dataset.key)};b.onpointerup=stop;b.onpointercancel=stop;b.onlostpointercapture=stop}for(let b of document.querySelectorAll('[data-panel]'))b.onclick=()=>panel(b.dataset.panel);$('close').onclick=close;$('pause').onclick=()=>panel('settings');$('mini').onclick=()=>panel('map');$('mount').onclick=mount;$('interact').onclick=()=>{let a=nearActor();if(a)interact(a.id);else notify('Move closer to a person or object.')};$('guide').onclick=()=>{if(modal)return;if(active()?.startsWith('travel:')){panel('map');return}let a=getActor(current()?.[2]);if(a){go(a.id);notify('Following path to '+a.name)}else notify('No active main objective. Explore freely.');};$('fold').onclick=()=>{$('tracker').classList.toggle('folded');$('fold').textContent=$('tracker').classList.contains('folded')?'+':'−'};$('content').onclick=e=>{let b=e.target.closest('[data-action]');if(b&&!b.disabled)handle(b.dataset.action)};addEventListener('beforeunload',()=>{if(!busy)save()});
@@ -1385,7 +1430,10 @@ let syncStamp13='',syncCount13=0;const rebuild13=syncSites;
 syncSites=function(){let a=adventure(),stamp=JSON.stringify([state.q,state.step,state.zone,state.days,state.travelUnlocked,!!count('woodSword'),a.rescue,a.loot,a.cleared,storyState().cargo,localState().flags,army9().forts&&Object.values(army9().forts).map(f=>f.owner)]);if(stamp===syncStamp13)return;rebuild13();syncStamp13=JSON.stringify([state.q,state.step,state.zone,state.days,state.travelUnlocked,!!count('woodSword'),a.rescue,a.loot,a.cleared,storyState().cargo,localState().flags,Object.values(army9().forts).map(f=>f.owner)]);syncCount13++;};
 // Remove per-frame call; refresh after interactions and at calendar rollovers.
 const clockBefore13=clockAdd;clockAdd=function(n){let d=state.days;clockBefore13(n);if(d!==state.days)syncSites();};
-function showControls13(first=false){open(`<div class="tag">Rajgatha · Build ${BUILD}</div><h1>${first?'Before the journey':'How to play'}</h1><p><b>Explore:</b> Drag the joystick or tap the terrain; on desktop use WASD or arrows. Tap a person or use Interact nearby. Gold markers indicate the active objective.</p><p><b>Travel:</b> Use Mount, Gallop, World and camera buttons; drag the world to look around. Desktop shortcuts are in Settings.</p><p><b>Combat:</b> Tap the belt to select weapons and supplies, and Use to attack. In combat, move with joystick or WASD, hold Attack, guard and dodge. Tap an enemy to approach and strike. Open Character to equip gear and spend points.</p><p><b>Progress:</b> Finish local tasks before travelling. Chapter and encounter checkpoints are created automatically; use More → Saved games to save manually or recover after defeat. Export a JSON backup before updating. Fictional playable scenes are distinguished from documented history in the field guide.</p>${btn(first?'Watch prologue and begin':'Return to play','','controlsDone:'+Number(first),false,true)}`,first);}
+function showControls13(first=false){const m=isMobile45(),k=t=>'<kbd>'+t+'</kbd>',sec=(t,b)=>'<section><b>'+t+'</b><p>'+b+'</p></section>';
+ const guide=m?[sec('Move','Drag the joystick (left thumb) or tap the ground to walk there.'),sec('Talk & act','Tap a person, or press <b>Interact</b> when close. Gold markers show the objective.'),sec('Fight','<b>Attack</b> (hold for repeated strikes), <b>Guard</b> (hold), <b>Dodge</b>. Skill buttons light up once a skill is learned.'),sec('Travel & items','<b>Mount</b> near a horse, <b>Gallop</b> to ride fast. Items 1–4 on the left; Character for gear.')]
+  :[sec('Move','Walk with '+k('W')+k('A')+k('S')+k('D')+' or the arrow keys, or click the ground.'),sec('Talk & act',k('E')+' talks or interacts with whatever is close. Gold markers show the objective. '+k('M')+' map, '+k('J')+' journal.'),sec('Fight',k('F')+' attack (hold to repeat), hold '+k('G')+' guard, '+k('Space')+' dodge, '+k('K')+' skill, '+k('T')+' tonic, '+k('X')+' switch weapon.'),sec('Travel & items',k('H')+' mount, hold '+k('Shift')+' to gallop, '+k('Z')+' camera distance. '+k('1')+'–'+k('4')+' items, '+k('C')+' character.')];
+ open(`<div class="tag">Rajgatha · ${m?'Touch controls':'Keyboard & mouse'}</div><h1>${first?'Your journey begins':'Controls'}</h1>${first?'<p>The first missions teach you to move, talk, fight and travel.</p>':''}<div class="controlGuide41">${guide.join('')}</div><p class="note">Progress saves automatically.</p>${btn(first?'Watch prologue and begin':'Return to play','','controlsDone:'+Number(first),false,true)}`,first);}
 function earlyDossier13(id){let done=narrative().dossiers[id];return `<div class="realm-card"><div class="tag">Optional local learning exercise · no sovereign authority</div><h3>${id==='puneRebuild'?'Reconcile a village cash account':'Prepare a local cooperation agreement'}</h3>${done?'<p>Completed.</p>':btn('Review local records','','earlyDossier:'+id,false,true)}</div>`;}
 function earlyPanel13(id){let pune=id==='puneRebuild';open(`<div class="tag">Local study · ${pune?'Pune':'Raireshwar'}</div><h1>${pune?'Reconcile receipts':'Community cooperation'}</h1><p>${pune?'Opening balance 8; actual collections 11; payments 6; uncollected claims 4. What is the closing cash balance?':'The cultivators need reliable access to water and the local leaders require a commitment to shared duties. Which arrangement addresses both needs?'}</p>${(pune?['17 units','13 units','9 units']:['Record shared obligations and access to water','Promise unrestricted exemption without commitments','Collect additional supplies before hearing households']).map((t,i)=>btn(t,'','earlyAnswer:'+id+':'+i)).join('')}`);}
 function ending13(){let r=realm(),scores=[['Public welfare',r.welfare],['Administrative integrity',r.integrity],['Political legitimacy',r.legitimacy],['Military morale',r.morale],['Commerce',r.trade]],score=Math.round(scores.reduce((n,x)=>n+x[1],0)/scores.length);balance13().endingSeen=true;save();open(`<div class="tag">1680 · End of the lifetime campaign</div><h1>The legacy of Swarajya</h1><p class="intro">The reign ends, but the institutions, people and obligations you leave behind endure.</p><h2>${score>=80?'A resilient legacy':score>=60?'A promising but unfinished legacy':score>=40?'A kingdom under strain':'A fragile inheritance'}</h2>${scores.map(([k,v])=>rrow(k,Math.round(v)+'/100')).join('')}${rrow('Public treasury',fmt(r.cash))}${rrow('Military strength',militaryTotal9())}${rrow('Completed historical chapters',storyState().reports.length+'/'+STORY_CHAPTERS.length)}${rrow('Formative chapters completed',Math.min(5,state.q)+'/5')}${localSummary30()}<p>This judgement concerns your simulated kingdom, not the historical ruler.</p>${btn('Read your chronicle','','endingJournal')}${btn('Continue free exploration','','close',false,true)}`);}
@@ -1555,7 +1603,7 @@ function depthOrder16(draw){let a=draw.slice().sort((x,y)=>x.d-y.d),n=a.length,e
 }
 function pointPoly16(p,poly){let hit=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){let a=poly[i],b=poly[j];if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)hit=!hit;}return hit;}
 function hull16(o){let [x,y,w,h]=o.rect,z=o.height||0;return [project(x,y,z),project(x+w,y,z),project(x+w,y,0),project(x+w,y+h,0),project(x,y+h,0),project(x,y+h,z)];}
-function depthDraw16(draw){const ordered=depthOrder16(draw.filter(o=>{let b=bounds16(o);return b[2]>=-10&&b[0]<=size.w+10&&b[3]>=-10&&b[1]<=size.h+10;}));for(let a of ordered)(a.f||a.fn)();
+function depthDraw16(draw){for(let o of draw)if(o.rect&&typeof HEIGHT33!=='undefined'&&HEIGHT33[o.rect[4]])o.height=HEIGHT33[o.rect[4]];/* civic heights (was runtime/400 wrapper) */const ordered=depthOrder16(draw.filter(o=>{let b=bounds16(o);return b[2]>=-10&&b[0]<=size.w+10&&b[3]>=-10&&b[1]<=size.h+10;}));const see=seeThroughPlan45(ordered);for(let i=0;i<ordered.length;i++){let a=ordered[i],t=see(a,i);if(t<1){ctx.save();ctx.globalAlpha*=t;(a.f||a.fn)();ctx.restore();}else (a.f||a.fn)();}
  // Real occlusion is legitimate, but the player and escorts remain identifiable.
  for(let i=0;i<ordered.length;i++){let a=ordered[i];if(!a.player&&!a.escort&&!(a.actor&&(current()?.[2]===a.actor.id||Math.hypot(a.actor.x-state.x,a.actor.y-state.y)<2.5)))continue;let p=project(...a.point),sample=[{x:p.x,y:p.y-32*zoom},{x:p.x,y:p.y-49*zoom}];let hidden=ordered.slice(i+1).some(o=>o.rect&&rectRelation16(o.rect,a.point)<0&&sample.some(q=>pointPoly16(q,hull16(o))));if(!hidden)continue;
  ctx.save();ctx.globalAlpha=.58;(a.f||a.fn)();ctx.restore();ctx.save();ctx.strokeStyle=a.player?'#ffe2a0':'#e8bf72';ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.beginPath();ctx.ellipse(p.x,p.y+2*zoom,13*zoom,6*zoom,0,0,Math.PI*2);ctx.stroke();ctx.restore();
@@ -3006,7 +3054,7 @@ const RENDER33={home33:b=>home33(b),haveli33,hut33,barrack33,chavdi33,temple33,m
 function regionalHouse33(b){let n=b[5]||'';return b[4]==='house'&&b[2]<=6&&b[3]<=5&&/dwelling|household|cottage|farmhouse|residence|home/i.test(n)&&!/office|hall|envoy|counting|wada|palace/i.test(n);}
 const houseBefore33=house;house=function(b){if(zone().indoor)return houseBefore33(b);let R=RENDER33[b[4]];if(R){shaded22++;try{R(b);}finally{shaded22--;}return;}if(regionalHouse33(b)&&b[7]){shaded22++;try{home33(b);}finally{shaded22--;}return;}houseBefore33(b);};
 // Depth sort uses the real silhouette height of the new architecture.
-const depthBefore33=depthDraw16;depthDraw16=function(draw){for(let o of draw)if(o.rect&&HEIGHT33[o.rect[4]])o.height=HEIGHT33[o.rect[4]];return depthBefore33(draw);};
+/* depthDraw16 override merged into runtime/180 (HEIGHT33 building heights are applied there). */
 // Ground plan features: paved chowks, courts, gardens, ghats, quays and vacant plots.
 function groundFeature33(g){let [x,y,w,h]=g.r;
  if(g.k==='chowk'){flat(x,y,w,h,'#b8a888','#8f8064');for(let i=1;i<w;i++)line(project(x+i,y),project(x+i,y+h),'#9a8b6c66',.5);for(let j=1;j<h;j++)line(project(x,y+j),project(x+w,y+j),'#9a8b6c66',.5);}
@@ -4192,35 +4240,35 @@ const tools41=toolsRefresh;toolsRefresh=function(){tools41();$('weaponToggle').t
 $('attackBtn').onclick=()=>useWeapon();
 const coach41=document.createElement('aside');coach41.id='coach41';coach41.hidden=true;document.getElementById('game').append(coach41);
 const lessons41={
- 'talk:jijabai':['Move & speak','Joystick / WASD · tap Jijabai or press E nearby. Follow the gold objective marker.'],
- 'talk:captain':['Meet your instructor','Follow the gold marker to the captain. Tap him or use E to begin the safe combat drill.'],
+ 'talk:jijabai':['Move & speak','Walk with WASD or click the ground. Press E near Jijabai to speak. Follow the gold marker.||Drag the joystick or tap the ground. Tap Jijabai or press Interact nearby. Follow the gold marker.'],
+ 'talk:captain':['Meet your instructor','Follow the gold marker to the captain and press E to begin the safe combat drill.||Follow the gold marker to the captain. Tap him or press Interact to begin the safe combat drill.'],
  'spar':['Learn close combat','Speak to the captain to enter the practice yard. You will learn Attack, Guard and Dodge in order.'],
  'talk:stable':['Prepare for travel','Visit the stable keeper. Optional: ask the captain for the bow lesson before leaving this chapter.'],
- 'mission39:watch':['Apply your training','Find the marked mission objective. Tap a hostile to engage; Attack (F), Guard (G), Dodge (Space).'],
- 'mount':['Mount your horse','Use Mount near the stable. Tap the road or use the joystick / WASD.'],
- 'ride:gate':['Ride the checkpoint','Follow the marker through the gate. Use Gallop or Shift for speed; slow down near people.'],
- 'talk:head':['Speak to the village head','Dismount if needed; approach and use Interact (E). Read the choices before accepting.'],
+ 'mission39:watch':['Apply your training','Find the marked objective. Click a hostile to engage: F Attack, hold G Guard, Space Dodge.||Find the marked objective. Tap a hostile to engage, then use Attack, Guard and Dodge.'],
+ 'mount':['Mount your horse','Press H near the stable to mount. Ride with WASD or click the road.||Press Mount near the stable. Ride with the joystick or tap the road.'],
+ 'ride:gate':['Ride the checkpoint','Follow the marker through the gate. Hold Shift to gallop; slow down near people.||Follow the marker through the gate. Use Gallop for speed; slow down near people.'],
+ 'talk:head':['Speak to the village head','Dismount if needed (H), approach and press E. Read the choices before accepting.||Dismount if needed, approach and press Interact. Read the choices before accepting.'],
  'mission39:escort':['Complete the escort','Follow the mission objective. Keep watch for hostiles; use Guard and Dodge when attacked.'],
- 'inspect:well':['Inspect the well','Approach the gold objective and use Interact (E).'],
- 'inspect:field':['Investigate the field','Inspect the highlighted field with Interact (E).'],
+ 'inspect:well':['Inspect the well','Approach the gold objective and press E.||Approach the gold objective and press Interact.'],
+ 'inspect:field':['Investigate the field','Inspect the highlighted field with E.||Inspect the highlighted field with Interact.'],
  'buy:grain':['Use the market','Speak to the merchant, purchase 3 grain sacks, and check Satchel for your supplies.'],
  'deliver:farmer':['Deliver supplies','Interact with the farmer to deliver two sacks.'],
  'deliver:widow':['Deliver supplies','Interact with the resident to deliver the last sack.']
 };
-function coachRefresh41(){let lesson=state.q<=3?lessons41[active()]:null;if(practiceActive41())lesson=['Optional archery · '+state.rangeHits.length+'/3','Select Bow (2), tap a marked target to aim, use Attack (F). Finish three targets, or end practice via Settings.'];coach41.hidden=!lesson;if(lesson){coach41.innerHTML='<b>'+esc(lesson[0])+'</b><span>'+esc(lesson[1])+'</span>';}}
+function coachRefresh41(){let lesson=state.q<=3?lessons41[active()]:null;if(practiceActive41())lesson=['Optional archery · '+state.rangeHits.length+'/3','Press 2 for the bow, click a marked target, then F. Finish three targets, or end practice in Settings.||Select the bow (slot 2), tap a marked target, then Attack. Finish three targets, or end practice in Settings.'];coach41.hidden=!lesson;if(lesson){coach41.innerHTML='<b>'+esc(lesson[0])+'</b><span>'+esc(dv45(lesson[1]))+'</span>';}}
 const refresh41=refresh;refresh=function(){if(state.q!==0||state.rangeDone)state.training=false;refresh41();coachRefresh41();};
 const battleCoach41=document.createElement('div');battleCoach41.id='battleCoach41';battleCoach41.hidden=true;layer40.append(battleCoach41);
 const drill41=[
- ['1 / 4 · Attack','Tap the captain or approach with movement. Press Attack (F) to land one controlled strike.'],
- ['2 / 4 · Guard','Stay close. Hold Guard (G) until the captain’s next practice swing is blocked.'],
- ['3 / 4 · Dodge','Release Guard, then tap Dodge or press Space to evade.'],
+ ['1 / 4 · Attack','Approach the captain and press F to land one controlled strike.||Tap the captain or walk up to him, then press Attack to land one controlled strike.'],
+ ['2 / 4 · Guard','Stay close. Hold G until the captain’s next practice swing is blocked.||Stay close. Hold Guard until the captain’s next practice swing is blocked.'],
+ ['3 / 4 · Dodge','Release G, then press Space to evade.||Release Guard, then press Dodge to evade.'],
  ['4 / 4 · Finish','Approach the captain again and land the final two strikes.']
 ];
 const prepare41=prepareArena40;prepareArena40=function(){if(sparCoachActive41()&&(!rt40||rt40.owner!==combat)){let hp=combat.remaining[0]?.hp??3;if(!combat.arena040&&hp===3)tutorial41().stage=0;else if(hp<3&&tutorial41().stage===0)tutorial41().stage=1;}prepare41();};showEncounter=prepareArena40;
-const arenaUI41=updateArenaUI40;updateArenaUI40=function(){arenaUI41();if(!rt40)return;battleCoach41.hidden=!sparCoachActive41();if(!battleCoach41.hidden){let q=drill41[tutorial41().stage]||drill41[0];battleCoach41.innerHTML='<b>'+q[0]+'</b><span>'+q[1]+'</span>';}let desktop=!matchMedia('(pointer:coarse)').matches;for(let [id,label,key] of [['battleAttack40','Attack','F'],['battleGuard40','Guard','G'],['battleDodge40','Dodge','Space'],['battleSwitch40','Weapon','X'],['battleTonic40','Tonic '+count('tonic'),'T']]){let e=$(id).querySelector('small');if(e)e.textContent=label+(desktop?' · '+key:'');}};
+const arenaUI41=updateArenaUI40;updateArenaUI40=function(){arenaUI41();if(!rt40)return;battleCoach41.hidden=!sparCoachActive41();if(!battleCoach41.hidden){let q=drill41[tutorial41().stage]||drill41[0];battleCoach41.innerHTML='<b>'+q[0]+'</b><span>'+dv45(q[1])+'</span>';}let desktop=!isMobile45();for(let [id,label,key] of [['battleAttack40','Attack','F'],['battleGuard40','Guard','G'],['battleDodge40','Dodge','Space'],['battleSwitch40','Weapon','X'],['battleTonic40','Tonic '+count('tonic'),'T']]){let e=$(id).querySelector('small');if(e)e.textContent=label+(desktop?' · '+key:'');}};
 $('battleHelp40').textContent='Tap enemy to approach · hold Attack · Guard · Dodge';
-$('battlePausePanel40').querySelector('p').textContent='Move: WASD / joystick · Attack: F · Guard: hold G · Dodge: Space · Tonic: T · Weapon: X · Skills: 1–9. Save and resume when ready.';
-showControls13=function(first=false){open(`<div class="tag">Rajgatha · Controls & combat</div><h1>${first?'Your journey begins':'Controls reference'}</h1><p>${first?'The first missions teach movement, conversation, combat, travel and supplies through actual tasks.':'Use mouse, keyboard or the on-screen controls.'}</p><div class="controlGuide41"><section><b>Explore</b><p>Joystick / WASD / arrows: move. Tap terrain to walk. Tap a person or press <kbd>E</kbd> nearby. Gold markers show objectives.</p></section><section><b>Fight directly</b><p>Tap a hostile to approach. Use <kbd>F</kbd> Attack (hold for repeated strikes), hold <kbd>G</kbd> Guard, <kbd>Space</kbd> Dodge, <kbd>T</kbd> Tonic. <kbd>X</kbd> switches weapon; use <kbd>K</kbd> for the equipped combat skill when unlocked.</p></section><section><b>Equip & travel</b><p>Outside combat use belt slots 1–4 or tap supplies. Character equips weapons and spends attribute points. Mount near a horse; Shift / Gallop rides faster. Camera distance: top button.</p></section><section><b>Save your progress</b><p>Autosaves run locally. Use More → Saved games to export a JSON backup before changing browsers, devices or HTML versions.</p></section></div>${btn(first?'Watch prologue and begin':'Return to play','','controlsDone:'+Number(first),false,true)}`,first);};
+$('battlePausePanel40').querySelector('p').textContent=dv45('Move: WASD · Attack: F · Guard: hold G · Dodge: Space · Tonic: T · Weapon: X · Skills: 1–9. Save and resume when ready.||Move with the joystick, then use the Attack, Guard, Dodge and skill buttons. Save and resume when ready.');
+/* showControls13 lives in runtime/140 (device-specific; this override was merged there). */
 const handle41=handle;handle=function(a){if(a==='rangeStart'&&(state.q!==0||state.rangeDone||!count('woodSword')))return;if(a==='rangeStop41'){state.training=false;selectedTarget=null;projectile=null;close();refresh();save();notify('Archery practice ended. Continue your main quest.');return;}return handle41(a);};
 const panel41=panel;panel=function(p){panel41(p);if(p==='settings'&&modal)$('content').insertAdjacentHTML('beforeend',btn('Controls & combat guide','Review any time; does not restart training','help13')+(practiceActive41()?btn('End optional archery practice','','rangeStop41'):''));};
 const render41=render;render=function(){render41();window.rajLoad41?.finish();};
@@ -4906,7 +4954,7 @@ function enemyStrike45(r,u,base){
  state.hp=Math.max(0,state.hp-hurt);r.fx.push({x:state.x,y:state.y,text:hurt?'−'+hurt:'Evaded',t:.7});
 }
 function worldStatus45(r,friends,enemies,slots){
- if(r.encounter45?.training&&state.q===0&&active()==='spar')return (drill41[tutorial41().stage]||drill41[0]).join(' · ');
+ if(r.encounter45?.training&&state.q===0&&active()==='spar'){let q=drill41[tutorial41().stage]||drill41[0];return q[0]+' · '+dv45(q[1]);}
  return (friends.length?friends.length+' allies · ':'')+enemies.length+' enemies · Max 2 targeting you';
 }
 function snapshotEncounter45(r){
@@ -5186,7 +5234,7 @@ let translationQueued47=false;function localize47(){if(translationQueued47)retur
 const languageRefresh47=refresh;refresh=function(){let result=languageRefresh47();localize47();return result;};
 const languageOpen47=open;open=function(...args){let result=languageOpen47(...args);localize47();return result;};
 const languageNotify47=notify;notify=function(t){let result=languageNotify47(tr47(t));localize47();return result;};
-const languagePanel47=panel;panel=function(p){let result=languagePanel47(p);if(p==='settings'&&modal)$('content').insertAdjacentHTML('afterbegin',btn(tr47('Language'),'English · हिन्दी · मराठी','language47',false,true)+btn(tr47('Controls'),DeviceMode.label(),'device50',false,true)+btn('Save folder',SaveFolder45.label(),'folder45',false,true)+(/Android/i.test(navigator.userAgent)&&!window.Capacitor?btn('Android app','Download the APK · plays offline in landscape','apk45',false,true):''));localize47();return result;};
+const languagePanel47=panel;panel=function(p){let result=languagePanel47(p);if(p==='settings'&&modal)$('content').insertAdjacentHTML('afterbegin',btn(tr47('Language'),'English · हिन्दी · मराठी','language47',false,true)+(DeviceMode.native?'':btn(tr47('Controls'),DeviceMode.label(),'device50',false,true))+btn('Save folder',SaveFolder45.label(),'folder45',false,true)+(/Android/i.test(navigator.userAgent)&&!window.Capacitor?btn('Android app','Download the APK · plays offline in landscape','apk45',false,true):''));localize47();return result;};
 const langHandle47=handle;handle=function(k){if(k==='language47'){chooseLanguage47();return;}if(k==='device50'){close();DeviceMode.choose();return;}if(k==='folder45'){SaveFolder45.choose();return;}if(k==='apk45'){window.open('https://github.com/rathikeshav43-ca/Rajgatha/releases/latest/download/Rajgatha.apk','_blank');return;}return langHandle47(k);};
 function setLanguage47(l){if(!['en','hi','mr'].includes(l))return;globalThis.rajLang47=l;document.documentElement.lang=l;try{localStorage.setItem('rajgatha-language',l);}catch(e){}state.language047=l;for(let list of Object.values(signs27))for(let a of list)a.img=signArt27(a.rows);sprite42.clear();languagePending47=false;$('language47')?.remove();if(modal&&$('worldMap25'))mapPanel25();localize47();if(!loading13)save();dispatchEvent(new Event('rajgatha:language'));}
 function chooseLanguage47(){if($('language47'))return;languagePending47=true;let el=document.createElement('div');el.id='language47';el.innerHTML='<section><div class="langSeal47">र</div><h1>RAJGATHA · राजगाथा</h1><p>Choose your language · भाषा चुनें · भाषा निवडा</p><button data-lang="en">English</button><button data-lang="hi">हिन्दी</button><button data-lang="mr">मराठी</button><small>Change anytime in Settings · भाषा सेटिंग्स में बदलें · सेटिंग्जमध्ये भाषा बदला</small></section>';document.body.append(el);el.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>setLanguage47(b.dataset.lang));}
@@ -5678,6 +5726,32 @@ setInterval(() => {
     if (physicalFree(z, x, y)) { state.x = x; state.y = y; path = []; return; }
   }
 }, 1000);
+// See-through objects (called from depthDraw16, runtime/180).
+// "Focus" = Shivaji plus every character within SEE_RADIUS45 tiles of him. Any building, wall, tree or prop that is
+// drawn after a focus (so it stands in front of it) and overlaps that focus on screen is drawn at SEE_ALPHA45, so
+// nobody near the player can be hidden by a gate, a wall or a house.
+const SEE_RADIUS45 = 6, SEE_ALPHA45 = .3;
+function seeThroughPlan45(ordered) {
+  if (viewMode !== 'iso') return () => 1;
+  const focus = [];
+  ordered.forEach((a, i) => {
+    const who = a.player ? {x: state.x, y: state.y} : a.actor;
+    if (!who || !Number.isFinite(who.x) || (!a.player && Math.hypot(who.x - state.x, who.y - state.y) > SEE_RADIUS45)) return;
+    const p = project(who.x, who.y), w = 13 * zoom, h = (a.player ? 46 : 42) * zoom;
+    focus.push({i, box: [p.x - w, p.y - h, p.x + w, p.y + 4]});
+  });
+  if (!focus.length) return () => 1;
+  return (a, i) => {
+    if (a.player || a.actor) return 1; // never fade people
+    let b = null;
+    for (const f of focus) {
+      if (i <= f.i) continue; // drawn before the focus, so it cannot cover it
+      b ??= bounds16(a);
+      if (b[0] < f.box[2] && b[2] > f.box[0] && b[1] < f.box[3] && b[3] > f.box[1]) return SEE_ALPHA45;
+    }
+    return 1;
+  };
+}
 
 // ===== platform/10-touch.js =====
 // Floating touch controls for mobile mode (landscape).
@@ -5798,9 +5872,11 @@ const DeviceMode = (() => {
     switchPc: ['Switch to PC controls', 'पीसी नियंत्रण पर जाएँ', 'पीसी नियंत्रणे वापरा'],
   };
   const t = k => T[k][{en: 0, hi: 1, mr: 2}[typeof lang47 === 'function' ? lang47() : 'en'] || 0];
+  // Inside the Android app (Capacitor) the answer is always 'mobile': never ask, never offer to switch.
+  const native = !!window.Capacitor?.isNativePlatform?.();
   const touchFirst = () => matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 1 && !matchMedia('(pointer:fine)').matches;
   const stored = () => { try { const m = localStorage.getItem(KEY); return m === 'pc' || m === 'mobile' ? m : null; } catch (e) { return null; } };
-  const get = () => stored() || (touchFirst() ? 'mobile' : 'pc');
+  const get = () => native ? 'mobile' : stored() || (touchFirst() ? 'mobile' : 'pc');
   const label = () => get() === 'mobile' ? t('mobile') : t('pc');
   const portrait = () => matchMedia('(orientation:portrait)').matches;
   const standalone = () => matchMedia('(display-mode:fullscreen),(display-mode:standalone)').matches;
@@ -5819,12 +5895,12 @@ const DeviceMode = (() => {
   }
   // Android Chrome can lock rotation only in fullscreen; iOS cannot lock at all (rotate screen covers it).
   function landscapeLock() {
-    if (standalone() || !document.documentElement.requestFullscreen) return;
+    if (native || standalone() || !document.documentElement.requestFullscreen) return;
     document.documentElement.requestFullscreen({navigationUI: 'hide'})
       .then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
   }
   function choose() {
-    if (document.getElementById('device50')) return;
+    if (native || document.getElementById('device50')) return;
     const rec = touchFirst() ? 'mobile' : 'pc', el = document.createElement('div');
     el.id = 'device50';
     el.innerHTML = `<section><div class="langSeal47">र</div><h1>${t('title')}</h1><div class="device50-row">` +
@@ -5855,7 +5931,7 @@ const DeviceMode = (() => {
   addEventListener('resize', checkOrientation);
   // Re-enter fullscreen/landscape on the first touch of each session (browser tab only, not the installed app).
   addEventListener('pointerdown', function once() { if (get() === 'mobile' && stored()) landscapeLock(); removeEventListener('pointerdown', once, true); }, true);
-  return {get, set, choose, label};
+  return {get, set, choose, label, native};
 })();
 
 // ===== platform/30-theme.js =====
@@ -5965,4 +6041,4 @@ const SaveFolder45 = (() => {
 })();
 </script><script>
 (()=>{addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||typeof e.key!=='string')e.stopImmediatePropagation()},true);const el=id=>document.getElementById(id),tips=['Follow gold objective markers to find your next mission.','Tap a hostile or press Attack (F) within reach to engage.','Guard (G) reduces incoming damage; Dodge (Space) avoids attacks.','Use Character to allocate attributes and equip traditional weapons.','Bow attacks consume arrows. Switch to melee if you run out.','Export a JSON save before moving to another browser or game version.','Choose Wide, Normal, Close or Close-up with the camera button (Z); it stays selected.','Stop moving briefly to recover stamina; use rations on long journeys.'];let i=0,done=false;const timer=setInterval(()=>{if(!done)el('loadTip41').textContent='Tip: '+tips[++i%tips.length]},3500);window.rajLoad41={phase(msg,p){if(done)return;el('loadPhase41').textContent=msg;el('loadBar41').style.width=p+'%'},finish(){if(done&&el('load41').hidden)return;done=true;clearInterval(timer);el('loadBar41').style.width='100%';el('loadPhase41').textContent='Ready';const overlay=el('load41');overlay.style.opacity='0';setTimeout(()=>overlay.hidden=true,250)},error(){if(done)return;done=true;clearInterval(timer);el('loadPhase41').textContent='The game could not start. Retry loading; your saved progress has not been intentionally reset.';el('loadRetry41').hidden=false}};addEventListener('error',()=>window.rajLoad41.error());addEventListener('unhandledrejection',()=>window.rajLoad41.error());requestAnimationFrame(()=>requestAnimationFrame(()=>{window.rajLoad41.phase('Preparing the regional landscapes',22);setTimeout(()=>{const source=el('runtime41');const script=document.createElement('script');script.text=source.textContent;document.body.appendChild(script);source.remove()},0)}))})();
-</script><script>window.RAJGATHA_VERSION="0.44.0";if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
+</script><script>window.RAJGATHA_VERSION="0.45.0";if('serviceWorker'in navigator&&location.protocol.startsWith('http')&&!window.Capacitor)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>

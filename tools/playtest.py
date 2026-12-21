@@ -43,6 +43,13 @@ with sync_playwright() as p:
     gone = pg.evaluate("(()=>{let q=state.q,ids=()=>ZONES.fort.landmarks.map(l=>l.id);state.q=1;syncSites();let a=ids();state.q=q;syncSites();return {afterLesson:['ring','dummy','target1','target2','target3'].filter(i=>a.includes(i)),gateKept:a.includes('gate')}})()")
     check(not gone['afterLesson'] and gone['gateKept'], f'training props removed after the first lesson (left: {gone["afterLesson"]})')
     check(pg.evaluate("typeof SaveFolder45==='object'&&['app','picker','none'].includes(SaveFolder45.mode)&&(save(),true)"), 'save also queues the save folder without errors')
+    pg.evaluate("showControls13(true)"); pg.wait_for_timeout(300)
+    txt = pg.evaluate("document.getElementById('content').innerText")
+    check('Joystick' not in txt and 'WASD' in txt.replace(' ', '') or 'W A S D' in txt or 'WASD' in txt, 'PC: controls help shows keyboard keys, no joystick')
+    pg.evaluate("close()")
+    seen = pg.evaluate("""(()=>{state.zone='fort';let d=ZONES.fort.buildings.slice().sort((a,b)=>b[2]*b[3]-a[2]*a[3])[0];state.x=d[0]+d[2]/2;state.y=d[1]-0.6;cam.x=state.x;cam.y=state.y;
+      let item={rect:d,height:60},ord=[{player:true},item];return seeThroughPlan45(ord)(item,1)})()""")
+    check(seen < 1, f'see-through: a house in front of Shivaji is drawn transparent (alpha {seen})')
     check(not errs, f'PC: no page errors {errs}')
     # ---- Phase 2: world ----
     kinds = pg.evaluate("[...new Set(Object.values(meta25).map(m=>LAND45.get(ZONES[m.id])))].sort().join()")
@@ -64,6 +71,17 @@ with sync_playwright() as p:
     check(not bad, f'world: water sites match their names {bad[:4]}')
     ctx.close()
 
+    # Android app (Capacitor): never asks PC/mobile, no Controls switch in Settings
+    actx = b.new_context(viewport={'width': 844, 'height': 390}, is_mobile=True, has_touch=True)
+    apg = actx.new_page(); aerr = []; apg.on('pageerror', lambda e: aerr.append(str(e)[:200]))
+    apg.add_init_script("window.Capacitor={isNativePlatform:()=>true,Plugins:{}};localStorage.setItem('rajgatha-language','en')")
+    apg.goto(url); apg.wait_for_timeout(5000)
+    check(apg.locator('#device50').count() == 0 and apg.evaluate("document.documentElement.dataset.device") == 'mobile', 'Android app: no PC/mobile question, mobile controls')
+    apg.evaluate("for(let i=0;i<3;i++)if(modal)close();panel('settings')"); apg.wait_for_timeout(300)
+    st = apg.evaluate("document.getElementById('content').innerText")
+    check('Mobile / Tablet' not in st and 'PC / Laptop' not in st, 'Android app: no PC/mobile switch in Settings')
+    check(not aerr, f'Android app: no page errors {aerr}'); actx.close()
+
     ctx, pg, errs = start(390, 844, 'Mobile / Tablet', True)
     check(pg.locator('#rotate50').count() == 1, 'portrait phone: rotate screen shown'); ctx.close()
 
@@ -74,6 +92,11 @@ with sync_playwright() as p:
     for sel, name in [('.header-actions', 'top-right buttons'), ('.status', 'profile'), ('#belt19', 'belt'), ('#coach41', 'instruction')]:
         box = pg.evaluate(f"(()=>{{let r=document.querySelector('{sel}')?.getBoundingClientRect();return r?[r.x,r.y,r.right,r.bottom]:null}})()")
         if box: check(not (box[0] < 560 and box[2] > 300 and box[1] < 240 and box[3] > 150), f'HUD: {name} keeps the screen centre clear')
+    pg.evaluate("showControls13(false)"); pg.wait_for_timeout(300)
+    mw = pg.evaluate("(()=>{let r=document.getElementById('dialog').getBoundingClientRect();return r.width/innerWidth})()")
+    mt = pg.evaluate("document.getElementById('content').innerText")
+    check(mw < .66 and 'Joystick' in mt.replace('joystick', 'Joystick') and 'WASD' not in mt, f'mobile: help is touch-only and the dialog uses {mw:.0%} of the width')
+    pg.evaluate("close()")
     pg.evaluate("window.__k=[];addEventListener('keydown',e=>__k.push(e.key),true)")
     for sel in ['#dodge50', '#guard50', '#attackBtn']:
         touch(ctx, pg, sel, 80).send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); pg.wait_for_timeout(200)

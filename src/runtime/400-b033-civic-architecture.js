@@ -44,7 +44,7 @@ const RENDER33={home33:b=>home33(b),haveli33,hut33,barrack33,chavdi33,temple33,m
 function regionalHouse33(b){let n=b[5]||'';return b[4]==='house'&&b[2]<=6&&b[3]<=5&&/dwelling|household|cottage|farmhouse|residence|home/i.test(n)&&!/office|hall|envoy|counting|wada|palace/i.test(n);}
 const houseBefore33=house;house=function(b){if(zone().indoor)return houseBefore33(b);let R=RENDER33[b[4]];if(R){shaded22++;try{R(b);}finally{shaded22--;}return;}if(regionalHouse33(b)&&b[7]){shaded22++;try{home33(b);}finally{shaded22--;}return;}houseBefore33(b);};
 // Depth sort uses the real silhouette height of the new architecture.
-const depthBefore33=depthDraw16;depthDraw16=function(draw){for(let o of draw)if(o.rect&&HEIGHT33[o.rect[4]])o.height=HEIGHT33[o.rect[4]];return depthBefore33(draw);};
+/* depthDraw16 override merged into runtime/180 (HEIGHT33 building heights are applied there). */
 // Ground plan features: paved chowks, courts, gardens, ghats, quays and vacant plots.
 function groundFeature33(g){let [x,y,w,h]=g.r;
  if(g.k==='chowk'){flat(x,y,w,h,'#b8a888','#8f8064');for(let i=1;i<w;i++)line(project(x+i,y),project(x+i,y+h),'#9a8b6c66',.5);for(let j=1;j<h;j++)line(project(x,y+j),project(x+w,y+j),'#9a8b6c66',.5);}

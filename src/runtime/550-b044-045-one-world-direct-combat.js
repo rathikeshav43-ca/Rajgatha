@@ -16,7 +16,7 @@ function enemyStrike45(r,u,base){
  state.hp=Math.max(0,state.hp-hurt);r.fx.push({x:state.x,y:state.y,text:hurt?'−'+hurt:'Evaded',t:.7});
 }
 function worldStatus45(r,friends,enemies,slots){
- if(r.encounter45?.training&&state.q===0&&active()==='spar')return (drill41[tutorial41().stage]||drill41[0]).join(' · ');
+ if(r.encounter45?.training&&state.q===0&&active()==='spar'){let q=drill41[tutorial41().stage]||drill41[0];return q[0]+' · '+dv45(q[1]);}
  return (friends.length?friends.length+' allies · ':'')+enemies.length+' enemies · Max 2 targeting you';
 }
 function snapshotEncounter45(r){

@@ -18,9 +18,11 @@ const DeviceMode = (() => {
     switchPc: ['Switch to PC controls', 'पीसी नियंत्रण पर जाएँ', 'पीसी नियंत्रणे वापरा'],
   };
   const t = k => T[k][{en: 0, hi: 1, mr: 2}[typeof lang47 === 'function' ? lang47() : 'en'] || 0];
+  // Inside the Android app (Capacitor) the answer is always 'mobile': never ask, never offer to switch.
+  const native = !!window.Capacitor?.isNativePlatform?.();
   const touchFirst = () => matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 1 && !matchMedia('(pointer:fine)').matches;
   const stored = () => { try { const m = localStorage.getItem(KEY); return m === 'pc' || m === 'mobile' ? m : null; } catch (e) { return null; } };
-  const get = () => stored() || (touchFirst() ? 'mobile' : 'pc');
+  const get = () => native ? 'mobile' : stored() || (touchFirst() ? 'mobile' : 'pc');
   const label = () => get() === 'mobile' ? t('mobile') : t('pc');
   const portrait = () => matchMedia('(orientation:portrait)').matches;
   const standalone = () => matchMedia('(display-mode:fullscreen),(display-mode:standalone)').matches;
@@ -39,12 +41,12 @@ const DeviceMode = (() => {
   }
   // Android Chrome can lock rotation only in fullscreen; iOS cannot lock at all (rotate screen covers it).
   function landscapeLock() {
-    if (standalone() || !document.documentElement.requestFullscreen) return;
+    if (native || standalone() || !document.documentElement.requestFullscreen) return;
     document.documentElement.requestFullscreen({navigationUI: 'hide'})
       .then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
   }
   function choose() {
-    if (document.getElementById('device50')) return;
+    if (native || document.getElementById('device50')) return;
     const rec = touchFirst() ? 'mobile' : 'pc', el = document.createElement('div');
     el.id = 'device50';
     el.innerHTML = `<section><div class="langSeal47">र</div><h1>${t('title')}</h1><div class="device50-row">` +
@@ -75,5 +77,5 @@ const DeviceMode = (() => {
   addEventListener('resize', checkOrientation);
   // Re-enter fullscreen/landscape on the first touch of each session (browser tab only, not the installed app).
   addEventListener('pointerdown', function once() { if (get() === 'mobile' && stored()) landscapeLock(); removeEventListener('pointerdown', once, true); }, true);
-  return {get, set, choose, label};
+  return {get, set, choose, label, native};
 })();

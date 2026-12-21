@@ -90,3 +90,43 @@ html[data-device=mobile] body:has(#worldBattle44:not([hidden])):has(#coach41:not
 html[data-device=mobile] #battleCoach41{top:50px!important;max-height:52px}
 html[data-device=mobile] #battleNotice40{top:108px!important}
 html[data-device=mobile] #dialog{padding:14px!important}
+
+/* ---- compact text boxes (PC and mobile) ----
+   Ordinary dialogs: narrower, smaller type. Wide panels (atlas, ledgers: .wide18) keep their width.
+   Story scenes: a compact card with a short banner, one row of controls and Skip as a small link. */
+#dialog:not(:has(.wide18)){width:min(540px,calc(100vw - 20px))!important;padding:18px 20px!important}
+#content h1{font-size:23px!important;margin:4px 30px 8px 0!important}
+#content p{font-size:13px;line-height:1.5}
+#content .tag{font-size:10px}
+#content .choice{padding:8px 12px!important;margin:6px 0!important}#content .choice b{font-size:13px!important}#content .choice small{font-size:11px!important}
+#content .controlGuide41{gap:8px!important;margin:8px 0!important}#content .controlGuide41 section{padding:8px 10px!important}#content .controlGuide41 p{font-size:12px!important;margin:4px 0 0!important}
+#content kbd{font:600 11px system-ui;border:1px solid #e9a04a88;border-radius:4px;padding:0 4px;margin:0 1px;color:#f3c278}
+/* story scenes */
+#dialog:has(.scene-frame){width:min(560px,calc(100vw - 20px))!important;padding:12px 14px!important}
+#content .scene-frame{height:110px!important;min-height:0!important;margin:0 0 8px!important;border-radius:10px}
+#content .scene-frame canvas.scene-actor{max-height:80px}
+#content .scene-year{font-size:14px!important}
+#content .scene-caption{font-size:13px!important;padding:0!important;min-height:0!important}
+#content .scene-caption h1{font-size:19px!important;margin:2px 0 4px!important}
+#content .scene-caption p{font-size:13px!important;margin:4px 0!important}
+#content .scene-controls{gap:6px!important;margin:6px 0!important}#content .scene-controls button{padding:6px 10px!important;font-size:12px!important;min-height:0!important}
+#content .scene-controls~.choice,#content .scene-caption .choice{padding:5px 10px!important;margin:4px 0!important;background:transparent!important;border-color:transparent!important;text-align:center}
+#content .scene-controls~.choice b,#content .scene-caption .choice b{font-size:12px!important;font-weight:500;text-decoration:underline}
+#content .scene-frame~.note,#dialog:has(.scene-frame) .note{display:none}
+/* instruction box: smaller on both devices */
+#coach41{width:min(380px,calc(100vw - 640px))!important;padding:5px 10px!important}#coach41 b{font-size:11.5px!important}#coach41 span{font-size:11px!important}
+
+/* mobile: dialogs take at most ~60% of the width so the game stays visible beside them */
+html[data-device=mobile] #dialog:not(:has(.wide18)){width:min(480px,62vw)!important;padding:12px 14px!important;max-height:calc(100dvh - 16px)!important}
+html[data-device=mobile] #content h1{font-size:17px!important;margin:2px 26px 6px 0!important}
+html[data-device=mobile] #content p{font-size:11.5px}
+html[data-device=mobile] #content .controlGuide41{grid-template-columns:1fr 1fr!important}
+html[data-device=mobile] #content .controlGuide41 p{font-size:10.5px!important}
+html[data-device=mobile] #dialog:has(.scene-frame){width:min(460px,58vw)!important;padding:8px 10px!important}
+html[data-device=mobile] #content .scene-frame{height:72px!important}
+html[data-device=mobile] #content .scene-frame canvas.scene-actor{max-height:56px}
+html[data-device=mobile] #content .scene-caption h1{font-size:15px!important}
+html[data-device=mobile] #content .scene-caption p{font-size:11.5px!important}
+html[data-device=mobile] #content .scene-controls button{padding:4px 8px!important;font-size:11px!important}
+html[data-device=mobile] #coach41{width:min(300px,calc(100vw - 520px))!important;padding:3px 8px!important}
+html[data-device=mobile] #coach41 b{font-size:10px!important}html[data-device=mobile] #coach41 span{font-size:9.5px!important}
