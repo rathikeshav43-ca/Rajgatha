@@ -3,7 +3,7 @@
 // No dependencies. Usage: node build.mjs
 //
 // Order inside the game script (one shared scope, so later files can use earlier globals):
-//   1. src/runtime/*  in the order listed in src/runtime/ORDER.json  (legacy game, builds 001–049)
+//   1. src/runtime/* and src/world/*  in the order listed in src/runtime/ORDER.json (entries with a '/' are paths under src/)
 //   2. src/platform/*.js  sorted by file name                          (device mode, touch controls)
 import {readFileSync, writeFileSync, mkdirSync, cpSync, readdirSync, existsSync} from 'node:fs';
 import {join, dirname} from 'node:path';
@@ -13,7 +13,7 @@ const root = dirname(fileURLToPath(import.meta.url));
 const src = p => readFileSync(join(root, 'src', p), 'utf8');
 const list = (dir, ext) => readdirSync(join(root, 'src', dir)).filter(f => f.endsWith(ext)).sort();
 
-const runtime = JSON.parse(src('runtime/ORDER.json')).map(f => src('runtime/' + f)).join('')
+const runtime = JSON.parse(src('runtime/ORDER.json')).map(f => src(f.includes('/') ? f : 'runtime/' + f)).join('')
   + list('platform', '.js').map(f => `\n// ===== platform/${f} =====\n` + src('platform/' + f)).join('');
 const platformCss = list('platform', '.css').map(f => src('platform/' + f)).join('\n');
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));

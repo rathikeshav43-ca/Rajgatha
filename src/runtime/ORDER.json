@@ -52,11 +52,15 @@
  "510-b041-041-explicit-training-state-stable.js",
  "520-b041-height-correction-for-structures-without.js",
  "530-b043-b043-regional-ecology.js",
+ "world/rivers.js",
+ "world/terrain.js",
  "540-b044-b044-fort-approaches-world-battles.js",
  "550-b044-045-one-world-direct-combat.js",
  "560-b046-b046-performance-close-up-camera.js",
  "570-b046-046-buildings-south-player-cover.js",
  "580-b048-048-continuous-play-clock-biome.js",
  "590-b048-048-vehicle-footprint-navigation-exploration.js",
- "600-b049-049-physically-contextual-entrances-purpose.js"
+ "600-b049-049-physically-contextual-entrances-purpose.js",
+ "world/placement.js",
+ "world/solids.js"
 ]

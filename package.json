@@ -1,6 +1,6 @@
 {
   "name": "rajgatha",
-  "version": "0.39.0",
+  "version": "0.40.0",
   "description": "Rajgatha: The Rise of Swarajya. A historical RPG that runs in the browser and installs on Android.",
   "private": true,
   "type": "module",

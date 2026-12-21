@@ -104,7 +104,7 @@ const report38={relocated:[],pads:0,points:0,dropped:0,trees:0,time:0};
   for(let c of Object.values(STORY_BY_ID))if(c.z===id)for(let a of c.actors||[])addArr(a);
   for(let src of [typeof STORY_OBJECTS!=='undefined'?STORY_OBJECTS:null,typeof FORT_SITES!=='undefined'?FORT_SITES:null,typeof FORT_FIELD!=='undefined'?FORT_FIELD:null,typeof FORT_CLAIM!=='undefined'?FORT_CLAIM:null])if(src)for(let o of Object.values(src))if(o&&o.z===id)addObj(o);
   for(let j of Object.values(jobs31))if(j.z===id){if(!seen.has(j)){seen.add(j);list.push({get:()=>[j.x,j.y],set:(x,y)=>{j.x=x;j.y=y;},cat:'actor'});if(Number.isFinite(j.px))list.push({get:()=>[j.px,j.py],set:(x,y)=>{j.px=x;j.py=y;},cat:'actor'});}}
-  let mil=extraMilitary28[id];if(mil)for(let a of mil.slice())list.push({get:()=>[a.x,a.y],set:(x,y)=>{a.x=x;a.y=y;},cat:'prop',drop:()=>{let i=mil.indexOf(a);if(i>=0)mil.splice(i,1);}});
+  let mil=extraMilitary28[id];if(mil)for(let a of mil.slice())list.push({get:()=>[a.x,a.y],set:(x,y)=>{a.x=x;a.y=y;},cat:'prop',fixed:!!a.placed45,drop:()=>{let i=mil.indexOf(a);if(i>=0)mil.splice(i,1);}});
   let gates=(typeof fortGates31!=='undefined'&&fortGates31[id]||[]).map(g=>[g.x+.5,g.y+g.len/2,2.3]);let r=resolvePoints38(z,id,list,gates);report38.points+=r.moved;report38.dropped+=r.dropped;
   // Trees: drop any planted inside or against a building, wall or pond.
   if(z.trees?.length){let S=solids38(z,id),n0=z.trees.length;for(let i=z.trees.length-1;i>=0;i--){let [x,y]=z.trees[i];if(!pointOk38(z,S,x,y,CAT38.tree,null))z.trees.splice(i,1);}report38.trees+=n0-z.trees.length;}}
@@ -112,7 +112,7 @@ const report38={relocated:[],pads:0,points:0,dropped:0,trees:0,time:0};
  report38.time=Math.round(performance.now()-t0);})();
 // Scenery props (scrub, banyans, animals, carts, nets, cannons) settle once per zone list.
 const nature21Before38=nature21;
-nature21=function(z){let base=natureCache21.get(z);if(!base){nature21Before38(z);base=natureCache21.get(z);}if(base&&!base.v38){base.v38=1;let id=Object.keys(ZONES).find(k=>ZONES[k]===z);if(id){let list=[];for(let a of base.slice()){let cat=NATCAT38[a.kind];if(!cat||a.boat)continue;list.push({get:()=>[a.x,a.y],set:(x,y)=>{a.x=x;a.y=y;},cat,drop:()=>{let i=base.indexOf(a);if(i>=0)base.splice(i,1);}});}resolvePoints38(z,id,list);}}return nature21Before38(z);};
+nature21=function(z){let base=natureCache21.get(z);if(!base){nature21Before38(z);base=natureCache21.get(z);}if(base&&!base.v38){base.v38=1;let id=Object.keys(ZONES).find(k=>ZONES[k]===z);if(id){let list=[];for(let a of base.slice()){let cat=NATCAT38[a.kind];if(!cat||a.boat||a.placed45)continue;list.push({get:()=>[a.x,a.y],set:(x,y)=>{a.x=x;a.y=y;},cat,drop:()=>{let i=base.indexOf(a);if(i>=0)base.splice(i,1);}});}resolvePoints38(z,id,list);}}return nature21Before38(z);};
 // Characters and markers created later (story chapters, commissions, daily sites) settle when they appear.
 const settled38=new Map();
 function settleZone38(){let z=zone();if(!z||z.indoor)return;let id=state.zone,S=solids38(z,id),placed=[],todo=[];
@@ -131,7 +131,7 @@ const treeShade38=asset21(32,32,g=>{let r=g.createRadialGradient(16,16,.7,16,16,
 function lattice38(x0,x1,y0,y1){let bx=Math.floor(x0),by=Math.floor(y0),nx=Math.floor(x1)-bx+3,ny=Math.floor(y1)-by+3,a=new Float32Array(nx*ny);for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)a[j*nx+i]=noise17(bx+i,by+j);return {bx,by,nx,a};}
 function field38(L,X,Y){let i=Math.floor(X),j=Math.floor(Y),u=X-i,v=Y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);let k=(j-L.by)*L.nx+(i-L.bx),a=L.a,n=L.nx;return (a[k]*(1-u)+a[k+1]*u)*(1-v)+(a[k+n]*(1-u)+a[k+n+1]*u)*v;}
 function* terrainGen38(z){
- const w=z.width||48,h=z.height||34,res=z.world25?8:z.trail24?12:20,tw=w*res,th=h*res,grid=new Uint8Array(w*h),B=biome43(z),base=rgb17(z.indoor?'#a99470':B.grass),dry=rgb17(B.dry),rock=rgb17(B.rock),coast=coastal21(z);
+ const w=z.width||48,h=z.height||34,res=z.world25?8:z.trail24?12:20,tw=w*res,th=h*res,grid=new Uint8Array(w*h),B=pal45(z),base=rgb17(z.indoor?'#a99470':B.grass),dry=rgb17(B.dry),rock=rgb17(B.rock),coast=coastal21(z),lp=landPaint45(z);
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let a=x+.5,b=y+.5;grid[y*w+x]=z.water.some(r=>boxHas(a,b,r))?3:z.fields.some(r=>boxHas(a,b,r))?2:roadAt14(z,a,b)?1:coast&&!z.world25&&Math.min(x,y,w-1-x,h-1-y)<2?4:0;}
  const grades=new Float32Array(w*h);if(z.world25)for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++)grades[yy*w+xx]=height28(z,xx+.5,yy+.5);
  const palette=paletteGrid47(z,w,h,base);yield;
@@ -146,7 +146,7 @@ function* terrainGen38(z){
    let rw=(a===1?wa:0)+(b===1?wb:0)+(d===1?wd:0)+(e===1?we:0),dx=(x-.5)-ix;if(a===1&&e===1)rw=Math.max(rw,1-smooth22((Math.abs(dx-dy)-.20)/.60));if(b===1&&d===1)rw=Math.max(rw,1-smooth22((Math.abs(dx+dy-1)-.20)/.60));
    let m=smooth22((rw-.22)/.58),f=smooth22(((a===2?wa:0)+(b===2?wb:0)+(d===2?wd:0)+(e===2?we:0)-.28)/.54),s=smooth22((a===4?wa:0)+(b===4?wb:0)+(d===4?wd:0)+(e===4?we:0)),q=smooth22(((a===3?wa:0)+(b===3?wb:0)+(d===3?wd:0)+(e===3?we:0)-.36)/.28),idx=(py*tw+px)*4;
    let furrow=f>0?Math.sin(y*Math.PI*4+.19*cS[px])*7:0,ripple=q>0?Math.sin(x*5+y*2+field38(LR,x*.5,y*.5)*3)*3:0;
-   for(let k=0;k<3;k++){let shade=palette[(j0+cI0[px])*3+k]*wa+palette[(j0+cI1[px])*3+k]*wb+palette[(j1+cI0[px])*3+k]*wd+palette[(j1+cI1[px])*3+k]*we;let v=shade+nr*(k===1?1:.86);if(s>0)v=v*(1-s)+(sand[k]+nr*.45)*s;if(f>0)v=v*(1-f)+(field[k]+nr*.45+furrow)*f;if(m>0)v=v*(1-m)+(road[k]+nr*.5)*m;if(q>0)v=v*(1-q)+(water[k]+nr*.34+ripple)*q;data[idx+k]=v;}data[idx+3]=255;}
+   let pz=lp?Math.min(1,smooth22((aa-lp.t)/.16)*lp.a):0,pz2=lp?Math.min(1,smooth22((bb-lp.t2)/.10)*lp.a2):0;for(let k=0;k<3;k++){let shade=palette[(j0+cI0[px])*3+k]*wa+palette[(j0+cI1[px])*3+k]*wb+palette[(j1+cI0[px])*3+k]*wd+palette[(j1+cI1[px])*3+k]*we;let v=shade+nr*(k===1?1:.86);if(pz>0)v=v*(1-pz)+(lp.c[k]+nr*.6)*pz;if(pz2>0)v=v*(1-pz2)+(lp.c2[k]+nr*.7)*pz2;if(s>0)v=v*(1-s)+(sand[k]+nr*.45)*s;if(f>0)v=v*(1-f)+(field[k]+nr*.45+furrow)*f;if(m>0)v=v*(1-m)+(road[k]+nr*.5)*m;if(q>0)v=v*(1-q)+(water[k]+nr*.34+ripple)*q;data[idx+k]=v;}data[idx+3]=255;}
   if((py&15)===15)yield;}
  g.putImageData(im,0,0);yield;
  g.save();g.scale(res,res);g.lineCap='round';g.lineJoin='round';

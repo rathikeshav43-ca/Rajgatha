@@ -9,7 +9,16 @@ function natureMotion49(z,a){
  let q=naturalStates49.get(a);if(!q){q={x:a.x,y:a.y,last:frameTime,moving:false,stride46:0,heading42:0};naturalStates49.set(a,q);}
  let dt=clamp((frameTime-q.last)/1000,0,.1);if(dt<=0)return {...q,move:q.moving};
  q.last=frameTime;q.moving=false;
- if(darkness()<.85||(z===zone()&&Math.hypot(q.x-state.x,q.y-state.y)<.85)){let nx=a.x+Math.sin(t)*1.15,ny=a.y+Math.cos(t*.8)*.92;if(z===zone()&&Math.hypot(nx-state.x,ny-state.y)<1.1){let ang=Math.atan2(q.y-state.y,q.x-state.x);nx=state.x+Math.cos(ang)*1.25;ny=state.y+Math.sin(ang)*1.25;}let dx=nx-q.x,dy=ny-q.y,d=Math.hypot(dx,dy),step=Math.min(d,dt*.80);
+ // Phase 2 behaviour: wild deer/peafowl bolt when you come within 5 tiles (mounted: 7), then drift home;
+ // cattle and goats graze in place for a while, wander a little, and step aside when you walk into them.
+ const here=z===zone(),pd=here?Math.hypot(q.x-state.x,q.y-state.y):99,wild=['deer','peacock'].includes(a.kind),scare=state.horse?7:5;
+ if(wild&&pd<scare&&!q.flee)q.flee=frameTime+2600+((a.phase||0)%7)*120;if(q.flee&&frameTime>q.flee)q.flee=0;
+ const grazing=!q.flee&&Math.sin(t*.9+(a.phase||0))<-.15;
+ if(q.flee||((darkness()<.85||pd<.85)&&!grazing)){let nx=a.x+Math.sin(t)*1.15,ny=a.y+Math.cos(t*.8)*.92,speed=.8;
+ if(q.flee){let ang=Math.atan2(q.y-state.y,q.x-state.x);if(Math.hypot(q.x-a.x,q.y-a.y)>8)ang+=Math.PI/2;nx=q.x+Math.cos(ang)*3;ny=q.y+Math.sin(ang)*3;speed=a.kind==='deer'?4.2:2.6;}
+ else if(here&&Math.hypot(nx-state.x,ny-state.y)<1.3){let ang=Math.atan2(q.y-state.y,q.x-state.x);nx=state.x+Math.cos(ang)*1.45;ny=state.y+Math.sin(ang)*1.45;}
+ else if(Math.hypot(q.x-a.x,q.y-a.y)>2.5)speed=1.1;
+ let dx=nx-q.x,dy=ny-q.y,d=Math.hypot(dx,dy),step=Math.min(d,dt*speed);
   let x=q.x+dx/Math.max(.001,d)*step,y=q.y+dy/Math.max(.001,d)*step;
   if(step>.0005&&physicalFree(z,x,y)&&oldSegment25(z,q.x,q.y,x,y)&&!z.trees.some(p=>Math.hypot(p[0]-x,p[1]-y)<.65)){q.x=x;q.y=y;q.heading42=Math.atan2(dy,dx);q.stride46+=step;q.moving=true;}}
  return {...q,move:q.moving};

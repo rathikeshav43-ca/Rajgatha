@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const order = JSON.parse(readFileSync(join(root, 'src/runtime/ORDER.json'), 'utf8'));
-const files = ['boot/data.js', 'boot/art.js', 'boot/music.js', ...order.map(f => 'runtime/' + f)];
+const files = ['boot/data.js', 'boot/art.js', 'boot/music.js', ...order.map(f => f.includes('/') ? f : 'runtime/' + f)];
 const defs = new Map(); // name -> [{file,line,kind}]
 const add = (n, file, line, kind) => { if (!defs.has(n)) defs.set(n, []); defs.get(n).push({file, line, kind}); };
 

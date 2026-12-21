@@ -29,14 +29,16 @@ only needs the files named here.
 | Interiors, caves | `560`, `600` | rooms (046), caves (049) |
 | Localisation (en/hi/mr) | `580` | `lang47`, `tr47`, `localize47`, `setLanguage47` |
 
-## Phase 2 starting points (regions, solid objects, sensible placement)
-- Biomes: `530` (regional ecology) and `580` (biome transitions) define the current regional palettes. New biomes
-  (dry, tundra/alpine forest, dense forest, valley, pass, delta, bridges) should become **one data table + one module**,
-  replacing those layers instead of adding to them.
-- Collision: the flood-fill/navigation in `130`, footprints in `180`, placement checks in `460`. Make every scenery
-  object declare `solid | slow | passable` in one place.
-- Placement rules (cannons on walls, not open ground): props come from `110`, `240`, `540` (fort approaches).
-- Player-behind-object silhouette: `570` + `580` (`renderOcclusion47`) already exist; keep them.
+## World systems (Phase 2) — `src/world/`
+
+| File | Runs | What it owns |
+|---|---|---|
+| `rivers.js` | after runtime/530 | One continuous river network in world coordinates (`RIVERS45`). Every river starts at a spring pond and ends in the sea (with delta channels), another river, or a lake. Rivers steer around towns (`routeAround45`); road tiles stay dry so crossings get bridges. Replaced the per-cell meanders of 530 and the seam streams of 280. |
+| `terrain.js` | after rivers.js | Landform per wilderness cell (`LAND45`): dry · dense · shola · valley · pass · delta · plain. Drives ground palette (`pal45`) and patches (`landPaint45`, read by the painter in 460), tree species (`landTree45`, read by `treeType43`), ground cover (`landCover45`, read by `decor43`), tree density (`retree45`), bridges (`bridges45`) and mist. |
+| `placement.js` | end (hoisted) | `wallGuns45`: cannons on the rampart walkway, facing out. `besideHall45`: elephants by the palace forecourt. `waterKind45`: water-site model follows its name (well / stepped tank / rock-cut cistern). |
+| `solids.js` | end | Solid scenery index. Hooks: `rgSolid` (physicalFree, freeLocal25), `rgStamp` (fastNav33), `rgSlow` (update speed), `rgCover` (player silhouette). Nothing on a road or near a quest point is ever solid. |
+
+To change a landform's look, edit its row in `LANDS45`. To add a river, add a row to `RIVERS45` (world tile coords), then run `npm test`; the river audit reports any break.
 
 ## Build
 `node build.mjs` joins `src/shell.html` + CSS + boot scripts + runtime (ORDER.json) + platform files into

@@ -15,7 +15,9 @@ The game is ~1.2 MB of JavaScript. **Never read whole files.** Find the exact sp
 3. Every runtime file shares one script scope: top-level `let`/`const`/`function` are globals to later files. A file can't use a `const` from a file that comes after it (TDZ).
 4. Keep save compatibility: never rename quest IDs, action strings, item keys or save fields (see `validate13` / `applyState13`).
 5. The runtime sits inside `<script type="text/plain">`, so source must never contain the literal text `</script`.
-6. After editing: `npm test` (build + headless playtest), then `npm run symbols` if functions were added, removed or redefined.
+6. World rules that tests enforce: no quest/exit point may become unreachable; rivers end only in sea, river or lake;
+   cannons stand on walls; a water site's model must match its name. `npm test` checks all of them.
+7. After editing: `npm test` (build + headless playtest), then `npm run symbols` if functions were added, removed or redefined.
 
 ## Layout
 ```
@@ -23,8 +25,9 @@ src/shell.html          page markup with {{inc …}} slots
 src/css/                legacy CSS (core, loader, scale)
 src/boot/               data.js (zones, quests, cast) · art.js · music.js · loader.js
 src/runtime/            the game, one file per legacy build section, run in ORDER.json order
+src/world/              Phase 2 world systems: rivers, terrain (landforms), placement rules, solids
 src/platform/           new code: touch controls, device mode, platform.css
 public/                 PWA manifest, service worker, icons (copied to dist/)
-tools/                  find.py · symbols.mjs · playtest.py · smoke.py
+tools/                  find.py · symbols.mjs · playtest.py · reach.js · rivers-audit.js · watermap.py
 dist/                   build output (never edit)
 ```

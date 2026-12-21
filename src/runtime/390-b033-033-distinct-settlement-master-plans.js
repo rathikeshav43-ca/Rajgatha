@@ -53,7 +53,7 @@ const CIVIC33={
 };
 const HEIGHT33={home33:62,haveli33:82,hut33:45,barrack33:52,chavdi33:78,temple33:132,well33:30,school33:58,shrine33:60,mosque33:140,granary33:56,stepwell33:28,chhatri33:62,godown33:58,rest33:60,ws35:72,site36:66};
 // Same walkability rule as nav12/physicalFree (0.25 body margin), built by stamping rectangles: O(area) instead of O(cells×rects).
-function fastNav33(z){let w=z.width||48,h=z.height||34,ok=new Uint8Array(w*h);for(let y=1;y<h-1;y++)ok.fill(1,y*w+1,y*w+w-1);for(let r of z.buildings)stampNav33(ok,w,h,r);for(let r of z.walls)stampNav33(ok,w,h,r);for(let r of z.water)stampNav33(ok,w,h,r);return {w,h,ok};}
+function fastNav33(z){let w=z.width||48,h=z.height||34,ok=new Uint8Array(w*h);for(let y=1;y<h-1;y++)ok.fill(1,y*w+1,y*w+w-1);for(let r of z.buildings)stampNav33(ok,w,h,r);for(let r of z.walls)stampNav33(ok,w,h,r);for(let r of z.water)stampNav33(ok,w,h,r);globalThis.rgStamp?.(ok,w,h,z);return {w,h,ok};}
 function stampNav33(ok,w,h,r){let x0=Math.max(1,Math.ceil(r[0]-.75)),x1=Math.min(w-2,Math.ceil(r[0]+r[2]-.25)-1),y0=Math.max(1,Math.ceil(r[1]-.75)),y1=Math.min(h-2,Math.ceil(r[1]+r[3]-.25)-1);for(let y=y0;y<=y1;y++)if(x1>=x0)ok.fill(0,y*w+x0,y*w+x1+1);}
 function rng33(seed){let s=(seed>>>0)||1;return ()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};}
 function hash33(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}

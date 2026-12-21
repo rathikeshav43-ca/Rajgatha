@@ -90,7 +90,7 @@ function setupLife48(){
   ZONES[id]=room;originals[id]=[];nativeSites[id]=[room.landmarks[0]];extraSites[id]=[threat];caves48[id]=threat;targetImages[site]=actor21(kind==='wolf'?'wolf':'bandit',0,true);
  }
  // Correct flat blue water marker sprites: a real well next to an accessible interaction point.
- for(let [id,z] of Object.entries(ZONES)){if(z.indoor)continue;for(let a of z.landscape10?.features||[]){if(a.role!=='water')continue;let p=findSpot48(id,[a.x,a.y],.85,1,4);if(!p)continue;wellBlocks48[a.id]={x:p[0],y:p[1]};props48(id).push({x:p[0],y:p[1],kind:'well',height:2.12,heading42:0,clearance48:1.1});z.buildings.push([p[0]-.60,p[1]-.60,1.2,1.2,'wellBlock48']);navCache12.delete(z);vehicleCache48.delete(z);}}
+ for(let [id,z] of Object.entries(ZONES)){if(z.indoor)continue;for(let a of z.landscape10?.features||[]){if(a.role!=='water')continue;/* Phase 2: the model follows the name: tank/pond/pool → open stepped tank, cistern/storage → rock-cut cistern, well → well. */let W,p=null;for(W of waterKind45(a.name)){p=findSpot48(id,[a.x,a.y],W.r,1,W.r>1?9:4);if(p)break;}if(!p)continue;wellBlocks48[a.id]={x:p[0],y:p[1]};props48(id).push({x:p[0],y:p[1],kind:W.kind,height:dims42[W.kind][2],heading42:0,clearance48:W.r+.25});z.buildings.push([p[0]-W.w/2,p[1]-W.d/2,W.w,W.d,'wellBlock48']);navCache12.delete(z);vehicleCache48.delete(z);}}
 }
 setupLife48();
 const house48=house;house=function(b){if(b[4]==='wellBlock48')return;return house48(b);};

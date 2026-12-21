@@ -10,6 +10,9 @@ as an app. The whole game builds into one HTML file.
 - **Mobile:** the game asks *PC or Mobile* after the language. Mobile plays in landscape with a joystick (left
   thumb) and action buttons (right thumb). Change it anytime in Settings → Controls.
 
+## World
+Landforms follow the real geography of the Deccan: Konkan deltas and dense coastal forest, Sahyadri passes and shola ridges, Maval valleys, dry Deccan and Karnatak scrub. Nine rivers run continuously from spring ponds to the sea, to another river or to a lake, with bridges where roads cross. Trees, rocks, wells, carts and cannons are solid; you stay visible as a silhouette behind them.
+
 ## Install on Android
 1. Push this repo to GitHub, then go to **Settings → Pages → Source: GitHub Actions**. Every push to `main` builds
    and publishes the game (`.github/workflows/deploy.yml`).

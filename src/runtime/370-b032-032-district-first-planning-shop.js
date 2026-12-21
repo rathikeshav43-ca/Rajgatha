@@ -69,8 +69,8 @@ for(const [id,list] of Object.entries(marketByCity29)){
  farm30[id]=z.fields.filter(b=>b[2]>=3&&b[3]>=2);
  if(hillForts28.has(id)||['sindhudurg','khanderi','janjira'].includes(id)){
  let gate=id==='fort'?{x:23,y:12,len:4}:{x:44,y:13,len:5};if(z.walls.some(b=>b[0]===gate.x&&b[1]+b[3]===gate.y))gates30[id]=gate;
- // Add additional cannon positions inside fort grounds, never on doors, lanes or crops.
- let arr=extraMilitary28[id]??=[];for(let y=5;y<Math.min(30,h-3)&&arr.filter(a=>a.kind==='cannon28').length<3;y+=3)for(let x=5;x<Math.min(43,w-3)&&arr.filter(a=>a.kind==='cannon28').length<3;x+=3){if(!freeLocal25(z,x,y)||roadAt14(z,x,y)||z.fields.some(b=>boxHas(x,y,b))||protect.some(p=>Math.hypot(x-p[0],y-p[1])<3)||z.trees.some(p=>Math.hypot(x-p[0],y-p[1])<2)||arr.some(p=>Math.hypot(x-p.x,y-p.y)<5))continue;arr.push({x,y,height:1.15,kind:'cannon28',img:art21.cannon28});}
+ // Phase 2: up to three guns, all on the inner face of the fort walls facing outward (world/placement.js).
+ let arr=extraMilitary28[id]??=[];arr.push(...wallGuns45(z,id,3-arr.filter(a=>a.kind==='cannon28').length,arr));void protect;
  }
 }
 const houseBefore30=house;house=function(b){if(b[4]!=='stall30')return houseBefore30(b);let [x,y,w,d,k,name,id]=b,a=marketSites29[id],kind=a?.kind||'food',opened=a&&shopOpen29(a.z,kind),h=kind==='guild'?53:['smith','wood','naval'].includes(kind)?38:44,roof=kind==='guild'?14:10,wood='#69513c',wallTone='#bfaa85',pal=['#995c3e','#86714a','#a16d47','#72795a'];let tone=pal[Object.keys(SHOPS29).indexOf(kind)%pal.length];

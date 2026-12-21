@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Automated playtest of dist/index.html in headless Chrome. Exits non-zero on failure.
-Checks: no page errors · device picker after language · PC mode hides touch pad · portrait rotate screen ·
+Phase 1: no page errors · device picker after language · PC mode hides touch pad · portrait rotate screen ·
 mobile buttons send the right keys · joystick moves the player · hold-Guard/hold-Attack in a world fight.
+Phase 2: every landform exists · trees are solid · no quest/exit point becomes unreachable · cannons stand on walls ·
+rivers are unbroken from source to sea/river/lake · water sites are drawn as what they are named.
 Usage: python3 tools/playtest.py [dist/index.html] [chrome path]"""
 import sys, pathlib
 from playwright.sync_api import sync_playwright
@@ -31,7 +33,24 @@ with sync_playwright() as p:
 
     ctx, pg, errs = start(1366, 768, 'PC / Laptop', False); enter(pg)
     check(pg.evaluate("getComputedStyle(document.querySelector('.controls')).display") == 'none', 'PC: touch pad hidden')
-    check(not errs, f'PC: no page errors {errs}'); ctx.close()
+    check(not errs, f'PC: no page errors {errs}')
+    # ---- Phase 2: world ----
+    kinds = pg.evaluate("[...new Set(Object.values(meta25).map(m=>LAND45.get(ZONES[m.id])))].sort().join()")
+    check(all(k in kinds for k in ['delta', 'dense', 'dry', 'pass', 'shola', 'valley']), f'world: all landforms present ({kinds})')
+    check(pg.evaluate("bridges45(ZONES['world25_5_8']).length+Object.values(meta25).reduce((n,m)=>n+bridges45(ZONES[m.id]).length,0)") > 0, 'world: bridges at road/river crossings')
+    solid = pg.evaluate("(()=>{let z=ZONES['world25_7_9'];return z.trees.filter(([x,y])=>!physicalFree(z,x,y)).length/z.trees.length})()")
+    check(solid > .9, f'world: trees are solid ({solid:.0%})')
+    import json
+    audit = json.loads(pg.evaluate(open(pathlib.Path(__file__).with_name('reach.js')).read()))
+    check(not audit['lost'] and not audit['spawnBlocked'], f"world: {audit['points']} quest/exit points in {audit['zones']} maps stay reachable (lost: {audit['lost'][:5]})")
+    walls = pg.evaluate("Object.entries(extraMilitary28).flatMap(([id,a])=>a.filter(o=>o.kind==='cannon28').map(o=>ZONES[id].walls.some(r=>boxHas(o.x,o.y,r))))")
+    check(walls and all(walls), f'world: all {len(walls)} cannons stand on fort walls')
+    rv = json.loads(pg.evaluate(open(pathlib.Path(__file__).with_name('rivers-audit.js')).read()))
+    worst = max(int(v.split('/')[0]) / int(v.split('/')[1].split()[0]) for v in rv.values())
+    check(worst < .02, f'world: {len(rv)} rivers continuous (worst break share {worst:.1%})')
+    bad = pg.evaluate("""(()=>{let bad=[];for(let [id,z] of Object.entries(ZONES))for(let a of z.landscape10?.features||[]){if(a.role!=='water')continue;let w=wellBlocks48[a.id];if(!w)continue;let k=props48(id).find(p=>p.x===w.x&&p.y===w.y)?.kind;if(k!==waterKind45(a.name).map(o=>o.kind).find(x=>x===k))bad.push(a.name+'='+k);if(k==='well'&&!/well|water stop/i.test(a.name))bad.push(a.name+'=well')}return bad})()""")
+    check(not bad, f'world: water sites match their names {bad[:4]}')
+    ctx.close()
 
     ctx, pg, errs = start(390, 844, 'Mobile / Tablet', True)
     check(pg.locator('#rotate50').count() == 1, 'portrait phone: rotate screen shown'); ctx.close()
