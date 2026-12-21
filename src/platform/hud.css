@@ -1,0 +1,63 @@
+/* HUD layout (PC and mobile). Keeps the centre of the screen clear so the character is always visible.
+   Top-left: player profile → world readout (PC) → quick-access belt (vertical).
+   Top-centre: place/day → instruction (coach) → interaction hint → toasts.
+   Top-right: one row of equal icon buttons → quest chip → minimap (PC).
+   Bottom: joystick + action pad (mobile) · menu bar (centre). Mobile values are in the second block. */
+
+/* ---- brand removed; place/day centred at the very top ---- */
+header .brand{display:none!important}
+header{background:none!important;pointer-events:none}
+header .chapter{position:fixed!important;top:4px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;max-width:none!important;z-index:3;text-shadow:0 1px 3px #000c}
+header .chapter small{font-size:9px!important;letter-spacing:1.2px!important}
+header .chapter b{font-size:16px!important;margin:1px 0!important}
+
+/* ---- top-right: equal square icon buttons ---- */
+header .header-actions{position:fixed!important;top:10px;right:12px;display:flex!important;gap:6px;pointer-events:auto;z-index:4}
+header .header-actions>button{width:42px!important;height:42px!important;min-width:0!important;padding:0!important;border-radius:10px!important;
+ display:grid!important;place-items:center;font-size:0!important;line-height:1;background:#18241fe6!important;border:1px solid #c9a76e66!important;color:#f4e3bd!important;box-shadow:0 3px 10px #0006}
+header .header-actions>button>*{display:none!important}
+header .header-actions>button::before{font-size:19px;line-height:1;color:#f0cf8f}
+#town37::before{content:'▦'}
+#jobs31::before{content:'⚒'}
+#distance21::before{content:'⤢'}
+#viewToggle::before{content:'◉'}body.first #viewToggle::before{content:'◈'}
+#music::before{content:'♫'}
+#pause::before{content:'⚙';font-size:21px!important}
+header .header-actions>button:hover,header .header-actions>button:focus-visible{border-color:#f0cf8f!important;background:#3b4235!important}
+
+/* ---- quest chip directly below the buttons; minimap below it (PC) ---- */
+#questChip10{display:flex!important;position:fixed!important;top:60px!important;right:12px!important;left:auto!important;bottom:auto!important;z-index:3}
+#game #mini{top:102px!important;right:12px!important;bottom:auto!important}
+#game #tracker{top:102px!important}
+
+/* ---- top-left: profile, readout, then the belt as a vertical column ---- */
+#game .status{position:fixed!important;top:10px!important;left:12px!important;z-index:3}
+#game #worldTools.compact-tools{top:118px!important;left:12px!important}
+#belt19{left:12px!important;right:auto!important;bottom:auto!important;top:168px!important;transform:none!important;flex-direction:column!important}
+
+/* ---- instruction + hint + toast stacked under the place name ---- */
+#coach41{position:fixed!important;top:52px!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;
+ width:min(440px,calc(100vw - 640px))!important;min-width:240px;max-height:72px;overflow:hidden;padding:6px 12px!important;text-align:center;z-index:3}
+#coach41 b{font-size:12px!important}#coach41 span{font-size:11.5px!important;line-height:1.35!important}
+#hint{top:130px!important;bottom:auto!important;max-width:min(440px,60vw)!important}
+#toast{top:164px!important}
+
+/* ======================= mobile (landscape) ======================= */
+html[data-device=mobile] header .chapter{top:2px}
+html[data-device=mobile] header .chapter small{font-size:8px!important}
+html[data-device=mobile] header .chapter b{font-size:13px!important}
+html[data-device=mobile] header .header-actions{top:6px;right:8px;gap:4px}
+html[data-device=mobile] header .header-actions>button{width:36px!important;height:36px!important;border-radius:9px!important}
+html[data-device=mobile] header .header-actions>button::before{font-size:16px}
+html[data-device=mobile] #questChip10{top:48px!important;right:8px!important;padding:4px 9px!important;font-size:11px!important}
+html[data-device=mobile] #game .status{top:6px!important;left:8px!important}
+html[data-device=mobile] #game #worldTools.compact-tools{display:none!important}
+html[data-device=mobile] #belt19{left:8px!important;top:84px!important;padding:3px!important;gap:3px!important}
+html[data-device=mobile] #belt19 button{width:38px!important;height:38px!important}
+html[data-device=mobile] #belt19 svg{width:27px!important;height:27px!important}
+html[data-device=mobile] #coach41{top:42px!important;width:min(330px,calc(100vw - 520px))!important;min-width:200px;max-height:58px;padding:4px 10px!important}
+html[data-device=mobile] #coach41 b{font-size:11px!important}html[data-device=mobile] #coach41 span{font-size:10px!important}
+html[data-device=mobile] #hint{top:104px!important;font-size:10px!important;padding:4px 9px!important}
+html[data-device=mobile] #toast{top:124px!important}
+/* the belt would collide with a very short screen's joystick: shrink it further */
+@media (max-height:360px){html[data-device=mobile] #belt19 button{width:32px!important;height:32px!important}html[data-device=mobile] #belt19{top:76px!important}}

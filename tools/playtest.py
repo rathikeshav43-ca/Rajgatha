@@ -56,6 +56,12 @@ with sync_playwright() as p:
     check(pg.locator('#rotate50').count() == 1, 'portrait phone: rotate screen shown'); ctx.close()
 
     ctx, pg, errs = start(844, 390, 'Mobile / Tablet', True); enter(pg)
+    check(pg.evaluate("document.getElementById('skill50').classList.contains('off50')"), 'mobile: Skill button inactive before any skill is learned')
+    pg.evaluate("arts39().learned={slash:1,riposte:1,flurry:1};arts39().equipped='slash'"); pg.wait_for_timeout(500)
+    check(pg.evaluate("document.querySelectorAll('#skills50 button').length") == 2, 'mobile: one small button per other learned skill')
+    for sel, name in [('.header-actions', 'top-right buttons'), ('.status', 'profile'), ('#belt19', 'belt'), ('#coach41', 'instruction')]:
+        box = pg.evaluate(f"(()=>{{let r=document.querySelector('{sel}')?.getBoundingClientRect();return r?[r.x,r.y,r.right,r.bottom]:null}})()")
+        if box: check(not (box[0] < 560 and box[2] > 300 and box[1] < 240 and box[3] > 150), f'HUD: {name} keeps the screen centre clear')
     pg.evaluate("window.__k=[];addEventListener('keydown',e=>__k.push(e.key),true)")
     for sel in ['#dodge50', '#guard50', '#attackBtn']:
         touch(ctx, pg, sel, 80).send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); pg.wait_for_timeout(200)

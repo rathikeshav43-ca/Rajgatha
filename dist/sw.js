@@ -1,5 +1,5 @@
 // Offline support for the installed app. The whole game is one HTML file, so the cache is tiny.
-// The build replaces 0.40.0; a new version installs a fresh cache and deletes old ones.
+// The build replaces 0.41.0; a new version installs a fresh cache and deletes old ones.
 const CACHE = 'rajgatha-__VERSION__';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));

@@ -47,7 +47,71 @@ nav{bottom:12px;border-radius:12px;padding:5px;background:#111c18f5;gap:1px}nav 
 #load41{position:fixed;inset:0;z-index:99999;background:radial-gradient(ellipse at 50% 25%,#354b3d,#13211d 72%);display:grid;place-items:center;color:#f4e8cc;padding:24px;text-align:center;font-family:system-ui;transition:opacity .24s}#load41[hidden]{display:none!important}#load41 .loadBox41{max-width:480px;width:100%}#load41 .loadMark41{display:grid;place-items:center;margin:0 auto 18px;width:66px;height:66px;border:1px solid #d2b675;border-radius:50%;font:36px Georgia;color:#e1be80;background:#66513244}#load41 h1{font:clamp(32px,7vw,54px) Georgia;margin:0;letter-spacing:.07em}#load41 .loadSub41{color:#d4b878;letter-spacing:.2em;font-size:11px}#load41 .loadTrack41{height:5px;background:#ffffff21;border-radius:4px;overflow:hidden;margin:26px 0 10px}#load41 #loadBar41{height:100%;width:9%;background:#e0bd75;transition:width .3s}#load41 #loadPhase41{font-size:13px;color:#d8dccb}#load41 #loadTip41{margin:24px 0 0;line-height:1.6;font-size:14px;color:#f5e8cf;min-height:44px}#load41 button{margin:15px auto}#loadRetry41[hidden]{display:none!important}
 #coach41,#battleCoach41{position:absolute;border:1px solid #c6ab6a99;background:#172b24ed;color:#f4e8cd;border-radius:9px;z-index:7;padding:8px 12px;line-height:1.35;box-shadow:0 5px 15px #0003;pointer-events:none}#coach41[hidden],#battleCoach41[hidden],.modal-open #coach41,.battle-active40 #coach41{display:none!important}#coach41{left:50%;transform:translateX(-50%);top:93px;width:min(440px,48vw);text-align:center}#coach41 b,#battleCoach41 b{display:block;color:#e3c187;font-size:12px}#coach41 span,#battleCoach41 span{display:block;font-size:12px;margin-top:3px}#battleCoach41{left:50%;transform:translateX(-50%);top:88px;width:min(430px,55vw);text-align:center;z-index:5}#battle40:has(#battleCoach41:not([hidden])) #battleNotice40{top:170px}.controlGuide41{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.controlGuide41 section{padding:10px;border:1px solid #b9a47355;border-radius:8px;background:#1c2c26}.controlGuide41 p{font-size:13px;line-height:1.45;margin:5px 0}kbd{font:inherit;color:#e5c183;font-weight:bold}
 @media(max-width:760px),(max-height:550px){#coach41{top:153px;width:min(310px,77vw);padding:6px 8px}#coach41 span,#battleCoach41 span{font-size:11px}#coach41 b,#battleCoach41 b{font-size:11px}#battleCoach41{top:63px;width:min(320px,52vw);padding:5px 8px}.battleActions40 button small{font-size:8px!important}}@media(max-width:500px) and (orientation:portrait){#battleCoach41{top:135px;width:80vw}.controlGuide41{grid-template-columns:1fr}#coach41{top:180px}}
-</style><style>#scaleMark42{font-size:9px;text-align:center;color:#e5d9b3;padding-top:2px;line-height:1.2}@media(max-width:700px){#scaleMark42{font-size:8px}}</style><style>/* Platform layer: PC vs mobile layout, device picker, rotate screen. Loaded after all legacy CSS. */
+</style><style>#scaleMark42{font-size:9px;text-align:center;color:#e5d9b3;padding-top:2px;line-height:1.2}@media(max-width:700px){#scaleMark42{font-size:8px}}</style><style>/* HUD layout (PC and mobile). Keeps the centre of the screen clear so the character is always visible.
+   Top-left: player profile → world readout (PC) → quick-access belt (vertical).
+   Top-centre: place/day → instruction (coach) → interaction hint → toasts.
+   Top-right: one row of equal icon buttons → quest chip → minimap (PC).
+   Bottom: joystick + action pad (mobile) · menu bar (centre). Mobile values are in the second block. */
+
+/* ---- brand removed; place/day centred at the very top ---- */
+header .brand{display:none!important}
+header{background:none!important;pointer-events:none}
+header .chapter{position:fixed!important;top:4px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;max-width:none!important;z-index:3;text-shadow:0 1px 3px #000c}
+header .chapter small{font-size:9px!important;letter-spacing:1.2px!important}
+header .chapter b{font-size:16px!important;margin:1px 0!important}
+
+/* ---- top-right: equal square icon buttons ---- */
+header .header-actions{position:fixed!important;top:10px;right:12px;display:flex!important;gap:6px;pointer-events:auto;z-index:4}
+header .header-actions>button{width:42px!important;height:42px!important;min-width:0!important;padding:0!important;border-radius:10px!important;
+ display:grid!important;place-items:center;font-size:0!important;line-height:1;background:#18241fe6!important;border:1px solid #c9a76e66!important;color:#f4e3bd!important;box-shadow:0 3px 10px #0006}
+header .header-actions>button>*{display:none!important}
+header .header-actions>button::before{font-size:19px;line-height:1;color:#f0cf8f}
+#town37::before{content:'▦'}
+#jobs31::before{content:'⚒'}
+#distance21::before{content:'⤢'}
+#viewToggle::before{content:'◉'}body.first #viewToggle::before{content:'◈'}
+#music::before{content:'♫'}
+#pause::before{content:'⚙';font-size:21px!important}
+header .header-actions>button:hover,header .header-actions>button:focus-visible{border-color:#f0cf8f!important;background:#3b4235!important}
+
+/* ---- quest chip directly below the buttons; minimap below it (PC) ---- */
+#questChip10{display:flex!important;position:fixed!important;top:60px!important;right:12px!important;left:auto!important;bottom:auto!important;z-index:3}
+#game #mini{top:102px!important;right:12px!important;bottom:auto!important}
+#game #tracker{top:102px!important}
+
+/* ---- top-left: profile, readout, then the belt as a vertical column ---- */
+#game .status{position:fixed!important;top:10px!important;left:12px!important;z-index:3}
+#game #worldTools.compact-tools{top:118px!important;left:12px!important}
+#belt19{left:12px!important;right:auto!important;bottom:auto!important;top:168px!important;transform:none!important;flex-direction:column!important}
+
+/* ---- instruction + hint + toast stacked under the place name ---- */
+#coach41{position:fixed!important;top:52px!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;
+ width:min(440px,calc(100vw - 640px))!important;min-width:240px;max-height:72px;overflow:hidden;padding:6px 12px!important;text-align:center;z-index:3}
+#coach41 b{font-size:12px!important}#coach41 span{font-size:11.5px!important;line-height:1.35!important}
+#hint{top:130px!important;bottom:auto!important;max-width:min(440px,60vw)!important}
+#toast{top:164px!important}
+
+/* ======================= mobile (landscape) ======================= */
+html[data-device=mobile] header .chapter{top:2px}
+html[data-device=mobile] header .chapter small{font-size:8px!important}
+html[data-device=mobile] header .chapter b{font-size:13px!important}
+html[data-device=mobile] header .header-actions{top:6px;right:8px;gap:4px}
+html[data-device=mobile] header .header-actions>button{width:36px!important;height:36px!important;border-radius:9px!important}
+html[data-device=mobile] header .header-actions>button::before{font-size:16px}
+html[data-device=mobile] #questChip10{top:48px!important;right:8px!important;padding:4px 9px!important;font-size:11px!important}
+html[data-device=mobile] #game .status{top:6px!important;left:8px!important}
+html[data-device=mobile] #game #worldTools.compact-tools{display:none!important}
+html[data-device=mobile] #belt19{left:8px!important;top:84px!important;padding:3px!important;gap:3px!important}
+html[data-device=mobile] #belt19 button{width:38px!important;height:38px!important}
+html[data-device=mobile] #belt19 svg{width:27px!important;height:27px!important}
+html[data-device=mobile] #coach41{top:42px!important;width:min(330px,calc(100vw - 520px))!important;min-width:200px;max-height:58px;padding:4px 10px!important}
+html[data-device=mobile] #coach41 b{font-size:11px!important}html[data-device=mobile] #coach41 span{font-size:10px!important}
+html[data-device=mobile] #hint{top:104px!important;font-size:10px!important;padding:4px 9px!important}
+html[data-device=mobile] #toast{top:124px!important}
+/* the belt would collide with a very short screen's joystick: shrink it further */
+@media (max-height:360px){html[data-device=mobile] #belt19 button{width:32px!important;height:32px!important}html[data-device=mobile] #belt19{top:76px!important}}
+
+/* Platform layer: PC vs mobile layout, device picker, rotate screen. Loaded after all legacy CSS. */
 
 /* ---------- Device picker (same look as the language picker) ---------- */
 #device50{position:fixed;inset:0;background:#101d19ed;z-index:100000;display:grid;place-items:center;padding:16px;overflow:auto;font-family:system-ui,sans-serif;text-align:center;color:#f3e5c3}
@@ -118,6 +182,12 @@ html[data-device=mobile] .controls .joystick-wrap>small{display:none}
  animation:mist45 38s ease-in-out infinite alternate}
 @keyframes mist45{from{transform:translate(-4%,1%)}to{transform:translate(4%,-2%)}}
 @media (prefers-reduced-motion:reduce){#mist45{animation:none}}
+
+/* ---------- Skills: big button = equipped skill (inactive until learned); small buttons = other learned skills ---------- */
+html[data-device=mobile] .controls .actions button.off50{opacity:.35!important;filter:grayscale(1)}
+html[data-device=mobile] .actions #skills50{position:absolute;right:33px;bottom:166px;display:flex;flex-direction:column-reverse;gap:4px;pointer-events:none}
+html[data-device=mobile] .controls .actions #skills50 button{position:static!important;width:34px!important;height:34px!important;font-size:14px!important}
+html[data-device=mobile] .controls .actions #skills50 button small{font-size:6.5px!important;margin-top:1px!important}
 </style></head><body><div id="load41" role="status" aria-live="polite"><div class="loadBox41"><div class="loadMark41">र</div><h1>RAJGATHA</h1><p class="loadSub41">THE RISE OF SWARAJYA</p><div class="loadTrack41"><div id="loadBar41"></div></div><div id="loadPhase41">Preparing your journey…</div><p id="loadTip41">Tip: Follow the golden objective markers to your next mission.</p><button id="loadRetry41" hidden onclick="location.reload()">Retry loading</button></div></div>
 <div id="game"><canvas id="world" aria-label="Isometric explorable historical game world"></canvas><div class="vignette"></div>
 <header><div class="brand"><span class="seal">र</span><div><b>RAJGATHA</b><small>THE RISE OF SWARAJYA</small></div></div><div class="chapter"><small id="era">BOOK I · ACT I</small><b id="place">Shivneri foothills</b><small id="clock">Day 1 · 08:00</small></div><div class="header-actions"><button id="music" title="Background music" aria-label="Background music">♫</button><button id="pause" title="Settings">⚙</button></div></header>
@@ -5476,6 +5546,8 @@ setInterval(() => {
 // Every new button sends the SAME key event as the PC key, so exploration, world battles (b044/b045)
 // and arena fights (b040) respond exactly as they do on a keyboard. No game logic is duplicated here.
 //   Attack F (hold) · Guard G (hold) · Dodge Space · Skill K · Interact E · Weapon X · Mount H
+// Skills: the big Skill button fires the equipped skill and is inactive until one is learned. Every other learned
+// skill gets a small button above it; tapping one equips it and fires it at once (same K key path).
 const TouchPad = (() => {
   const held = new Set();
   const code = k => k === ' ' ? 'Space' : 'Key' + k.toUpperCase();
@@ -5504,7 +5576,9 @@ const TouchPad = (() => {
     const k = b.dataset.key50, hold = b.dataset.hold50 === '1';
     b.addEventListener('pointerdown', e => {
       if (!active) return;
-      e.preventDefault(); e.stopPropagation(); try { b.setPointerCapture(e.pointerId); } catch (_) {} b.classList.add('down50');
+      e.preventDefault(); e.stopPropagation();
+      if (b.classList.contains('off50')) { notify(b.dataset.why50 || 'Learn a combat skill first (Character → Skills).'); return; }
+      if (b.dataset.art50) { arts39().equipped = b.dataset.art50; if (typeof save === 'function' && !loading13) save(); } try { b.setPointerCapture(e.pointerId); } catch (_) {} b.classList.add('down50');
       press(k); if (!hold) setTimeout(() => release(k), 60);
     });
     const up = () => { b.classList.remove('down50'); if (hold) release(k); };
@@ -5520,9 +5594,39 @@ const TouchPad = (() => {
     if (!on) releaseAll();
   }
 
+  // ---- learned skills ----
+  const ART50 = {slash: ['☾', 'Slash'], riposte: ['⛨', 'Riposte'], flurry: ['⚔', 'Talwar'], cleave: ['✺', 'Whirl'], volley: ['➶', 'Arrow']};
+  const skillBtn = document.getElementById('skill50'), stack = document.createElement('div');
+  stack.id = 'skills50'; actions?.append(stack);
+  let skillSig = '';
+  function refreshSkills() {
+    if (typeof arts39 !== 'function' || !skillBtn) return;
+    const A = arts39(), learned = Object.keys(SKILL39).filter(id => A.learned[id]);
+    if (A.equipped && !A.learned[A.equipped]) A.equipped = null;
+    if (!A.equipped && learned.length) A.equipped = learned[0];
+    const eq = A.equipped, why = id => level8() < SKILL39[id].level ? `${SKILL39[id].name} needs level ${SKILL39[id].level}.` :
+      SKILL39[id].weapon && SKILL39[id].weapon !== syncGear8().slots.sword ? `${SKILL39[id].name} needs a different weapon.` : '';
+    const usable = id => typeof usableArt40 === 'function' ? usableArt40(id) || (id === 'volley' && !!syncGear8().slots.bow) : true;
+    const sig = learned.join() + '|' + eq + '|' + learned.map(usable).join() + '|' + state.weapon;
+    if (sig === skillSig) return; skillSig = sig;
+    skillBtn.classList.toggle('off50', !eq);
+    skillBtn.dataset.why50 = learned.length ? 'Equip a learned skill in Character.' : 'No skill learned yet. Skills unlock as Shivaji levels up (Character → Skills).';
+    skillBtn.innerHTML = eq ? `${ART50[eq]?.[0] || '✦'}<small>${ART50[eq]?.[1] || 'Skill'}</small>` : '✦<small>Skill</small>';
+    skillBtn.title = eq ? `${SKILL39[eq].name} (K)` : 'Skill (K) · none learned yet';
+    stack.innerHTML = '';
+    for (const id of learned.filter(id => id !== eq)) {
+      const b = document.createElement('button'), ok = usable(id);
+      b.dataset.key50 = 'k'; b.dataset.art50 = id; b.title = SKILL39[id].name + ' · tap to switch and use';
+      b.innerHTML = `${ART50[id]?.[0] || '✦'}<small>${ART50[id]?.[1] || id}</small>`;
+      if (!ok) { b.classList.add('off50'); b.dataset.why50 = why(id) || `${SKILL39[id].name} is not usable right now.`; }
+      stack.append(b); bind(b);
+    }
+  }
+
   // Guard/Dodge/Skill are dimmed outside a fight; the whole pad hides while a panel is open.
   setInterval(() => {
     if (!active) return;
+    refreshSkills();
     const fight = !!(battle44 || rt40 || combat || timing || fortTiming);
     document.documentElement.classList.toggle('fight50', fight);
     document.documentElement.classList.toggle('panel50', !!modal);
@@ -5616,4 +5720,4 @@ const DeviceMode = (() => {
 })();
 </script><script>
 (()=>{addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||typeof e.key!=='string')e.stopImmediatePropagation()},true);const el=id=>document.getElementById(id),tips=['Follow gold objective markers to find your next mission.','Tap a hostile or press Attack (F) within reach to engage.','Guard (G) reduces incoming damage; Dodge (Space) avoids attacks.','Use Character to allocate attributes and equip traditional weapons.','Bow attacks consume arrows. Switch to melee if you run out.','Export a JSON save before moving to another browser or game version.','Choose Wide, Normal, Close or Close-up with the camera button (Z); it stays selected.','Stop moving briefly to recover stamina; use rations on long journeys.'];let i=0,done=false;const timer=setInterval(()=>{if(!done)el('loadTip41').textContent='Tip: '+tips[++i%tips.length]},3500);window.rajLoad41={phase(msg,p){if(done)return;el('loadPhase41').textContent=msg;el('loadBar41').style.width=p+'%'},finish(){if(done&&el('load41').hidden)return;done=true;clearInterval(timer);el('loadBar41').style.width='100%';el('loadPhase41').textContent='Ready';const overlay=el('load41');overlay.style.opacity='0';setTimeout(()=>overlay.hidden=true,250)},error(){if(done)return;done=true;clearInterval(timer);el('loadPhase41').textContent='The game could not start. Retry loading; your saved progress has not been intentionally reset.';el('loadRetry41').hidden=false}};addEventListener('error',()=>window.rajLoad41.error());addEventListener('unhandledrejection',()=>window.rajLoad41.error());requestAnimationFrame(()=>requestAnimationFrame(()=>{window.rajLoad41.phase('Preparing the regional landscapes',22);setTimeout(()=>{const source=el('runtime41');const script=document.createElement('script');script.text=source.textContent;document.body.appendChild(script);source.remove()},0)}))})();
-</script><script>window.RAJGATHA_VERSION="0.40.0";if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
+</script><script>window.RAJGATHA_VERSION="0.41.0";if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
