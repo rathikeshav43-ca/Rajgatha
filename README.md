@@ -14,6 +14,11 @@ as an app. The whole game builds into one HTML file.
 Landforms follow the real geography of the Deccan: Konkan deltas and dense coastal forest, Sahyadri passes and shola ridges, Maval valleys, dry Deccan and Karnatak scrub. Nine rivers run continuously from spring ponds to the sea, to another river or to a lake, with bridges where roads cross. Trees, rocks, wells, carts and cannons are solid; you stay visible as a silhouette behind them.
 
 ## Install on Android
+**APK (recommended):** [Download Rajgatha.apk](https://github.com/rathikeshav43-ca/Rajgatha/releases/latest/download/Rajgatha.apk)
+(built automatically by `.github/workflows/android.yml` on every push; plays offline, in landscape). On the phone,
+open the file and allow "install from this source". Android browsers also show this link in Settings.
+
+**Or as a web app:**
 1. Push this repo to GitHub, then go to **Settings → Pages → Source: GitHub Actions**. Every push to `main` builds
    and publishes the game (`.github/workflows/deploy.yml`).
 2. On the phone, open the Pages link in Chrome → menu → **Install app**. It opens fullscreen, landscape, and

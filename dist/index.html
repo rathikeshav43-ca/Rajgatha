@@ -189,6 +189,52 @@ html[data-device=mobile] .controls .actions button.off50{opacity:.35!important;f
 html[data-device=mobile] .actions #skills50{position:absolute;right:33px;bottom:166px;display:flex;flex-direction:column-reverse;gap:4px;pointer-events:none}
 html[data-device=mobile] .controls .actions #skills50 button{position:static!important;width:34px!important;height:34px!important;font-size:14px!important}
 html[data-device=mobile] .controls .actions #skills50 button small{font-size:6.5px!important;margin-top:1px!important}
+
+/* Interface theme: deep maroon panels with saffron accents (replaces the dark-green UI).
+   Only interface chrome is recoloured. The landscape, the red health bar and the green stamina bar keep their
+   colours because they carry meaning. Change the palette here only. */
+:root{
+ --rg-bg0:#1a0907; --rg-panel:rgba(44,15,11,.93); --rg-panel2:rgba(62,22,15,.94); --rg-btn:#3e1912; --rg-btn-hi:#62271a;
+ --rg-line:#e9a04a70; --rg-line-hi:#f3b45a; --rg-saffron:#f0a43a; --rg-text:#f9e8cb;
+ --panel:var(--rg-panel); --line:var(--rg-line); --gold:#f1b863;
+}
+/* base buttons (legacy core.css used #29322e) */
+button{background:var(--rg-btn);border-color:var(--rg-line)}
+button:hover,button:focus-visible{background:var(--rg-btn-hi);border-color:var(--rg-line-hi)}
+.primary{background:#8a3b14!important;border-color:var(--rg-saffron)!important;color:#fff4dd!important}
+
+/* HUD panels */
+#game .status,#tracker,#mini,#questChip10,#belt19,#worldReadout,#coach41,#battleCoach41,#hint,#toast,nav,nav.nav18,
+#worldBattle44,#targetHud40,.player40,#battlePausePanel40>div,#saveMark39{background:var(--rg-panel)!important;border-color:var(--rg-line)!important}
+#hint,#toast{color:#ffe1ad!important}
+header .header-actions>button{background:var(--rg-panel)!important;border-color:var(--rg-line)!important}
+header .header-actions>button::before{color:var(--rg-saffron)!important}
+header .header-actions>button:hover,header .header-actions>button:focus-visible{background:var(--rg-btn-hi)!important;border-color:var(--rg-line-hi)!important}
+#belt19 button{background:var(--rg-btn)!important;border-color:var(--rg-line)!important}
+#belt19 button.active19{background:#7a3a17!important;border-color:var(--rg-saffron)!important}
+nav button{background:transparent!important}nav span{color:var(--rg-saffron)!important}
+.bar,.bar40,.progress{background:#240b08!important}
+
+/* buttons inside panels, dialogs and fights */
+#guide,#fold,#cinemaQuick,#close,#loadRetry41,#quickArt39,#battleSwitch40,#battleGuard40,#battleTonic40,#battleDodge40,#battlePause40,
+#battleResume40,#battleSave40,#battleLeave40,#guard44,#dodge44,#art44,#withdraw44,#stickKnob40,.choice{background:var(--rg-btn)!important;border-color:var(--rg-line)!important}
+
+/* touch pad */
+html[data-device=mobile] .controls .actions button{background:rgba(48,17,12,.9)!important;border-color:#e9a04a99!important}
+html[data-device=mobile] .actions #attackBtn{background:#8a3414f0!important;border-color:var(--rg-saffron)!important}
+html[data-device=mobile] .actions #interact{background:#6b4513f0!important;border-color:#f0c070!important}
+html[data-device=mobile] .controls .actions button.down50{background:#a0501cf0!important}
+#joystick{background:radial-gradient(circle,#4a1d14b0,#1c0a08e6 74%)!important;border-color:#e9a04a88!important}
+
+/* dialogs and full-screen pickers */
+#overlay{background:#1a0806b0!important}
+#dialog{background:linear-gradient(135deg,#3b1610,#1f0b08)!important;border-color:#c98a3f!important}
+#language47,#device50,#rotate50{background:#1a0806ee!important}
+#language47 section,#device50 section{background:#35140e!important;border-color:#c98a3f!important}
+#language47 button,#device50 button{background:#4f1d13!important;border-color:#c98a3f!important}
+#device50 .rec50{box-shadow:0 0 0 2px #f0a43a66!important;border-color:var(--rg-saffron)!important}
+#load41{background:radial-gradient(ellipse at 50% 25%,#4a1b12,#1a0806 72%)!important}
+.seal,.avatar,.portrait{background:#5a2014!important;border-color:var(--rg-saffron)!important}
 </style></head><body><div id="load41" role="status" aria-live="polite"><div class="loadBox41"><div class="loadMark41">र</div><h1>RAJGATHA</h1><p class="loadSub41">THE RISE OF SWARAJYA</p><div class="loadTrack41"><div id="loadBar41"></div></div><div id="loadPhase41">Preparing your journey…</div><p id="loadTip41">Tip: Follow the golden objective markers to your next mission.</p><button id="loadRetry41" hidden onclick="location.reload()">Retry loading</button></div></div>
 <div id="game"><canvas id="world" aria-label="Isometric explorable historical game world"></canvas><div class="vignette"></div>
 <header><div class="brand"><span class="seal">र</span><div><b>RAJGATHA</b><small>THE RISE OF SWARAJYA</small></div></div><div class="chapter"><small id="era">BOOK I · ACT I</small><b id="place">Shivneri foothills</b><small id="clock">Day 1 · 08:00</small></div><div class="header-actions"><button id="music" title="Background music" aria-label="Background music">♫</button><button id="pause" title="Settings">⚙</button></div></header>
@@ -2509,8 +2555,13 @@ const houseBefore30=house;house=function(b){if(b[4]!=='stall30')return houseBefo
 const landmarkBefore30=landmark;landmark=function(a){if(a.type!=='bazaar29')return landmarkBefore30(a);person({id:({medicine:'healer',potter:'villager',cloth:'widow',tailor:'villager',smith:'smith',wood:'villager',stable:'stable',scribe:'scribe',guild:'scribe'})[a.kind]||'merchant',x:a.x,y:a.y,name:a.name});};
 // Physical contours: project characters, roads and architecture on the same height surface.
 const projection30=project;function elevation30(z,x,y){return height28(z,x,y)*5.5;}
-project=function(x,y,z=0){return projection30(x,y,z+elevation30(zone(),x,y)-elevation30(zone(),cam.x,cam.y));};
-const unprojectBefore30=unproject;unproject=function(px,py){let a=unprojectBefore30(px,py);for(let i=0;i<8;i++){let delta=elevation30(zone(),a.x,a.y)-elevation30(zone(),cam.x,cam.y);a=unprojectBefore30(px,py+delta*zoom);}return a;};
+// Camera height: averaged over ±0.8 tiles and eased over ~0.3 s, so stairs and terraces no longer jerk the screen.
+const camElev45={v:null,t:0,zone:null};
+function camElevation45(){let z=zone(),s=0;for(let [dx,dy] of [[0,0],[.8,0],[-.8,0],[0,.8],[0,-.8]])s+=elevation30(z,cam.x+dx,cam.y+dy);let target=s/5;
+ if(camElev45.v===null||camElev45.zone!==state.zone||Math.abs(target-camElev45.v)>120){camElev45.v=target;camElev45.zone=state.zone;camElev45.t=frameTime;return target;}
+ if(frameTime!==camElev45.t){let dt=clamp((frameTime-camElev45.t)/1000,0,.1);camElev45.t=frameTime;camElev45.v+=(target-camElev45.v)*(1-Math.exp(-dt*3.5));}return camElev45.v;}
+project=function(x,y,z=0){return projection30(x,y,z+elevation30(zone(),x,y)-camElevation45());};
+const unprojectBefore30=unproject;unproject=function(px,py){let a=unprojectBefore30(px,py);for(let i=0;i<8;i++){let delta=elevation30(zone(),a.x,a.y)-camElevation45();a=unprojectBefore30(px,py+delta*zoom);}return a;};
 const terrainBefore30=paintTerrain22;paintTerrain22=function(z){if(!hillForts28.has(state.zone))return terrainBefore30(z);let t=terrain22(z),res=t.res;let r=Math.ceil(Math.max(size.w/TW,size.h/TH)/zoom)+8, x0=Math.max(0,Math.floor((cam.x-r)/3)*3),y0=Math.max(0,Math.floor((cam.y-r)/3)*3);for(let y=y0;y<Math.min(t.h,cam.y+r);y+=3)for(let x=x0;x<Math.min(t.w,cam.x+r);x+=3){let w=Math.min(3,t.w-x),h=Math.min(3,t.h-y),a=project(x,y),b=project(x+w,y),c=project(x,y+h);if(Math.max(a.x,b.x,c.x)<-100||Math.min(a.x,b.x,c.x)>size.w+100||Math.max(a.y,b.y,c.y)<-100||Math.min(a.y,b.y,c.y)>size.h+100)continue;ctx.save();ctx.transform((b.x-a.x)/w/res,(b.y-a.y)/w/res,(c.x-a.x)/h/res,(c.y-a.y)/h/res,a.x,a.y);ctx.drawImage(t.canvas,x*res,y*res,w*res,h*res,0,0,w*res+.8,h*res+.8);ctx.restore();}};
 // Stair approach and gate lintel; the central passage stays walkable.
 function gateArt30(g){let {x,y,len}=g;for(let i=0;i<5;i++){let a=x+1+i*.65;flat(a,y+.25,.58,len-.5,i%2?'#8c8774':'#a29b83','#6f7062');}for(let yy of [y-.65,y+len-.35]){box(x-.55,yy,2,1,70,'#a59a81','#716d5c','#807965');for(let j=0;j<3;j++)box(x-.45+j*.6,yy,.34,.9,78,'#b0a58a','#77715f','#847b66');}let a=project(x-.55,y,60),b=project(x-.55,y+len,60),c=project(x-.55,y+len,76),d=project(x-.55,y,76);poly([a,b,c,d],'#8e8570','#615c4d');let p=project(x+.1,y+len/2,82);ctx.font=`bold ${11*zoom}px Georgia`;ctx.textAlign='center';ctx.fillStyle='#f5d89a';ctx.fillText('MAHA DARWAZA',p.x,p.y);}
@@ -5107,8 +5158,8 @@ let translationQueued47=false;function localize47(){if(translationQueued47)retur
 const languageRefresh47=refresh;refresh=function(){let result=languageRefresh47();localize47();return result;};
 const languageOpen47=open;open=function(...args){let result=languageOpen47(...args);localize47();return result;};
 const languageNotify47=notify;notify=function(t){let result=languageNotify47(tr47(t));localize47();return result;};
-const languagePanel47=panel;panel=function(p){let result=languagePanel47(p);if(p==='settings'&&modal)$('content').insertAdjacentHTML('afterbegin',btn(tr47('Language'),'English · हिन्दी · मराठी','language47',false,true)+btn(tr47('Controls'),DeviceMode.label(),'device50',false,true));localize47();return result;};
-const langHandle47=handle;handle=function(k){if(k==='language47'){chooseLanguage47();return;}if(k==='device50'){close();DeviceMode.choose();return;}return langHandle47(k);};
+const languagePanel47=panel;panel=function(p){let result=languagePanel47(p);if(p==='settings'&&modal)$('content').insertAdjacentHTML('afterbegin',btn(tr47('Language'),'English · हिन्दी · मराठी','language47',false,true)+btn(tr47('Controls'),DeviceMode.label(),'device50',false,true)+(/Android/i.test(navigator.userAgent)&&!window.Capacitor?btn('Android app','Download the APK · plays offline in landscape','apk45',false,true):''));localize47();return result;};
+const langHandle47=handle;handle=function(k){if(k==='language47'){chooseLanguage47();return;}if(k==='device50'){close();DeviceMode.choose();return;}if(k==='apk45'){window.open('https://github.com/rathikeshav43-ca/Rajgatha/releases/latest/download/Rajgatha.apk','_blank');return;}return langHandle47(k);};
 function setLanguage47(l){if(!['en','hi','mr'].includes(l))return;globalThis.rajLang47=l;document.documentElement.lang=l;try{localStorage.setItem('rajgatha-language',l);}catch(e){}state.language047=l;for(let list of Object.values(signs27))for(let a of list)a.img=signArt27(a.rows);sprite42.clear();languagePending47=false;$('language47')?.remove();if(modal&&$('worldMap25'))mapPanel25();localize47();if(!loading13)save();dispatchEvent(new Event('rajgatha:language'));}
 function chooseLanguage47(){if($('language47'))return;languagePending47=true;let el=document.createElement('div');el.id='language47';el.innerHTML='<section><div class="langSeal47">र</div><h1>RAJGATHA · राजगाथा</h1><p>Choose your language · भाषा चुनें · भाषा निवडा</p><button data-lang="en">English</button><button data-lang="hi">हिन्दी</button><button data-lang="mr">मराठी</button><small>Change anytime in Settings · भाषा सेटिंग्स में बदलें · सेटिंग्जमध्ये भाषा बदला</small></section>';document.body.append(el);el.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>setLanguage47(b.dataset.lang));}
 const langValidate47=validate13;validate13=function(raw){let s=langValidate47(raw);if(['en','hi','mr'].includes(raw.language047))s.language047=raw.language047;return s;};
@@ -5461,6 +5512,9 @@ function waterKind45(name = '') {
 //   update (runtime/030)                                      → rgSlow(z,x,y)      speed factor
 //   renderOcclusion47 (runtime/580)                           → rgCover(z,x,y)     draw the player's silhouette when hidden
 // Never solid: anything on a road, or within reach of a quest/exit point (so no route can ever be blocked).
+// Cliffs: on hill forts the ground rises steeply (relief31) and is painted as a rock face. Those steep tiles are
+// impassable except along roads and fort stairways, and everything that stood on them is moved to flat ground
+// (otherwise people, wells, flags and posts appear to float halfway up the cliff).
 
 const SOLID45 = { // collision radius in tiles (trunk or footprint, not canopy)
   tree: .38, banyan: .62, palm: .26, teak43: .36, neem43: .38, babul43: .30, palash43: .32, mango43: .45, bamboo43: .42,
@@ -5498,8 +5552,28 @@ function solidList45(z) {
 }
 function near45(ix, x, y) { return ix.grid.get(Math.floor(x / CELL45) + ',' + Math.floor(y / CELL45)) || []; }
 
+const cliffGrid45 = new WeakMap(), CLIFF45 = 18; // px of rise per tile; a person is ~35 px tall
+function cliffs45(z) {
+  if (!z?.world25 || typeof relief31 !== 'function') return null;
+  if (cliffGrid45.has(z)) return cliffGrid45.get(z);
+  if (!hillNear31(z)) { cliffGrid45.set(z, null); return null; }
+  const w = z.width, h = z.height, id = Object.keys(ZONES).find(k => ZONES[k] === z), stairs = ((id && corridors38(id)) || []).map(r => [r[0], r[1] + .9, r[2], r[3] - 1.8]); // drawn stair band only, not the 3.4-wide corridor
+  const e = new Float32Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) e[y * w + x] = relief31(z, x + .5, y + .5);
+  const g = new Uint8Array(w * h); let any = false;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const v = e[y * w + x]; let d = 0;
+    if (x > 0) d = Math.max(d, Math.abs(v - e[y * w + x - 1])); if (x < w - 1) d = Math.max(d, Math.abs(v - e[y * w + x + 1]));
+    if (y > 0) d = Math.max(d, Math.abs(v - e[(y - 1) * w + x])); if (y < h - 1) d = Math.max(d, Math.abs(v - e[(y + 1) * w + x]));
+    if (d > CLIFF45 && !roadAt14(z, x + .5, y + .5) && !stairs.some(r => boxHas(x + .5, y + .5, r))) { g[y * w + x] = 1; any = true; }
+  }
+  cliffGrid45.set(z, any ? g : null); return any ? g : null;
+}
+const onCliff45 = (z, x, y) => { const g = cliffs45(z); if (!g) return false; const xi = Math.floor(x), yi = Math.floor(y);
+  return xi >= 0 && yi >= 0 && xi < z.width && yi < z.height && g[yi * z.width + xi] === 1; };
+
 globalThis.rgSolid = (z, x, y, r = .25) => {
   if (globalThis.rgSolidOff) return false;
+  if (onCliff45(z, x, y)) return true;
   const ix = solidList45(z); if (!ix) return false;
   for (const o of near45(ix, x, y)) if (Math.hypot(x - o.x, y - o.y) < o.r + r) return true;
   return false;
@@ -5512,6 +5586,7 @@ globalThis.rgSlow = (z, x, y) => {
 // Mark nav tiles whose centre is too close to pass a person between them (tile centre within r + 0.3).
 globalThis.rgStamp = (ok, w, h, z) => {
   if (globalThis.rgSolidOff) return;
+  const cg = cliffs45(z); if (cg && z.width === w) for (let i = 0; i < cg.length; i++) if (cg[i]) ok[i] = 0;
   const ix = solidList45(z); if (!ix) return;
   for (const o of ix.solid) {
     const R = o.r + .3;
@@ -5534,6 +5609,20 @@ globalThis.rgCover = (z, x, y) => {
 
 // Paths and NPC routes were cached before collision existed; rebuild them lazily.
 for (const z of Object.values(ZONES)) { navCache12.delete(z); reachable16.delete(z); }
+
+// One pass over hill zones: take everything off the cliff faces.
+const cliffMoves45 = {trees: 0, anchors: 0, props: 0};
+for (const [id, z] of Object.entries(ZONES)) {
+  if (!cliffs45(z)) continue;
+  const before = z.trees.length; z.trees = z.trees.filter(([x, y]) => !onCliff45(z, x, y)); cliffMoves45.trees += before - z.trees.length;
+  const fix = (x, y, set) => { if (!onCliff45(z, x, y)) return; set(safePoint16(z, x, y)); cliffMoves45.anchors++; };
+  for (const a of new Set([...(originals[id] || []), ...z.npcs])) fix(a[2], a[3], p => { [a[2], a[3]] = p; });
+  for (const a of z.landmarks) fix(a.x, a.y, p => { [a.x, a.y] = p; if (a.type === 'roomDoor' && ROOMS[a.room]) ROOMS[a.room].door = p; });
+  for (const a of [...(props48(id) || []), ...(nativeSites[id] || [])]) if (onCliff45(z, a.x, a.y)) { [a.x, a.y] = safePoint16(z, a.x, a.y); cliffMoves45.props++; }
+  natureCache21.delete(z); decorCache43.delete(z); solidIndex45.delete(z); fpCache17.delete(z);
+}
+for (const c of Object.values(STORY_BY_ID)) { const z = ZONES[c.z]; if (!z || !cliffs45(z)) continue;
+  for (const a of c.actors) if (onCliff45(z, a[2], a[3])) { [a[2], a[3]] = safePoint16(z, a[2], a[3]); cliffMoves45.anchors++; } }
 
 // Safety net: if anything ever leaves the player inside a solid object (old save, regrowth, a moved prop),
 // step them to the nearest free spot instead of trapping them.
@@ -5724,6 +5813,46 @@ const DeviceMode = (() => {
   addEventListener('pointerdown', function once() { if (get() === 'mobile' && stored()) landscapeLock(); removeEventListener('pointerdown', once, true); }, true);
   return {get, set, choose, label};
 })();
+
+// ===== platform/30-theme.js =====
+// Theme pass for dialog contents. Dozens of legacy builds paint panel cards with hard-coded dark greens.
+// Whenever a dialog's content changes, convert any dark-green background (plain or gradient) to the same-lightness
+// maroon. Static HUD colours live in platform/theme.css. Stamina bars stay green on purpose (green = stamina).
+const Theme45 = (() => {
+  const HUE = 8 / 360, SKIP = '.sp, .sp *, #battleSp40, canvas, svg, svg *';
+  function hsl(r, g, b) {
+    r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+    if (!d) return [0, 0, l]; const s = d / (1 - Math.abs(2 * l - 1));
+    const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [((h * 60) + 360) % 360, s, l];
+  }
+  function rgb(h, s, l) {
+    const k = n => (n + h * 12) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
+    return [f(0), f(8), f(4)].map(v => Math.round(v * 255));
+  }
+  // dark-to-mid greens and teal-greens only; leaves gold, red, blue and light colours alone
+  const swap = (r, g, b) => { const [h, s, l] = hsl(+r, +g, +b); if (h < 70 || h > 200 || l > .5 || s < .04) return null;
+    return rgb(HUE, Math.min(.62, s + .18), l * 1.04); };
+  const re = /rgba?\((\d+),\s*(\d+),\s*(\d+)(,\s*[\d.]+)?\)/g;
+  const recolour = css => { let hit = false; const out = css.replace(re, (m, r, g, b, a) => { const c = swap(r, g, b); if (!c) return m; hit = true;
+    return a ? `rgba(${c.join(',')}${a})` : `rgb(${c.join(',')})`; }); return hit ? out : null; };
+  function tint(root) {
+    if (!root) return;
+    for (const el of root.querySelectorAll('*')) {
+      if (el.matches(SKIP) || el.dataset.theme45) continue;
+      const s = getComputedStyle(el), bg = recolour(s.backgroundColor), im = s.backgroundImage !== 'none' && recolour(s.backgroundImage), bd = recolour(s.borderTopColor);
+      if (bg) el.style.setProperty('background-color', bg, 'important');
+      if (im) el.style.setProperty('background-image', im, 'important');
+      if (bd) el.style.setProperty('border-color', bd, 'important');
+      el.dataset.theme45 = '1';
+    }
+  }
+  let queued = false;
+  const run = () => { queued = false; tint(document.getElementById('overlay')); tint(document.getElementById('battle40')); };
+  const obs = new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(run); } });
+  for (const id of ['overlay', 'battle40']) { const el = document.getElementById(id); if (el) obs.observe(el, {subtree: true, childList: true}); }
+  run();
+  return {tint, run};
+})();
 </script><script>
 (()=>{addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||typeof e.key!=='string')e.stopImmediatePropagation()},true);const el=id=>document.getElementById(id),tips=['Follow gold objective markers to find your next mission.','Tap a hostile or press Attack (F) within reach to engage.','Guard (G) reduces incoming damage; Dodge (Space) avoids attacks.','Use Character to allocate attributes and equip traditional weapons.','Bow attacks consume arrows. Switch to melee if you run out.','Export a JSON save before moving to another browser or game version.','Choose Wide, Normal, Close or Close-up with the camera button (Z); it stays selected.','Stop moving briefly to recover stamina; use rations on long journeys.'];let i=0,done=false;const timer=setInterval(()=>{if(!done)el('loadTip41').textContent='Tip: '+tips[++i%tips.length]},3500);window.rajLoad41={phase(msg,p){if(done)return;el('loadPhase41').textContent=msg;el('loadBar41').style.width=p+'%'},finish(){if(done&&el('load41').hidden)return;done=true;clearInterval(timer);el('loadBar41').style.width='100%';el('loadPhase41').textContent='Ready';const overlay=el('load41');overlay.style.opacity='0';setTimeout(()=>overlay.hidden=true,250)},error(){if(done)return;done=true;clearInterval(timer);el('loadPhase41').textContent='The game could not start. Retry loading; your saved progress has not been intentionally reset.';el('loadRetry41').hidden=false}};addEventListener('error',()=>window.rajLoad41.error());addEventListener('unhandledrejection',()=>window.rajLoad41.error());requestAnimationFrame(()=>requestAnimationFrame(()=>{window.rajLoad41.phase('Preparing the regional landscapes',22);setTimeout(()=>{const source=el('runtime41');const script=document.createElement('script');script.text=source.textContent;document.body.appendChild(script);source.remove()},0)}))})();
-</script><script>window.RAJGATHA_VERSION="0.42.0";if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
+</script><script>window.RAJGATHA_VERSION="0.43.0";if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>

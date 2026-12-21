@@ -1,0 +1,45 @@
+/* Interface theme: deep maroon panels with saffron accents (replaces the dark-green UI).
+   Only interface chrome is recoloured. The landscape, the red health bar and the green stamina bar keep their
+   colours because they carry meaning. Change the palette here only. */
+:root{
+ --rg-bg0:#1a0907; --rg-panel:rgba(44,15,11,.93); --rg-panel2:rgba(62,22,15,.94); --rg-btn:#3e1912; --rg-btn-hi:#62271a;
+ --rg-line:#e9a04a70; --rg-line-hi:#f3b45a; --rg-saffron:#f0a43a; --rg-text:#f9e8cb;
+ --panel:var(--rg-panel); --line:var(--rg-line); --gold:#f1b863;
+}
+/* base buttons (legacy core.css used #29322e) */
+button{background:var(--rg-btn);border-color:var(--rg-line)}
+button:hover,button:focus-visible{background:var(--rg-btn-hi);border-color:var(--rg-line-hi)}
+.primary{background:#8a3b14!important;border-color:var(--rg-saffron)!important;color:#fff4dd!important}
+
+/* HUD panels */
+#game .status,#tracker,#mini,#questChip10,#belt19,#worldReadout,#coach41,#battleCoach41,#hint,#toast,nav,nav.nav18,
+#worldBattle44,#targetHud40,.player40,#battlePausePanel40>div,#saveMark39{background:var(--rg-panel)!important;border-color:var(--rg-line)!important}
+#hint,#toast{color:#ffe1ad!important}
+header .header-actions>button{background:var(--rg-panel)!important;border-color:var(--rg-line)!important}
+header .header-actions>button::before{color:var(--rg-saffron)!important}
+header .header-actions>button:hover,header .header-actions>button:focus-visible{background:var(--rg-btn-hi)!important;border-color:var(--rg-line-hi)!important}
+#belt19 button{background:var(--rg-btn)!important;border-color:var(--rg-line)!important}
+#belt19 button.active19{background:#7a3a17!important;border-color:var(--rg-saffron)!important}
+nav button{background:transparent!important}nav span{color:var(--rg-saffron)!important}
+.bar,.bar40,.progress{background:#240b08!important}
+
+/* buttons inside panels, dialogs and fights */
+#guide,#fold,#cinemaQuick,#close,#loadRetry41,#quickArt39,#battleSwitch40,#battleGuard40,#battleTonic40,#battleDodge40,#battlePause40,
+#battleResume40,#battleSave40,#battleLeave40,#guard44,#dodge44,#art44,#withdraw44,#stickKnob40,.choice{background:var(--rg-btn)!important;border-color:var(--rg-line)!important}
+
+/* touch pad */
+html[data-device=mobile] .controls .actions button{background:rgba(48,17,12,.9)!important;border-color:#e9a04a99!important}
+html[data-device=mobile] .actions #attackBtn{background:#8a3414f0!important;border-color:var(--rg-saffron)!important}
+html[data-device=mobile] .actions #interact{background:#6b4513f0!important;border-color:#f0c070!important}
+html[data-device=mobile] .controls .actions button.down50{background:#a0501cf0!important}
+#joystick{background:radial-gradient(circle,#4a1d14b0,#1c0a08e6 74%)!important;border-color:#e9a04a88!important}
+
+/* dialogs and full-screen pickers */
+#overlay{background:#1a0806b0!important}
+#dialog{background:linear-gradient(135deg,#3b1610,#1f0b08)!important;border-color:#c98a3f!important}
+#language47,#device50,#rotate50{background:#1a0806ee!important}
+#language47 section,#device50 section{background:#35140e!important;border-color:#c98a3f!important}
+#language47 button,#device50 button{background:#4f1d13!important;border-color:#c98a3f!important}
+#device50 .rec50{box-shadow:0 0 0 2px #f0a43a66!important;border-color:var(--rg-saffron)!important}
+#load41{background:radial-gradient(ellipse at 50% 25%,#4a1b12,#1a0806 72%)!important}
+.seal,.avatar,.portrait{background:#5a2014!important;border-color:var(--rg-saffron)!important}

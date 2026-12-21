@@ -49,6 +49,8 @@ with sync_playwright() as p:
     check(not audit['lost'] and not audit['spawnBlocked'], f"world: {audit['points']} quest/exit points in {audit['zones']} maps stay reachable (lost: {audit['lost'][:5]})")
     walls = pg.evaluate("Object.entries(extraMilitary28).flatMap(([id,a])=>a.filter(o=>o.kind==='cannon28').map(o=>ZONES[id].walls.some(r=>boxHas(o.x,o.y,r))))")
     check(walls and all(walls), f'world: all {len(walls)} cannons stand on fort walls')
+    onCliff = pg.evaluate("Object.entries(ZONES).filter(([id,z])=>cliffs45(z)).flatMap(([id,z])=>[...z.trees.map(t=>({x:t[0],y:t[1]})),...z.landmarks,...z.npcs.map(n=>({x:n[2],y:n[3]})),...nature21(z)].filter(a=>onCliff45(z,a.x,a.y)).map(a=>id)).length")
+    check(onCliff == 0, f'world: nothing stands on a cliff face ({onCliff} found)')
     rv = json.loads(pg.evaluate(open(pathlib.Path(__file__).with_name('rivers-audit.js')).read()))
     worst = max(int(v.split('/')[0]) / int(v.split('/')[1].split()[0]) for v in rv.values())
     check(worst < .02, f'world: {len(rv)} rivers continuous (worst break share {worst:.1%})')

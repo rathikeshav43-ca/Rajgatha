@@ -6,6 +6,9 @@
 //   update (runtime/030)                                      → rgSlow(z,x,y)      speed factor
 //   renderOcclusion47 (runtime/580)                           → rgCover(z,x,y)     draw the player's silhouette when hidden
 // Never solid: anything on a road, or within reach of a quest/exit point (so no route can ever be blocked).
+// Cliffs: on hill forts the ground rises steeply (relief31) and is painted as a rock face. Those steep tiles are
+// impassable except along roads and fort stairways, and everything that stood on them is moved to flat ground
+// (otherwise people, wells, flags and posts appear to float halfway up the cliff).
 
 const SOLID45 = { // collision radius in tiles (trunk or footprint, not canopy)
   tree: .38, banyan: .62, palm: .26, teak43: .36, neem43: .38, babul43: .30, palash43: .32, mango43: .45, bamboo43: .42,
@@ -43,8 +46,28 @@ function solidList45(z) {
 }
 function near45(ix, x, y) { return ix.grid.get(Math.floor(x / CELL45) + ',' + Math.floor(y / CELL45)) || []; }
 
+const cliffGrid45 = new WeakMap(), CLIFF45 = 18; // px of rise per tile; a person is ~35 px tall
+function cliffs45(z) {
+  if (!z?.world25 || typeof relief31 !== 'function') return null;
+  if (cliffGrid45.has(z)) return cliffGrid45.get(z);
+  if (!hillNear31(z)) { cliffGrid45.set(z, null); return null; }
+  const w = z.width, h = z.height, id = Object.keys(ZONES).find(k => ZONES[k] === z), stairs = ((id && corridors38(id)) || []).map(r => [r[0], r[1] + .9, r[2], r[3] - 1.8]); // drawn stair band only, not the 3.4-wide corridor
+  const e = new Float32Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) e[y * w + x] = relief31(z, x + .5, y + .5);
+  const g = new Uint8Array(w * h); let any = false;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const v = e[y * w + x]; let d = 0;
+    if (x > 0) d = Math.max(d, Math.abs(v - e[y * w + x - 1])); if (x < w - 1) d = Math.max(d, Math.abs(v - e[y * w + x + 1]));
+    if (y > 0) d = Math.max(d, Math.abs(v - e[(y - 1) * w + x])); if (y < h - 1) d = Math.max(d, Math.abs(v - e[(y + 1) * w + x]));
+    if (d > CLIFF45 && !roadAt14(z, x + .5, y + .5) && !stairs.some(r => boxHas(x + .5, y + .5, r))) { g[y * w + x] = 1; any = true; }
+  }
+  cliffGrid45.set(z, any ? g : null); return any ? g : null;
+}
+const onCliff45 = (z, x, y) => { const g = cliffs45(z); if (!g) return false; const xi = Math.floor(x), yi = Math.floor(y);
+  return xi >= 0 && yi >= 0 && xi < z.width && yi < z.height && g[yi * z.width + xi] === 1; };
+
 globalThis.rgSolid = (z, x, y, r = .25) => {
   if (globalThis.rgSolidOff) return false;
+  if (onCliff45(z, x, y)) return true;
   const ix = solidList45(z); if (!ix) return false;
   for (const o of near45(ix, x, y)) if (Math.hypot(x - o.x, y - o.y) < o.r + r) return true;
   return false;
@@ -57,6 +80,7 @@ globalThis.rgSlow = (z, x, y) => {
 // Mark nav tiles whose centre is too close to pass a person between them (tile centre within r + 0.3).
 globalThis.rgStamp = (ok, w, h, z) => {
   if (globalThis.rgSolidOff) return;
+  const cg = cliffs45(z); if (cg && z.width === w) for (let i = 0; i < cg.length; i++) if (cg[i]) ok[i] = 0;
   const ix = solidList45(z); if (!ix) return;
   for (const o of ix.solid) {
     const R = o.r + .3;
@@ -79,6 +103,20 @@ globalThis.rgCover = (z, x, y) => {
 
 // Paths and NPC routes were cached before collision existed; rebuild them lazily.
 for (const z of Object.values(ZONES)) { navCache12.delete(z); reachable16.delete(z); }
+
+// One pass over hill zones: take everything off the cliff faces.
+const cliffMoves45 = {trees: 0, anchors: 0, props: 0};
+for (const [id, z] of Object.entries(ZONES)) {
+  if (!cliffs45(z)) continue;
+  const before = z.trees.length; z.trees = z.trees.filter(([x, y]) => !onCliff45(z, x, y)); cliffMoves45.trees += before - z.trees.length;
+  const fix = (x, y, set) => { if (!onCliff45(z, x, y)) return; set(safePoint16(z, x, y)); cliffMoves45.anchors++; };
+  for (const a of new Set([...(originals[id] || []), ...z.npcs])) fix(a[2], a[3], p => { [a[2], a[3]] = p; });
+  for (const a of z.landmarks) fix(a.x, a.y, p => { [a.x, a.y] = p; if (a.type === 'roomDoor' && ROOMS[a.room]) ROOMS[a.room].door = p; });
+  for (const a of [...(props48(id) || []), ...(nativeSites[id] || [])]) if (onCliff45(z, a.x, a.y)) { [a.x, a.y] = safePoint16(z, a.x, a.y); cliffMoves45.props++; }
+  natureCache21.delete(z); decorCache43.delete(z); solidIndex45.delete(z); fpCache17.delete(z);
+}
+for (const c of Object.values(STORY_BY_ID)) { const z = ZONES[c.z]; if (!z || !cliffs45(z)) continue;
+  for (const a of c.actors) if (onCliff45(z, a[2], a[3])) { [a[2], a[3]] = safePoint16(z, a[2], a[3]); cliffMoves45.anchors++; } }
 
 // Safety net: if anything ever leaves the player inside a solid object (old save, regrowth, a moved prop),
 // step them to the nearest free spot instead of trapping them.
