@@ -18,8 +18,20 @@ The game is ~1.2 MB of JavaScript. **Never read whole files.** Find the exact sp
 6. Help text that differs by device is written `'PC text || mobile text'` and shown through `dv45()`.
    Inside the Android app (`DeviceMode.native`) the game is always in mobile mode and never asks.
 7. World rules that tests enforce: no quest/exit point may become unreachable; rivers end only in sea, river or lake;
+   every fort is climbable from the foot of its approach stair through the gate to the summit and every site inside
+   (`tools/forts.js`; cliff tiles are impassable except on roads and the approach stair, see `cliffs45` in world/solids.js);
    cannons stand on walls; a water site's model must match its name. `npm test` checks all of them.
 8. After editing: `npm test` (build + headless playtest), then `npm run symbols` if functions were added, removed or redefined.
+9. **Placement:** anything fixed that a system adds to a region (buildings, temples, akhadas, shrines, stalls, story people)
+   claims its footprint through `Plots50.claim` / `Plots50.point` (`src/platform/45-plots.js`), never raw coordinates.
+   `npm test` fails if any footprint overlaps another, a building, a wall, water, a field, or stands on a road.
+   `npm run plots` regenerates `docs/PLOTS.md`, the address ledger of every fixed building and plot.
+10. **Performance:** the game must run cool on mid-range phones. `npm run perf` times update+render on an 800x369 @2x
+   screen against `tools/perf-budget.json`. No per-frame allocations in hot paths, cache drawn art, no `setInterval`
+   faster than 200 ms in new code, no audio or animation loops running while their panel is closed.
+11. New platform systems plug in through the registries instead of editing the dispatch chains: `ACT50[prefix]` for
+   button actions, `INTERACT50` for interactions, `Boons50` for timed bonuses, `Codex50` for encyclopedia entries,
+   `addSaga50`/`addNpc50` for story missions; their save fields are cleaned in the last `validate13` (runtime/600).
 
 ## Layout
 ```
@@ -31,6 +43,6 @@ src/runtime/            the game, one file per legacy build section, run in ORDE
 src/world/              Phase 2 world systems: rivers, terrain (landforms), placement rules, solids
 src/platform/           new code: touch controls, device mode, platform.css
 public/                 PWA manifest, service worker, icons (copied to dist/)
-tools/                  find.py · symbols.mjs · playtest.py · reach.js · rivers-audit.js · watermap.py
+tools/                  find.py · symbols.mjs · playtest.py · reach.js · forts.js · rivers-audit.js · watermap.py
 dist/                   build output (never edit)
 ```

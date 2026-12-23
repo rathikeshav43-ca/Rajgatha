@@ -46,7 +46,10 @@ function solidList45(z) {
 }
 function near45(ix, x, y) { return ix.grid.get(Math.floor(x / CELL45) + ',' + Math.floor(y / CELL45)) || []; }
 
-const cliffGrid45 = new WeakMap(), CLIFF45 = 18; // px of rise per tile; a person is ~35 px tall
+// The drawn fort approach (zigzag / dogleg / switchback flights from runtime/540) is graded in 3.6 px treads, so it is
+// never a cliff even where it cuts across the rock face. APPROACH45 = tiles whose centre lies within this many tiles
+// beyond the tread edge stay walkable, which keeps a 4-connected band along diagonal flights.
+const cliffGrid45 = new WeakMap(), CLIFF45 = 18, APPROACH45 = .3; // px of rise per tile; a person is ~35 px tall
 function cliffs45(z) {
   if (!z?.world25 || typeof relief31 !== 'function') return null;
   if (cliffGrid45.has(z)) return cliffGrid45.get(z);
@@ -58,7 +61,7 @@ function cliffs45(z) {
     const v = e[y * w + x]; let d = 0;
     if (x > 0) d = Math.max(d, Math.abs(v - e[y * w + x - 1])); if (x < w - 1) d = Math.max(d, Math.abs(v - e[y * w + x + 1]));
     if (y > 0) d = Math.max(d, Math.abs(v - e[(y - 1) * w + x])); if (y < h - 1) d = Math.max(d, Math.abs(v - e[(y + 1) * w + x]));
-    if (d > CLIFF45 && !roadAt14(z, x + .5, y + .5) && !stairs.some(r => boxHas(x + .5, y + .5, r))) { g[y * w + x] = 1; any = true; }
+    if (d > CLIFF45 && !roadAt14(z, x + .5, y + .5) && !stairs.some(r => boxHas(x + .5, y + .5, r)) && !onApproach44(z, x + .5, y + .5, APPROACH45)) { g[y * w + x] = 1; any = true; }
   }
   cliffGrid45.set(z, any ? g : null); return any ? g : null;
 }
@@ -68,6 +71,9 @@ const onCliff45 = (z, x, y) => { const g = cliffs45(z); if (!g) return false; co
 globalThis.rgSolid = (z, x, y, r = .25) => {
   if (globalThis.rgSolidOff) return false;
   if (onCliff45(z, x, y)) return true;
+  // Bullock carts, the caravan, horse carts and palanquins are solid (their oriented footprint, platform/56-traffic.js),
+  // so Shivaji on foot or on horseback cannot pass through them. Nav grids never include them (fastNav33 does not ask here).
+  if (z === zone() && moverAt56(x, y, r)) return true;
   const ix = solidList45(z); if (!ix) return false;
   for (const o of near45(ix, x, y)) if (Math.hypot(x - o.x, y - o.y) < o.r + r) return true;
   return false;
@@ -90,6 +96,8 @@ globalThis.rgStamp = (ok, w, h, z) => {
   }
 };
 // Is a tall object standing between the camera and the player? (iso view: depth = x+y, screen x = x-y)
+// (Walls and buildings are handled by the second pass of depthDraw16, runtime/180, which redraws him at .58 alpha
+// whenever a wall or building hull covers him; walls never fade, see world/seethrough.js.)
 globalThis.rgCover = (z, x, y) => {
   const ix = solidList45(z); if (!ix) return false;
   for (let gy = Math.floor(y / CELL45); gy <= Math.floor((y + 4) / CELL45); gy++) for (let gx = Math.floor(x / CELL45); gx <= Math.floor((x + 4) / CELL45); gx++)

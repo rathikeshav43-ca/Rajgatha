@@ -1,7 +1,7 @@
 // Build 015: diplomacy, border controls, narrative trees and historical episodes.
 const FACTIONS15={mughal:{name:'Mughal Empire',color:'#ad6661'},bijapur:{name:'Adil Shahi Sultanate',color:'#b18cdb'},golconda:{name:'Qutb Shahi Sultanate',color:'#5ba7a1'},company:{name:'English East India Company',color:'#6e98c6'},siddi:{name:'Siddi of Janjira',color:'#c6a45e'}};
 const CITY15={bijapur:'bijapur',bangalore:'bijapur',ahmadnagar:'mughal',aurangabad:'mughal',janjira:'siddi',bombay:'company',agra:'mughal',surat:'mughal',golconda:'golconda'};
-const OPEN15={bijapur:'puneRebuild',bangalore:'puneRebuild',ahmadnagar:'javli',aurangabad:'javli',janjira:'sindhudurg',bombay:'sinhagad'};
+const OPEN15={bijapur:'puneRebuild',bangalore:'puneRebuild',ahmadnagar:'javli',aurangabad:'javli',janjira:'sindhudurg',bombay:'sinhagad',...pilgrim15(6)};
 function era15(){let c=storyNow();return c?Number(c.year.match(/\d{4}/)[0]):state.q>=QUESTS.length?1680:1636;}
 function dip15(){return state.diplomacy015??={relations:{},flags:{},episodes:{},history:{},permits:{},talks:{}};}
 function baseline15(f){let y=era15();if(f==='mughal')return y<1656?5:y===1665||y===1666||y===1667?5:y>=1670?-60:y>=1657?-45:0;if(f==='bijapur')return y<1646?20:y<1656?-15:y<1661?-65:y>=1677?-55:-20;if(f==='golconda')return y>=1677?65:10;if(f==='company')return y>=1679?-55:y>=1664?-15:0;return y>=1664?-55:-10;}
@@ -20,9 +20,9 @@ const EP15={
 };
 function episodeWindow15(e){return state.q>=STORY_BY_ID[e.chapter].qIndex&&state.q<=STORY_BY_ID[e.until].qIndex;}
 function episodeAccess15(z){return Object.entries(EP15).some(([id,e])=>e.z===z&&episodeWindow15(e)&&[1,2,3,4].includes(dip15().episodes[id]||0));}
-function missionAccess15(z){return active()==='travel:'+z||storyNow()?.z===z||[opNow(),fieldNow(),claimNow()].some(o=>o?.z===z)||episodeAccess15(z);}
+function missionAccess15(z){return active()==='travel:'+z||(globalThis.saga50Ready&&sagaAccess50(z))||storyNow()?.z===z||[opNow(),fieldNow(),claimNow()].some(o=>o?.z===z)||episodeAccess15(z);}
 function entry15(z){let f=faction15(z);if(!f)return {ok:true,why:'Open'};if(missionAccess15(z))return {ok:true,why:'Story access · designated objective only'};if(war15(f))return {ok:false,why:'At war · ordinary entry forbidden'};if(standing15(f)<=-40)return {ok:false,why:'Hostile relations · entry refused'};return {ok:true,why:status15(f)+' · civilian travel'};}
-const oldUnlock15=unlockedZones;unlockedZones=function(){let z=oldUnlock15();for(let [id,c] of Object.entries(OPEN15))if(state.q>=STORY_BY_ID[c].qIndex)z.push(id);return [...new Set(z)];};
+const oldUnlock15=unlockedZones;unlockedZones=function(){let z=oldUnlock15();for(let [id,c] of Object.entries(OPEN15))if(state.q>=STORY_BY_ID[c].qIndex)z.push(id);if(globalThis.saga50Ready)z.push(...sagaZones50());return [...new Set(z)];};
 const eligibleOld15=eligible14;eligible14=function(to){return eligibleOld15(to)&&entry15(to).ok;};
 const travelOld15=storyTravel;storyTravel=function(to){if(!ZONES[to]||!unlockedZones().includes(to)||!entry15(to).ok){notify(ZONES[to]?entry15(to).why:'Unknown destination');return;}travelOld15(to);};
 // All travel entry points use the same guard. Required historical missions cannot be soft-locked.

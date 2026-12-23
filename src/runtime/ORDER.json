@@ -64,5 +64,6 @@
  "600-b049-049-physically-contextual-entrances-purpose.js",
  "world/placement.js",
  "world/solids.js",
- "world/seethrough.js"
+ "world/seethrough.js",
+ "world/ground.js"
 ]

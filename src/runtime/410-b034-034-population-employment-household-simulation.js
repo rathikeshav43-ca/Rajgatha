@@ -92,16 +92,25 @@ function register37(id,count=8){let T=town37(id),N=NAMES37[nameSet37(id)],jobs=T
  return out;}
 // Visible residents follow the town's actual occupational mix.
 const ROLECAST37={farm:'farmer',sea:'villager',trade:'merchant',craft:'smith',service:'scribe',build:'villager',idle:'widow'};
-resetCivilians30=function(){civilianZone30=state.zone;civilians30=[];let z=zone(),id=state.zone;if(z.indoor||!BASEPOP37[id])return;let T=town37(id);staff37(id,T);
+// Each resident has a home spot and a work spot of their own: no two share a tile, and spots keep off the cart lanes, the
+// gate where Shivaji arrives and the feet of standing vendors, so nobody idles inside anybody else.
+function resetCivilians30(){civilianZone30=state.zone;civilians30=[];let z=zone(),id=state.zone;if(z.indoor||!BASEPOP37[id])return;let T=town37(id);staff37(id,T);
  let n=nav12(z),start=nearest12(n,...z.spawn),f=floodAgents12(n,start),allowed=Uint8Array.from(f.d,v=>v>=0?1:0);
  let homes=z.buildings.filter(b=>RESW37[b[4]]||b[4]==='house');if(!homes.length)return;
  let places={farm:(farm30[id]||[]).map(b=>[b[0]+b[2]/2,b[1]+b[3]/2]),trade:(marketByCity29[id]||[]).map(a=>[a.x,a.y]),craft:typeof wsDoors35==='function'?wsDoors35(id):[],build:typeof siteDoors36==='function'?siteDoors36(id):[],service:(civic33[id]||[]).map(a=>[a.x,a.y]),sea:z.water.slice(0,12).map(w=>[w[0]+w[2]/2,w[1]+w[3]+.8]),idle:(plan33[id]?.quarters||[]).map(q=>q.hub)};
  if(!places.craft.length)places.craft=places.trade.slice();if(!places.idle.length)places.idle=[z.spawn];
  let jobs={...T.jobs};delete jobs.garrison;let total=Object.values(jobs).reduce((a,b)=>a+b,0)||1,count=clamp(Math.round(5+Math.log10(Math.max(500,T.pop))*2.1),6,16),r=rng33(hash33(id+':cit:'+state.days));
+ let vn=vehicleNav48(z),used=new Set(),stand=z.npcs.map(q=>npcPositions[q[0]]||[q[2],q[3]]);
+ const slot=(x,y)=>{let c=nearest12(n,x,y,allowed);if(c<0)return -1;let cx=c%n.w,cy=Math.floor(c/n.w),best=-1,score=Infinity;for(let yy=Math.max(1,cy-3);yy<=Math.min(n.h-2,cy+3);yy++)for(let xx=Math.max(1,cx-3);xx<=Math.min(n.w-2,cx+3);xx++){let i=yy*n.w+xx;if(!n.ok[i]||!allowed[i]||used.has(i))continue;let px=xx+.5,py=yy+.5,s=Math.hypot(px-x,py-y)+(vn.ok[i]?1.5:0)+(Math.hypot(px-z.spawn[0],py-z.spawn[1])<1.5?3:0)+(stand.some(q=>Math.hypot(q[0]-px,q[1]-py)<.9)?4:0);if(s<score){score=s;best=i;}}if(best>=0)used.add(best);return best;};
  for(let i=0;i<count;i++){let pick=r()*total,role='idle';for(let [k,v] of Object.entries(jobs)){pick-=v;if(pick<=0){role=k;break;}}if(!places[role]?.length)role=places.trade.length?'trade':'idle';
-  let b=homes[Math.floor(r()*homes.length)],w=places[role][Math.floor(r()*places[role].length)]||z.spawn,home=nearest12(n,b[0]+b[2]/2,b[1]+b[3]+.8,allowed),work=nearest12(n,w[0],w[1],allowed);if(home<0||work<0)continue;
-  let pt=point12(n,home);civilians30.push({id:ROLECAST37[role]||'villager',name:JOBS37[role],role,x:pt[0],y:pt[1],home,work,path:[],target:-1,moving:false,phase:i});}};
-const tickCivBefore34=tickCivilians30;tickCivilians30=function(dt){tickCivBefore34(dt);for(let a of civilians30)if(!a.path.length&&a.target===a.work&&['build','craft','farm','sea'].includes(a.role))a.moving=true;};
+  let b=homes[Math.floor(r()*homes.length)],w=places[role][Math.floor(r()*places[role].length)]||z.spawn,home=slot(b[0]+b[2]/2,b[1]+b[3]+.8),work=slot(w[0],w[1]);if(home<0||work<0)continue;
+  let pt=point12(n,home);civilians30.push({id:ROLECAST37[role]||'villager',name:JOBS37[role],role,x:pt[0],y:pt[1],home,work,path:[],target:-1,moving:false,phase:i});}}
+// Residents walk to work by day and home at dusk through the shared street traffic (walk56, platform/56-traffic.js);
+// field hands, fishers, builders and craftsmen keep working (animated) once they reach their spot.
+const WORKS37=new Set(['build','craft','farm','sea']);
+function tickCivilians30(dt){if(civilianZone30!==state.zone)resetCivilians30();if(modal||!civilians30.length)return;let n=nav12(),day=state.minute;
+ for(let a of civilians30){let goal=day>=360+a.phase*10&&day<1080+a.phase*8?a.work:a.home;if(a.target!==goal){a.target=goal;a.path=pathAgent12(n,a,goal)||[];}
+  walk56(a,dt,1.5,n);if(!a.moving&&!a.path.length&&goal===a.work&&WORKS37.has(a.role)){a.moving=true;a.stride46=(a.stride46||0)+dt*.8;}}}
 
 
 // ── p35.js ──

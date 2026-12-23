@@ -130,3 +130,22 @@ html[data-device=mobile] #content .scene-caption p{font-size:11.5px!important}
 html[data-device=mobile] #content .scene-controls button{padding:4px 8px!important;font-size:11px!important}
 html[data-device=mobile] #coach41{width:min(300px,calc(100vw - 520px))!important;padding:3px 8px!important}
 html[data-device=mobile] #coach41 b{font-size:10px!important}html[data-device=mobile] #coach41 span{font-size:9.5px!important}
+
+/* ---- readiness card (better gear / attribute points): beside the belt column, never over its slots ---- */
+#readiness26{top:168px!important;left:84px!important;max-width:190px!important}
+html[data-device=mobile] #readiness26{top:84px!important;left:60px!important;max-width:150px!important}
+html[data-device=mobile] #readiness26 button{font-size:10.5px!important;min-height:28px!important;padding:4px 8px!important}
+/* the legacy quick-technique button duplicates the touch Skill button and sat on top of Mount */
+html[data-device=mobile] #quickArt39{display:none!important}
+
+/* ---- blessings row under the profile (platform/65-boons.js) ---- */
+#boons50{display:flex;gap:3px;margin-top:4px;cursor:pointer}
+#boons50[hidden]{display:none}
+#boons50 span{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#5a2f12;border:1px solid #e0a440;font-size:11px;color:#ffe2a6}
+html[data-device=mobile] #boons50 span{width:17px;height:17px;font-size:10px}
+
+/* ---- 3-slot skill loadout in Character → Skills ---- */
+.loadout39{display:flex;gap:6px;margin:6px 0 10px}
+.loadout39 span{flex:1;text-align:center;padding:6px 4px;border:1px dashed #8a7550;border-radius:8px;font-size:12px;opacity:.7}
+.loadout39 span.on{border-style:solid;border-color:#e0a440;background:#5a2f12;opacity:1}
+.skills39 section.equipped39{outline:1px solid #e0a440;outline-offset:-1px}

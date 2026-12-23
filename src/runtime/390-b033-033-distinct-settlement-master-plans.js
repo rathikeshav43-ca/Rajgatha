@@ -15,7 +15,7 @@ const STYLE33={
  coastal:{name:'Coastal whitewash & teak',wall:'#e5ddca',wall2:'#d9cfb8',stone:'#8a8172',roof:'#9e5034',trim:'#3d5961',accent:'#4f8a8b',paint:'#3d6d79'},
  forest:{name:'Sahyadri timber, mud & thatch',wall:'#937050',wall2:'#a07c55',stone:'#6b6556',roof:'#b39a5f',trim:'#4a3524',accent:'#d99a3a',paint:'#a65a2e'}
 };
-const REGION33={pune:'deccan',chakan:'deccan',raireshwar:'deccan',fort:'deccan',torna:'deccan',rajgad:'deccan',purandar:'deccan',sinhagad:'deccan',salher:'deccan',panhala:'deccan',vishalgad:'deccan',ahmadnagar:'sultanate',raigad:'konkan',janjira:'konkan',khanderi:'konkan',sindhudurg:'konkan',javli:'forest',pratapgad:'forest',agra:'mughal',aurangabad:'mughal',bijapur:'sultanate',golconda:'sultanate',gingee:'dravida',vellore:'dravida',bangalore:'dravida',surat:'coastal',bombay:'coastal'};
+const REGION33={pune:'deccan',chakan:'deccan',raireshwar:'deccan',fort:'deccan',torna:'deccan',rajgad:'deccan',purandar:'deccan',sinhagad:'deccan',salher:'deccan',panhala:'deccan',vishalgad:'deccan',ahmadnagar:'sultanate',raigad:'konkan',janjira:'konkan',khanderi:'konkan',sindhudurg:'konkan',javli:'forest',pratapgad:'forest',agra:'mughal',aurangabad:'mughal',bijapur:'sultanate',golconda:'sultanate',gingee:'dravida',vellore:'dravida',bangalore:'dravida',surat:'coastal',bombay:'coastal',...pilgrim15(11)};
 // Planning traditions: [core name, plan summary, quarters [name, layout, civic building]].
 const PLAN33={
  pune:['Kasba Peth','Deccan peth grid around the kasba wada; weekday market quarters radiate from the old town.',[['Shaniwar Peth','street','chavdi'],['Budhwar Peth','street','temple'],['Raviwar Peth','street','well'],['Somwar Peth','cluster','school'],['Mutha riverside tank','tank','shrine']]],
@@ -44,7 +44,8 @@ const PLAN33={
  bombay:['Island fortifications','Harbour islands: Koli fishing village, Dongri lanes and the bunder.',[['Koliwada','hamlet','shrine'],['Dongri','street','chavdi'],['Bunder','waterfront','godown']]],
  gingee:['Rajagiri & Krishnagiri','Temple town: concentric streets around the Venkataramana temple and Chettikulam tank.',[['Venkataramana square','ring','temple'],['Gingee peth','street','chavdi'],['Chettikulam','tank','shrine']]],
  vellore:['Fort precinct','Moat fort with a temple square and weavers’ streets.',[['Temple square','ring','temple'],['Vellore kasba','street','chavdi'],['Weavers’ street','street','well']]],
- bangalore:['Mud fort & pete','Kempegowda’s petes: Chickpete, Balepete, Cottonpete and Dharmambudhi tank.',[['Chickpete','street','chavdi'],['Balepete','ring','temple'],['Cottonpete','street','well'],['Dharmambudhi kere','tank','shrine']]]
+ bangalore:['Mud fort & pete','Kempegowda’s petes: Chickpete, Balepete, Cottonpete and Dharmambudhi tank.',[['Chickpete','street','chavdi'],['Balepete','ring','temple'],['Cottonpete','street','well'],['Dharmambudhi kere','tank','shrine']]],
+ ...pilgrim15(10)
 };
 const CIVIC33={
  chavdi:['chavdi33','Chavdi · town office',[4,3]],temple:['temple33','Temple',[4,4]],well:['well33','Public well',[2,2]],school:['school33','Pathshala',[4,3]],

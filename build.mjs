@@ -27,7 +27,7 @@ const html = src('shell.html')
   .replace('</body>', () => `<script>window.RAJGATHA_VERSION=${JSON.stringify(pkg.version)};` +
     `if('serviceWorker'in navigator&&location.protocol.startsWith('http')&&!window.Capacitor)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body>`);
 
-const out = join(root, 'dist');
+const out = join(root, process.env.RG_OUT || 'dist'); // RG_OUT lets parallel workers build to their own folder
 mkdirSync(out, {recursive: true});
 writeFileSync(join(out, 'index.html'), html);
 if (existsSync(join(root, 'public'))) cpSync(join(root, 'public'), out, {recursive: true});

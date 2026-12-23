@@ -85,13 +85,17 @@ const houseBefore30=house;house=function(b){if(b[4]!=='stall30')return houseBefo
 const landmarkBefore30=landmark;landmark=function(a){if(a.type!=='bazaar29')return landmarkBefore30(a);person({id:({medicine:'healer',potter:'villager',cloth:'widow',tailor:'villager',smith:'smith',wood:'villager',stable:'stable',scribe:'scribe',guild:'scribe'})[a.kind]||'merchant',x:a.x,y:a.y,name:a.name});};
 // Physical contours: project characters, roads and architecture on the same height surface.
 const projection30=project;function elevation30(z,x,y){return height28(z,x,y)*5.5;}
-// Camera height: averaged over ±0.8 tiles and eased over ~0.3 s, so stairs and terraces no longer jerk the screen.
-const camElev45={v:null,t:0,zone:null};
-function camElevation45(){let z=zone(),s=0;for(let [dx,dy] of [[0,0],[.8,0],[-.8,0],[0,.8],[0,-.8]])s+=elevation30(z,cam.x+dx,cam.y+dy);let target=s/5;
- if(camElev45.v===null||camElev45.zone!==state.zone||Math.abs(target-camElev45.v)>120){camElev45.v=target;camElev45.zone=state.zone;camElev45.t=frameTime;return target;}
- if(frameTime!==camElev45.t){let dt=clamp((frameTime-camElev45.t)/1000,0,.1);camElev45.t=frameTime;camElev45.v+=(target-camElev45.v)*(1-Math.exp(-dt*3.5));}return camElev45.v;}
-project=function(x,y,z=0){return projection30(x,y,z+elevation30(zone(),x,y)-camElevation45());};
-const unprojectBefore30=unproject;unproject=function(px,py){let a=unprojectBefore30(px,py);for(let i=0;i<8;i++){let delta=elevation30(zone(),a.x,a.y)-camElevation45();a=unprojectBefore30(px,py+delta*zoom);}return a;};
+// Camera height: drawn ground (ground45, world/ground.js) averaged over ±1 tile, eased with a frame-rate independent
+// exponential follow (no overshoot), computed once per frame. The terrain mesh, gate walls and approach ramps use
+// this same value as their base, so ground and everything standing on it move together (no relative wobble).
+const camElev45={v:null,t:-1,zone:null,cx:NaN,cy:NaN};
+function camElevation45(){if(frameTime===camElev45.t&&camElev45.zone===state.zone&&camElev45.cx===cam.x&&camElev45.cy===cam.y)return camElev45.v;
+ let z=zone(),s=0;for(let [dx,dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[-.7,-.7],[.7,-.7],[-.7,.7]])s+=ground45(z,cam.x+dx,cam.y+dy);let target=s/9;
+ if(camElev45.v===null||camElev45.zone!==state.zone||Math.abs(target-camElev45.v)>120){camElev45.v=target;camElev45.zone=state.zone;}
+ else if(frameTime!==camElev45.t){let dt=clamp((frameTime-camElev45.t)/1000,0,.1);camElev45.v+=(target-camElev45.v)*(1-Math.exp(-dt*4));}
+ camElev45.t=frameTime;camElev45.cx=cam.x;camElev45.cy=cam.y;return camElev45.v;}
+project=function(x,y,z=0){return projection30(x,y,z+ground45(zone(),x,y)-camElevation45());};
+const unprojectBefore30=unproject;unproject=function(px,py){let a=unprojectBefore30(px,py);for(let i=0;i<8;i++){let delta=ground45(zone(),a.x,a.y)-camElevation45();a=unprojectBefore30(px,py+delta*zoom);}return a;};
 const terrainBefore30=paintTerrain22;paintTerrain22=function(z){if(!hillForts28.has(state.zone))return terrainBefore30(z);let t=terrain22(z),res=t.res;let r=Math.ceil(Math.max(size.w/TW,size.h/TH)/zoom)+8, x0=Math.max(0,Math.floor((cam.x-r)/3)*3),y0=Math.max(0,Math.floor((cam.y-r)/3)*3);for(let y=y0;y<Math.min(t.h,cam.y+r);y+=3)for(let x=x0;x<Math.min(t.w,cam.x+r);x+=3){let w=Math.min(3,t.w-x),h=Math.min(3,t.h-y),a=project(x,y),b=project(x+w,y),c=project(x,y+h);if(Math.max(a.x,b.x,c.x)<-100||Math.min(a.x,b.x,c.x)>size.w+100||Math.max(a.y,b.y,c.y)<-100||Math.min(a.y,b.y,c.y)>size.h+100)continue;ctx.save();ctx.transform((b.x-a.x)/w/res,(b.y-a.y)/w/res,(c.x-a.x)/h/res,(c.y-a.y)/h/res,a.x,a.y);ctx.drawImage(t.canvas,x*res,y*res,w*res,h*res,0,0,w*res+.8,h*res+.8);ctx.restore();}};
 // Stair approach and gate lintel; the central passage stays walkable.
 function gateArt30(g){let {x,y,len}=g;for(let i=0;i<5;i++){let a=x+1+i*.65;flat(a,y+.25,.58,len-.5,i%2?'#8c8774':'#a29b83','#6f7062');}for(let yy of [y-.65,y+len-.35]){box(x-.55,yy,2,1,70,'#a59a81','#716d5c','#807965');for(let j=0;j<3;j++)box(x-.45+j*.6,yy,.34,.9,78,'#b0a58a','#77715f','#847b66');}let a=project(x-.55,y,60),b=project(x-.55,y+len,60),c=project(x-.55,y+len,76),d=project(x-.55,y,76);poly([a,b,c,d],'#8e8570','#615c4d');let p=project(x+.1,y+len/2,82);ctx.font=`bold ${11*zoom}px Georgia`;ctx.textAlign='center';ctx.fillStyle='#f5d89a';ctx.fillText('MAHA DARWAZA',p.x,p.y);}
@@ -101,8 +105,7 @@ function crops30(z){let ss=season30();for(let b of farm30[state.zone]||[]){if(Ma
 const paintBefore30=paintTerrain22;paintTerrain22=function(z){paintBefore30(z);crops30(z);};
 // Civilian routines use the same walkability graph as escorts and follow actual streets.
 let civilianZone30='',civilians30=[],civilianClock30=0;
-function resetCivilians30(){civilianZone30=state.zone;civilians30=[];let z=zone(),list=marketByCity29[state.zone]||[];if(!list.length||z.indoor)return;let n=nav12(z),start=nearest12(n,...z.spawn),f=floodAgents12(n,start),allowed=Uint8Array.from(f.d,v=>v>=0?1:0),homes=z.buildings.filter(b=>b[4]==='house'||b[4]==='stable');for(let i=0;i<Math.min(12,4+cityBase29(state.zone)*3);i++){let b=homes[i%Math.max(1,homes.length)],m=list[i%list.length],field=(farm30[state.zone]||[])[i%Math.max(1,(farm30[state.zone]||[]).length)],home=nearest12(n,b?b[0]+b[2]/2:z.spawn[0],b?b[1]+b[3]+1:z.spawn[1],allowed),work=nearest12(n,i%3===0&&field?field[0]+field[2]/2:m.x,i%3===0&&field?field[1]+field[3]/2:m.y,allowed);if(home<0||work<0)continue;let pt=point12(n,home),a={id:i%3===0?'farmer':i%3===1?'villager':'merchant',name:i%3===0?'Cultivator':'Resident',x:pt[0],y:pt[1],home,work,path:[],target:-1,moving:false,phase:i};civilians30.push(a);}}
-function tickCivilians30(dt){if(civilianZone30!==state.zone)resetCivilians30();if(modal||!civilians30.length)return;let n=nav12(),day=state.minute;for(let a of civilians30){let goal=day>=360+a.phase*10&&day<1080+a.phase*8?a.work:a.home;if(a.target!==goal){a.target=goal;a.path=pathAgent12(n,a,goal)||[];}a.moving=false;if(a.path.length){let [x,y]=a.path[0],d=Math.hypot(x-a.x,y-a.y),step=dt*1.5;if(d<=step){a.x=x;a.y=y;a.path.shift();}else{a.x+=(x-a.x)*step/d;a.y+=(y-a.y)*step/d;}a.moving=true;}else if(goal===a.work&&a.id==='farmer'){a.moving=true;}}}
+// resetCivilians30 / tickCivilians30 (who lives and works where, and how they walk) are defined in runtime/410.
 const armyVisualBefore30=armyVisual9;armyVisual9=function(){return [...armyVisualBefore30(),...civilians30];};
 const spritesBefore30=sprites21;sprites21=function(z){return spritesBefore30(z);};
 const nearObjectsBefore30=nearObjects25;nearObjects25=function(z){let a=nearObjectsBefore30(z),g=gates30[state.zone];return a;};

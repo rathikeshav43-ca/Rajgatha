@@ -1,0 +1,6 @@
+/* Temples, darshan and the festival year (platform/70-faith.js) */
+.faith70-fest{margin:8px 0;padding:8px 11px;border-left:3px solid #e2781c;background:linear-gradient(90deg,#e2781c22,#e2781c05);border-radius:6px;font-size:13px;line-height:1.45}
+.faith70-boon{display:grid;gap:2px;margin:9px 0;padding:9px 12px;border:1px solid #d9b25c66;border-radius:9px;background:#d9b25c14}
+.faith70-boon b{color:var(--gold,#e7c477);font-size:14px}
+.faith70-boon small{opacity:.85;font-size:12px}
+html[data-device=mobile] .faith70-fest,html[data-device=mobile] .faith70-boon{font-size:12px;padding:6px 9px}

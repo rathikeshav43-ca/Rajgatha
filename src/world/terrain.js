@@ -109,10 +109,16 @@ function bridges45(z) {
     let len = 0, dx = ns ? 1 : 0, dy = ns ? 0 : 1;
     while (len < 8 && !waterAt45(z, x + dx * len, y + dy * len) && roadAt14(z, x + dx * len + .5, y + dy * len + .5) &&
       (ns ? near(len, -1) || near(len, 1) : near(-1, len) || near(1, len))) { used.add((y + dy * len) * w + x + dx * len); len++; }
-    const kind = stone ? 'bridge45s' : 'bridge45', seg = dims42[kind][0];
-    // deck runs ACROSS the water, i.e. along the road direction
-    for (let s = 0; s < Math.max(1, Math.round((len + 1) / seg)); s++)
-      out.push({x: x + .5 + dx * (s * seg + seg / 2 - .5), y: y + .5 + dy * (s * seg + seg / 2 - .5), kind, height: dims42[kind][2], heading42: ns ? 0 : Math.PI / 2, variant43: 0, img: tree17, bridge45: true});
+    const kind = stone ? 'bridge45s' : 'bridge45', seg = dims42[kind][0], heading42 = ns ? 0 : Math.PI / 2;
+    // deck runs ACROSS the water, i.e. along the road direction, centred on the crossing (a deck that started at the
+    // first tile stuck out over dry land on the far bank like a pier)
+    const n = Math.max(1, Math.round((len + 1) / seg)), mid = Math.max(1, len) / 2;
+    for (let s = 0; s < n; s++) {
+      const t = mid + (s - (n - 1) / 2) * seg, bx = x + dx * t + (ns ? 0 : .5), by = y + dy * t + (ns ? .5 : 0);
+      // a road two or three tiles wide finds the same crossing on each lane: one deck per crossing, not a stack
+      if (out.some(o => o.heading42 === heading42 && Math.abs(o.x - bx) < (ns ? seg * .8 : 1.6) && Math.abs(o.y - by) < (ns ? 1.6 : seg * .8))) continue;
+      out.push({x: bx, y: by, kind, height: dims42[kind][2], heading42, variant43: 0, img: tree17, bridge45: true});
+    }
   }
   return out;
 }
@@ -146,4 +152,7 @@ terrainCache22.clear(); meshCache31 = new WeakMap(); terrainJobs38.clear(); atla
 // Drifting mist over shola ridges and passes (a screen overlay; purely visual).
 const mist45 = document.createElement('div'); mist45.id = 'mist45'; mist45.setAttribute('aria-hidden', 'true');
 document.getElementById('game')?.append(mist45);
-setInterval(() => { const L = land45(zone()), night = typeof darkness === 'function' ? darkness() : 0; mist45.style.opacity = String(zone().indoor ? 0 : (L.mist || 0) * (1 - night * .5)); }, 600);
+// Opacity eases over 2.5 s (platform.css). The drift animation repaints a full-screen layer every frame, so it is
+// paused while the mist is invisible (most of the map) to save phone battery.
+setInterval(() => { const L = land45(zone()), night = typeof darkness === 'function' ? darkness() : 0, op = zone().indoor ? 0 : (L.mist || 0) * (1 - night * .5);
+  mist45.style.opacity = String(op); mist45.style.animationPlayState = op > .005 || parseFloat(getComputedStyle(mist45).opacity) > .005 ? 'running' : 'paused'; }, 600);

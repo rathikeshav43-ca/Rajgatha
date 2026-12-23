@@ -3,8 +3,8 @@
 // Every new button sends the SAME key event as the PC key, so exploration, world battles (b044/b045)
 // and arena fights (b040) respond exactly as they do on a keyboard. No game logic is duplicated here.
 //   Attack F (hold) · Guard G (hold) · Dodge Space · Skill K · Interact E · Weapon X · Mount H
-// Skills: the big Skill button fires the equipped skill and is inactive until one is learned. Every other learned
-// skill gets a small button above it; tapping one equips it and fires it at once (same K key path).
+// Skills: the big Skill button fires the active skill and is inactive until one is learned. The other skills of the
+// 3-slot loadout (loadout39, runtime/480) get a small button above it; tapping one makes it active and fires it (K path).
 const TouchPad = (() => {
   const held = new Set();
   const code = k => k === ' ' ? 'Space' : 'Key' + k.toUpperCase();
@@ -52,29 +52,27 @@ const TouchPad = (() => {
   }
 
   // ---- learned skills ----
-  const ART50 = {slash: ['☾', 'Slash'], riposte: ['⛨', 'Riposte'], flurry: ['⚔', 'Talwar'], cleave: ['✺', 'Whirl'], volley: ['➶', 'Arrow']};
+  const face = id => { const a = SKILL39[id] || {}; return `${a.icon || '✦'}<small>${a.short || (a.name || 'Skill').split(' ').at(-1)}</small>`; };
   const skillBtn = document.getElementById('skill50'), stack = document.createElement('div');
   stack.id = 'skills50'; actions?.append(stack);
   let skillSig = '';
   function refreshSkills() {
     if (typeof arts39 !== 'function' || !skillBtn) return;
-    const A = arts39(), learned = Object.keys(SKILL39).filter(id => A.learned[id]);
-    if (A.equipped && !A.learned[A.equipped]) A.equipped = null;
-    if (!A.equipped && learned.length) A.equipped = learned[0];
+    const A = arts39(), learned = loadout39(); // only equipped skills (max 3) get buttons
     const eq = A.equipped, why = id => level8() < SKILL39[id].level ? `${SKILL39[id].name} needs level ${SKILL39[id].level}.` :
       SKILL39[id].weapon && SKILL39[id].weapon !== syncGear8().slots.sword ? `${SKILL39[id].name} needs a different weapon.` : '';
     const usable = id => typeof usableArt40 === 'function' ? usableArt40(id) || (id === 'volley' && !!syncGear8().slots.bow) : true;
     const sig = learned.join() + '|' + eq + '|' + learned.map(usable).join() + '|' + state.weapon;
     if (sig === skillSig) return; skillSig = sig;
     skillBtn.classList.toggle('off50', !eq);
-    skillBtn.dataset.why50 = learned.length ? 'Equip a learned skill in Character.' : 'No skill learned yet. Skills unlock as Shivaji levels up (Character → Skills).';
-    skillBtn.innerHTML = eq ? `${ART50[eq]?.[0] || '✦'}<small>${ART50[eq]?.[1] || 'Skill'}</small>` : '✦<small>Skill</small>';
+    skillBtn.dataset.why50 = Object.keys(A.learned).length ? 'Equip up to 3 learned skills in Character → Skills.' : 'No skill learned yet. Skill points arrive every second level (Character → Skills).';
+    skillBtn.innerHTML = eq ? face(eq) : '✦<small>Skill</small>';
     skillBtn.title = eq ? `${SKILL39[eq].name} (K)` : 'Skill (K) · none learned yet';
     stack.innerHTML = '';
     for (const id of learned.filter(id => id !== eq)) {
       const b = document.createElement('button'), ok = usable(id);
       b.dataset.key50 = 'k'; b.dataset.art50 = id; b.title = SKILL39[id].name + ' · tap to switch and use';
-      b.innerHTML = `${ART50[id]?.[0] || '✦'}<small>${ART50[id]?.[1] || id}</small>`;
+      b.innerHTML = face(id);
       if (!ok) { b.classList.add('off50'); b.dataset.why50 = why(id) || `${SKILL39[id].name} is not usable right now.`; }
       stack.append(b); bind(b);
     }

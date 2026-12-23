@@ -20,12 +20,23 @@ function depthOrder16(draw){let a=draw.slice().sort((x,y)=>x.d-y.d),n=a.length,e
 }
 function pointPoly16(p,poly){let hit=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){let a=poly[i],b=poly[j];if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)hit=!hit;}return hit;}
 function hull16(o){let [x,y,w,h]=o.rect,z=o.height||0;return [project(x,y,z),project(x+w,y,z),project(x+w,y,0),project(x+w,y+h,0),project(x,y+h,0),project(x,y+h,z)];}
-function depthDraw16(draw){for(let o of draw)if(o.rect&&typeof HEIGHT33!=='undefined'&&HEIGHT33[o.rect[4]])o.height=HEIGHT33[o.rect[4]];/* civic heights (was runtime/400 wrapper) */const ordered=depthOrder16(draw.filter(o=>{let b=bounds16(o);return b[2]>=-10&&b[0]<=size.w+10&&b[3]>=-10&&b[1]<=size.h+10;}));const see=seeThroughPlan45(ordered);for(let i=0;i<ordered.length;i++){let a=ordered[i],t=see(a,i);if(t<1){ctx.save();ctx.globalAlpha*=t;(a.f||a.fn)();ctx.restore();}else (a.f||a.fn)();}
+/* Drawn height of a wall piece (the world draw list gives every wall 38): fort ramparts (540) are far taller, town walls are scaled by 520. The hull must match, or the "hidden player" pass below misses him behind a rampart. */
+const hide16={v:0,t:0};
+function wallDrawH16(k){if(k==='parapet44')return 19;if(k==='rock24'||k==='caveRock49')return 50;if(typeof fortProfiles31!=='undefined'&&fortProfiles31[state.zone])return (state.zone==='fort'?69:state.zone==='panhala'?54:78)+13;return 63;}
+function depthDraw16(draw){for(let o of draw)if(o.rect&&typeof HEIGHT33!=='undefined'&&HEIGHT33[o.rect[4]])o.height=HEIGHT33[o.rect[4]];else if(o.rect&&o.height===38&&!zone().indoor)o.height=wallDrawH16(o.rect[4]);/* civic heights (was runtime/400 wrapper) */const ordered=depthOrder16(draw.filter(o=>{let b=bounds16(o);return b[2]>=-10&&b[0]<=size.w+10&&b[3]>=-10&&b[1]<=size.h+10;}));const see=seeThroughPlan45(ordered);for(let i=0;i<ordered.length;i++){let a=ordered[i],t=see(a,i);if(t<1){ctx.save();ctx.globalAlpha*=t;(a.f||a.fn)();ctx.restore();}else (a.f||a.fn)();}
  // Real occlusion is legitimate, but the player and escorts remain identifiable.
- for(let i=0;i<ordered.length;i++){let a=ordered[i];if(!a.player&&!a.escort&&!(a.actor&&(current()?.[2]===a.actor.id||Math.hypot(a.actor.x-state.x,a.actor.y-state.y)<2.5)))continue;let p=project(...a.point),sample=[{x:p.x,y:p.y-32*zoom},{x:p.x,y:p.y-49*zoom}];let hidden=ordered.slice(i+1).some(o=>o.rect&&rectRelation16(o.rect,a.point)<0&&sample.some(q=>pointPoly16(q,hull16(o))));if(!hidden)continue;
- ctx.save();ctx.globalAlpha=.58;(a.f||a.fn)();ctx.restore();ctx.save();ctx.strokeStyle=a.player?'#ffe2a0':'#e8bf72';ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.beginPath();ctx.ellipse(p.x,p.y+2*zoom,13*zoom,6*zoom,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+ for(let i=0;i<ordered.length;i++){let a=ordered[i];if(!a.player&&!a.escort&&!(a.actor&&(current()?.[2]===a.actor.id||Math.hypot(a.actor.x-state.x,a.actor.y-state.y)<2.5)))continue;let p=project(...a.point),sample=[{x:p.x,y:p.y-32*zoom},{x:p.x,y:p.y-49*zoom}];let hidden=ordered.slice(i+1).some(o=>o.rect&&rectRelation16(o.rect,a.point)<0&&sample.some(q=>pointPoly16(q,hull16(o))));
+ /* Shivaji's outline fades in and out (~0.12 s) instead of blinking while he walks along a wall or up a stair beside a rampart */
+ let k=1;if(a.player){let dt=Math.min(.25,Math.max(0,(frameTime-hide16.t)/1000));hide16.t=frameTime;hide16.v+=((hidden?1:0)-hide16.v)*(1-Math.exp(-dt*18));if(Math.abs(hide16.v-(hidden?1:0))<.01)hide16.v=hidden?1:0;k=hide16.v;if(k<.02)continue;}else if(!hidden)continue;
+ ctx.save();ctx.globalAlpha=.58*k;(a.f||a.fn)();ctx.restore();ctx.save();ctx.globalAlpha=k;ctx.strokeStyle=a.player?'#ffe2a0':'#e8bf72';ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.beginPath();ctx.ellipse(p.x,p.y+2*zoom,13*zoom,6*zoom,0,0,Math.PI*2);ctx.stroke();ctx.restore();
  }
+ flushWorldLabels45();
 }
+// Place names painted in the world (gate names, machi names) are queued with worldLabel45 while the depth-sorted
+// scene draws and painted after it, outlined, so a wall or tower drawn later can never cut a name in half.
+const worldLabels45=[];
+function worldLabel45(text,x,y,font,color){worldLabels45.push([text,x,y,font,color]);}
+function flushWorldLabels45(){if(!worldLabels45.length)return;ctx.save();ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=3;ctx.strokeStyle='#1d1a14cc';for(let [t,x,y,f,c] of worldLabels45){ctx.font=f;ctx.strokeText(t,x,y);ctx.fillStyle=c;ctx.fillText(t,x,y);}ctx.restore();worldLabels45.length=0;}
 function segment16(z,x,y,tx,ty){let n=Math.max(1,Math.ceil(Math.hypot(tx-x,ty-y)/.12));for(let i=0;i<=n;i++)if(!physicalFree(z,x+(tx-x)*i/n,y+(ty-y)*i/n))return false;return true;}
 const reachable16=new WeakMap();
 function safePoint16(z,x,y){if(physicalFree(z,x,y))return [x,y];let n=nav12(z),allowed=reachable16.get(z);if(!allowed){let start=nearest12(n,...z.spawn),f=floodAgents12(n,start);allowed=Uint8Array.from(f.d,d=>d>=0?1:0);reachable16.set(z,allowed);}let i=nearest12(n,x,y,allowed);if(i<0)i=nearest12(n,...z.spawn,allowed);if(i<0){i=nearest12(n,...z.spawn);if(i<0)return z.spawn.slice();}return point12(n,i);}

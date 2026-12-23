@@ -10,7 +10,7 @@ function attackerSlots45(r,enemies){
 }
 function enemyStrike45(r,u,base){
  let c=r.encounter45;
- if(c?.training){if(state.q===0&&active()==='spar'&&tutorial41().stage===1&&guard44){tutorial41().stage=2;notify('Guard successful. Release Guard and Dodge (Space).');save();}return;}
+ if(c?.training){if(state.q===0&&active()==='spar'&&tutorial41().stage===1&&guard44){tutorial41().stage=2;notify(dv45('Guard successful. Release Guard (G) and Dodge (Space).||Guard successful. Release Guard and press Dodge.'));save();}return;}
  let damage=c?Math.max(2,foeStats13(c.remaining[u.index45].id,false,c.level13,c.group).power-defense8()*.65):base-defense8()*.22;
  let hurt=r.guard>0?0:Math.max(1,Math.round(damage*(guard44?.25:1)));
  state.hp=Math.max(0,state.hp-hurt);r.fx.push({x:state.x,y:state.y,text:hurt?'−'+hurt:'Evaded',t:.7});
@@ -30,7 +30,7 @@ function snapshotEncounter45(r){
 function finishEncounter45(won,withdraw=false){
  let r=battle44,c=r?.encounter45;if(!c)return;
  for(let u of r.units)if(u.enemy44&&c.remaining[u.index45])c.remaining[u.index45].hp=Math.round(u.hp);
- c.stamina=Math.round(state.stamina);battle44=null;hold44=guard44=false;hud44.hidden=true;combat=c;adventure().encounter=null;endEncounter(won,withdraw);
+ if(!withdraw&&typeof rpgBattleEnd80==='function')rpgBattleEnd80(r,won);/* 80-rpg: bond, victories */c.stamina=Math.round(state.stamina);battle44=null;hold44=guard44=false;hud44.hidden=true;combat=c;adventure().encounter=null;endEncounter(won,withdraw);
 }
 function strikeEncounter45(r,skill){
  let c=r.encounter45,coach=c.training&&state.q===0&&active()==='spar';
@@ -75,7 +75,7 @@ showEncounter=function(){
  if(restored)state.stamina=c.stamina;
  if(c.training)state.stamina=Math.max(45,state.stamina);
  roadSafeUntil=performance.now()+15000;for(let u of units)u.cool=Math.max(u.cool,restored?1.25:1.8);hud44.hidden=false;coach41.hidden=true; $('battleName44').textContent=battle44.o.name;$('battleStrength44').textContent=worldStatus45(battle44,[],units,new Set());
- if(!units.length){finishEncounter45(true);return;}save();notify(c.training?'Approach the captain · Attack (F)':'Fight here · Attack (F), Guard (G), Dodge (Space)');
+ if(!units.length){finishEncounter45(true);return;}if(typeof rpgJoin80==='function')rpgJoin80(battle44);/* 80-rpg: party companions join */save();notify(dv45(c.training?'Approach the captain · Attack (F)||Approach the captain · tap Attack':'Fight here · Attack (F), Guard (G), Dodge (Space)||Fight here · Attack, Guard and Dodge buttons'));
 };
 const validWorld45=validate13;validate13=function(raw){let s=validWorld45(raw),c=s.adventure?.encounter,w=raw.adventure?.encounter?.world045;if(c&&w?.zone===s.zone&&Array.isArray(w.units)){let z=ZONES[s.zone];c.world045={zone:s.zone,units:w.units.filter(u=>u&&Number.isInteger(u.i)&&u.i>=0&&u.i<c.remaining.length&&Number.isFinite(u.x)&&Number.isFinite(u.y)&&u.x>=0&&u.x<z.width&&u.y>=0&&u.y<z.height).slice(0,c.remaining.length).map(({i,x,y})=>({i,x,y})),attackers:Array.isArray(w.attackers)?w.attackers.filter(v=>typeof v==='string'&&/^F\d+$/.test(v)).slice(0,2):[]};}return s;};
 const oldPause45=$('withdraw44').onclick;

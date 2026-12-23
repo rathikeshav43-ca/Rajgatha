@@ -49,12 +49,16 @@ function riverLine45(r) {
 // Steer a river around towns: where the channel would hit a building, wall or quest point, shift it sideways
 // (smallest clear shift, up to 22 tiles), spread that shift ±12 tiles along the river and smooth it, so the river
 // bends early and gently like a real one skirting a settlement. The two end points never move.
+// Settlement lots (runtime/390 plan33) get their buildings after the rivers are carved, so they are kept dry too —
+// otherwise a workshop founded later on a vacant lot stands in the river (found by the plot audit, platform/45-plots.js).
+const lots45 = id => (typeof plan33 !== 'undefined' && plan33[id]?.lots || []).map(l => l.r).filter(Boolean);
 function routeAround45(line, r, cellAt) {
-  const prot = new Map(), protOf = m => { if (!prot.has(m.id)) prot.set(m.id, protected10(m.id, ZONES[m.id]) || []); return prot.get(m.id); };
+  const prot = new Map(), protOf = m => { if (!prot.has(m.id)) prot.set(m.id, [...(protected10(m.id, ZONES[m.id]) || [])]); return prot.get(m.id); };
+  const lots = new Map(), lotsOf = m => { if (!lots.has(m.id)) lots.set(m.id, lots45(m.id)); return lots.get(m.id); };
   const hit = (X, Y, rad) => {
     const m = cellAt(X, Y); if (!m || m.sea) return false; const z = ZONES[m.id]; if (!z?.world25) return false;
     const x = X - m.c * W25, y = Y - m.r * H25, inR = b => x > b[0] - rad && x < b[0] + b[2] + rad && y > b[1] - rad && y < b[1] + b[3] + rad;
-    return z.buildings.some(inR) || z.walls.some(inR) || protOf(m).some(p => Math.hypot(x - p[0], y - p[1]) < rad + 1.2);
+    return z.buildings.some(inR) || z.walls.some(inR) || lotsOf(m).some(inR) || protOf(m).some(p => Math.hypot(x - p[0], y - p[1]) < rad + 1.2);
   };
   const N = line.length, need = new Float32Array(N), nx = new Float32Array(N), ny = new Float32Array(N);
   for (let i = 0; i < N; i++) {
@@ -109,11 +113,11 @@ function buildRivers45() {
 
   // Commit per zone: keep roads, ports, buildings and walls dry; merge rows into rectangles (as runtime/530 does).
   for (const [z, {m, tiles}] of byZone) {
-    const w = z.width, ports = (m.ports || []).map(p => p.p), prot = protected10(m.id, z) || [], rows = new Map();
+    const w = z.width, ports = (m.ports || []).map(p => p.p), prot = protected10(m.id, z) || [], lots = lots45(m.id), rows = new Map();
     for (const k of tiles) {
       const x = k % w, y = Math.floor(k / w), cx = x + .5, cy = y + .5;
       if (roadAt14(z, cx, cy)) { stats.dryRoad++; continue; }
-      if (ports.some(p => Math.hypot(cx - p[0], cy - p[1]) < 1.6) || [...z.buildings, ...z.walls].some(r => boxHas(cx, cy, r)) ||
+      if (ports.some(p => Math.hypot(cx - p[0], cy - p[1]) < 1.6) || [...z.buildings, ...z.walls, ...lots].some(r => boxHas(cx, cy, r)) ||
         prot.some(p => Math.hypot(cx - p[0], cy - p[1]) < 1.2) || z.water.some(r => boxHas(cx, cy, r))) { stats.dryOther++; continue; }
       if (!rows.has(y)) rows.set(y, []); rows.get(y).push(x); stats.tiles++;
     }
