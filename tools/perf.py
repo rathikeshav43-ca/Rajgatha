@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Frame-cost budget on a phone-sized screen. Loads the build at 800x369 (device pixel ratio 2, touch, Mobile mode),
-visits busy regions, and times the game's own frame work (update + render) synchronously, advancing frameTime as the real loop does, so the number is CPU cost
+visits busy regions, plays at least 300 frames (5 s, so adaptive phone resolution settles) and lets the neighbouring terrain finish generating (a one-off cost after arrival), then walks a square (WASD) while timing the game's own frame work (update + render) synchronously, advancing frameTime as the real loop does, so the number is CPU cost
 per frame rather than vsync. Compares the median with tools/perf-budget.json and exits non-zero when over budget.
 Usage: python3 tools/perf.py [dist/index.html] [chrome path] [--write-budget]
 --write-budget records the current numbers x1.15 as the new budget (do this only after a deliberate, reviewed change)."""
@@ -12,7 +12,7 @@ page = args[0] if args else 'dist/index.html'
 chrome = args[1] if len(args) > 1 else '/usr/bin/google-chrome'
 budget_file = pathlib.Path(__file__).resolve().parent / 'perf-budget.json'
 SCENES = ['fort', 'pune', 'raigad', 'torna', 'road', 'rajgad']
-FRAMES = 90
+FRAMES = 120
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=chrome, args=['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'])
@@ -30,9 +30,9 @@ with sync_playwright() as p:
         if not pg.evaluate(f"!!ZONES['{z}']"): continue
         pg.evaluate(f"(()=>{{try{{if(typeof Cine50!=='undefined'&&Cine50.playing)Cine50.stop?.()}}catch(e){{}};close();state.q=Math.max(state.q,STORY_BY_ID.raigad.qIndex);enterRegion('{z}',...ZONES['{z}'].spawn);close();}})()")
         pg.wait_for_timeout(1500)
-        ms = pg.evaluate(f"""(()=>{{for(let i=0;i<15;i++){{frameTime+=1000/60;update(1/60);render();}}let t=[];for(let i=0;i<{FRAMES};i++){{frameTime+=1000/60;let a=performance.now();update(1/60);render();t.push(performance.now()-a);}}t.sort((a,b)=>a-b);return {{med:t[t.length>>1],p90:t[Math.floor(t.length*.9)]}}}})()""")
+        ms = pg.evaluate(f"""(()=>{{let w=0;for(;w<900;w++){{frameTime+=1000/60;update(1/60);render();if(w>300&&typeof terrainJobs38!=='undefined'&&!terrainJobs38.size&&!queued38.size)break;}}let t=[];keys.clear();for(let i=0;i<{FRAMES};i++){{if(i%30===0){{keys.clear();keys.add(['d','s','a','w'][(i/30)%4]);}}frameTime+=1000/60;let a=performance.now();update(1/60);render();t.push(performance.now()-a);}}keys.clear();t.sort((a,b)=>a-b);return {{med:t[t.length>>1],p90:t[Math.floor(t.length*.9)],warm:w}}}})()""")
         res[z] = ms
-        print(f"{z:8s} median {ms['med']:6.2f} ms   p90 {ms['p90']:6.2f} ms")
+        print(f"{z:8s} median {ms['med']:6.2f} ms   p90 {ms['p90']:6.2f} ms   (warm-up {ms['warm']} frames)")
     b.close()
 
 med = statistics.median(v['med'] for v in res.values()); worst = max(v['p90'] for v in res.values())

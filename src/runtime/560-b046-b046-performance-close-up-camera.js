@@ -10,7 +10,7 @@ function spriteRes46(){return Math.max(2,Math.min(3,Math.ceil((size?.dpr||1)*(zo
 // 046: fourth camera preset. Phones scale the base view by 0.86, so Close-up is about 1.9x there.
 cameras21.push(['Close-up',2.2]);
 distance21.onclick=()=>{if(modal||viewMode!=='iso')return;camera21=(camera21+1)%cameras21.length;state.camera041=camera21;cameraApply21();save();};
-distance21.title='Cycle camera distance: Wide, Normal, Close, Close-up (Z)';
+distance21.title='Cycle camera distance: Wide, Normal, Near, Close-up (Z)';
 const validCamera46=validate13;validate13=function(raw){let s=validCamera46(raw);if(raw.camera041===3)s.camera041=3;return s;};
 const applyCamera46=applyState13;applyState13=function(s){let want=s?.camera041,r=applyCamera46(s);if(want===3){camera21=3;state.camera041=3;cameraApply21();}return r;};
 // 046: touch-sized battle buttons; key hints only where there is a keyboard.

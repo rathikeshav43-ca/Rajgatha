@@ -1,0 +1,5 @@
+{
+ "medianMs": 4.5,
+ "p90Ms": 10.0,
+ "note": "tools/perf.py on 800x369 @2x headless, walking after a 5 s warm-up. Measured 2.8 / 6.6 ms (v0.46.0, 2026-12-24); x1.5 headroom for headless run-to-run noise. Raise only after a reviewed change."
+}
