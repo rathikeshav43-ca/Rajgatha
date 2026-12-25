@@ -13,7 +13,7 @@ function enemyStrike45(r,u,base){
  if(c?.training){if(state.q===0&&active()==='spar'&&tutorial41().stage===1&&guard44){tutorial41().stage=2;notify(dv45('Guard successful. Release Guard (G) and Dodge (Space).||Guard successful. Release Guard and press Dodge.'));save();}return;}
  let damage=c?Math.max(2,foeStats13(c.remaining[u.index45].id,false,c.level13,c.group).power-defense8()*.65):base-defense8()*.22;
  let hurt=r.guard>0?0:Math.max(1,Math.round(damage*(guard44?.25:1)));
- state.hp=Math.max(0,state.hp-hurt);r.fx.push({x:state.x,y:state.y,text:hurt?'−'+hurt:'Evaded',t:.7});
+ state.hp=Math.max(0,state.hp-hurt);r.fx.push({x:state.x,y:state.y,text:hurt?'−'+hurt:'Evaded',t:.7});if(typeof fxPlayerHit50==='function')fxPlayerHit50(u,hurt);/* 57-fx */
 }
 function worldStatus45(r,friends,enemies,slots){
  if(r.encounter45?.training&&state.q===0&&active()==='spar'){let q=drill41[tutorial41().stage]||drill41[0];return q[0]+' · '+dv45(q[1]);}
@@ -48,7 +48,7 @@ function strikeEncounter45(r,skill){
  state.yaw=Math.atan2(u.y-state.y,u.x-state.x);attackUntil=performance.now()+330;
  let critical=!c.training&&Math.random()<Math.min(.35,.06+focus8()),dmg=c.training?1:Math.max(3,Math.round(damage8(bow?'bow':'strike')*(tech?.power||1)*(critical?1.45:1)));
  u.hp=Math.max(0,u.hp-dmg);if(tech?.stagger)u.cool+=tech.stagger;
- r.fx.push({x:u.x,y:u.y,text:'−'+dmg,t:.8});
+ r.fx.push({x:u.x,y:u.y,text:'−'+dmg,t:.8});if(typeof fxHit50==='function')fxHit50(r,u,bow,critical,dmg);/* 57-fx: sparks, arrow arc, knockback */
  if(tech?.area)for(let q of r.units)if(q!==u&&q.enemy44&&q.hp>0&&Math.hypot(q.x-state.x,q.y-state.y)<=tech.area&&segment16(zone(),state.x,state.y,q.x,q.y)){q.hp=Math.max(0,q.hp-Math.round(dmg*.72));q.cool+=tech.stagger||0;}
  if(tech?.guard)r.guard=tech.guard;
  c.turn=Math.min(10000,c.turn+1);

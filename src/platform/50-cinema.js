@@ -43,6 +43,7 @@ const Cine50 = (() => {
 
   // ---------- canvas state ----------
   let root, cv, c, subEl, capEl, skipBtn, voiceBtn, hintEl;
+  let RT = false;   // true while the in-world rig (56-rig.js) renders into its sprite cache
   let W = 0, H = 0, DPR = 1, K = 1, BT = 0, BH = 0, BAR = 0, CAM = {x: 800, y: 450, z: 1}, SHAKE = 0, ST = null;
   const sprites = {};
   function sprite(key, w, h, draw) { if (sprites[key]) return sprites[key]; const s = document.createElement('canvas'); s.width = w; s.height = h; draw(s.getContext('2d'), w, h); return sprites[key] = s; }
@@ -159,7 +160,7 @@ const Cine50 = (() => {
     tongue(s * .55, s * 1.9, '#ff5a14', .75); tongue(s * .4, s * 1.45, '#ffa024', .85); tongue(s * .22, s * .95, '#fff0b0', .95);
     c.globalAlpha = 1;
   }
-  function addLight(x, y, p, r, s, kind = 'flame', seed = Math.random() * 9) { ST.lights.push({x, y, p, r, s, kind, seed}); }
+  function addLight(x, y, p, r, s, kind = 'flame', seed = Math.random() * 9) { if (ST && !RT) ST.lights.push({x, y, p, r, s, kind, seed}); }
 
   // ---------- structures ----------
   function stoneFill(x, y, w, h, col) { const g = c.createLinearGradient(x, y, x, y + h); g.addColorStop(0, G(shade(col, .12))); g.addColorStop(1, G(shade(col, -.25))); c.fillStyle = g; c.fillRect(x, y, w, h); }
@@ -470,6 +471,9 @@ const Cine50 = (() => {
     rideCharge: {l: .18, h: .05, uF: 1.55, fF: .12, uB: .55, fB: .9, tF: 1.1, sF: -1.4, tB: 1.1, sB: -1.4, w: -.05},
     rideWave: {l: -.04, h: .12, uF: 2.5, fF: .4, uB: .45, fB: 1.05, tF: 1.05, sF: -1.3, tB: 1.05, sB: -1.3, w: .5},
     sitWave: {l: -.02, h: .12, uF: 2.5, fF: .4, uB: .35, fB: .9, tF: 1.5, sF: -1.48, tB: 1.42, sB: -1.4, w: .5},
+    dodge: {l: -.22, h: .12, uF: .7, fF: 1.2, uB: .5, fB: 1.0, tF: .65, sF: -1.0, tB: -.45, sB: -.35, w: .4},
+    bowDraw: {l: .02, h: .05, uF: 1.55, fF: 0, uB: 1.45, fB: 2.9, tF: .3, sF: -.1, tB: -.25, sB: .05, w: .5},
+    work: {l: .3, h: -.2, uF: .7, fF: .5, uB: .55, fB: .55, tF: .2, sF: -.2, tB: -.1, sB: -.08, w: .5},
     look: {l: -.05, h: .28, uF: 2.2, fF: 1.5, uB: -.1, fB: .2, tF: .07, sF: -.05, tB: -.07, sB: .03, w: .5}
   };
   const KEYS = ['l', 'h', 'uF', 'fF', 'uB', 'fB', 'tF', 'sF', 'tB', 'sB', 'w'];
@@ -554,7 +558,7 @@ const Cine50 = (() => {
     const HC = at(NB, .072, .008 + P.h * .02);
     const arm = (sh, u, f) => { const A = u + P.l, E = [sh[0] + .155 * sin(A), sh[1] + .155 * cos(A)], B = A + f; return [E, [E[0] + .148 * sin(B), E[1] + .148 * cos(B)], B]; };
     const [EF, HF, AFa] = arm(SF, P.uF, P.fF), [EB, HB] = arm(SB, P.uB, P.fB);
-    const ln = (pts, w, cl, o = true) => { c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); if (o && !sil) { c.strokeStyle = out; c.lineWidth = w + .014; c.stroke(); } c.strokeStyle = cl; c.lineWidth = w; c.stroke(); };
+    const CH = L.chunk || 1, ln = (pts, w, cl, o = true) => { w *= CH; c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); if (o && !sil) { c.strokeStyle = out; c.lineWidth = w + .014; c.stroke(); } c.strokeStyle = cl; c.lineWidth = w; c.stroke(); };
     const dot = (q, r, cl) => { c.fillStyle = cl; c.beginPath(); c.arc(q[0], q[1], r, 0, TAU); c.fill(); };
     c.save(); c.translate(a.x, a.y); c.scale(S * a.face, S);
     if (a.sp.lie) { c.translate(0, -.1); c.rotate(-Math.PI / 2); }
@@ -588,6 +592,7 @@ const Cine50 = (() => {
     }
     if (!sil && !priest) {
       if (!woman) { c.strokeStyle = G(shade(robe, -.18)); c.lineWidth = .008; c.beginPath(); const n0 = at(NB, -.02, .02); c.moveTo(n0[0], n0[1]); c.quadraticCurveTo(ch[0] - .01, ch[1], wF[0] - .02, wF[1] + .01); c.stroke(); c.beginPath(); c.moveTo((wF[0] + hF[0]) / 2 - .02, (wF[1] + hF[1]) / 2); c.lineTo(hF[0] - .06, hF[1] - .01); c.stroke(); }
+      if (L.vest && !woman) { c.fillStyle = G(L.vest); c.beginPath(); c.moveTo(sB2[0], sB2[1]); c.lineTo(sF2[0], sF2[1]); c.quadraticCurveTo(ch[0] + .01, ch[1], wF[0], wF[1]); c.lineTo(wB[0], wB[1]); c.closePath(); c.fill(); }
       if (L.mail) { c.fillStyle = G('#9aa0a8'); c.beginPath(); c.moveTo(sB2[0], sB2[1]); c.lineTo(sF2[0], sF2[1]); c.lineTo(ch[0], ch[1] + .04); c.lineTo(wB[0], wB[1] - .05); c.fill(); }
       if (woman) { c.strokeStyle = G(L.border); c.lineWidth = .018; c.beginPath(); c.moveTo(hB[0], hB[1] - .01); c.quadraticCurveTo((hF[0] + hB[0]) / 2, Math.max(hF[1], hB[1]) + .015, hF[0], hF[1] - .01); c.stroke(); c.beginPath(); c.moveTo(sF2[0], sF2[1] + .02); c.lineTo(wB[0] + .02, wB[1] + .04); c.stroke(); }
       else { const sw = sin(t * 2 + a.ph) * .01, s0 = at(hip, .07, .045 * wd); c.strokeStyle = G(L.sash); c.lineWidth = .034; c.beginPath(); c.moveTo(wB[0] + .004, wB[1] + .01); c.lineTo(wF[0] - .004, wF[1] + .01); c.stroke(); c.lineWidth = .02; c.beginPath(); c.moveTo(s0[0], s0[1] + .01); c.quadraticCurveTo(s0[0] + .02 + sw, s0[1] + .07, s0[0] + .01 + sw, s0[1] + .14); c.stroke(); }
@@ -652,6 +657,7 @@ const Cine50 = (() => {
     const blade = (len, wdt, curve) => { const dx = sin(wA), dy = cos(wA), px = -dy, py = dx, ex = HF[0] + dx * len, ey = HF[1] + dy * len; c.strokeStyle = sil ? a.silC : '#e2e6ec'; c.lineWidth = wdt; c.beginPath(); c.moveTo(HF[0] + dx * .03, HF[1] + dy * .03); c.quadraticCurveTo(HF[0] + dx * len * .55 - px * curve, HF[1] + dy * len * .55 - py * curve, ex, ey); c.stroke(); if (!sil) { c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = wdt * .3; c.stroke(); c.strokeStyle = G('#d6a640'); c.lineWidth = .016; c.beginPath(); c.moveTo(HF[0] + dx * .02 - px * .035, HF[1] + dy * .02 - py * .035); c.lineTo(HF[0] + dx * .02 + px * .035, HF[1] + dy * .02 + py * .035); c.stroke(); dot([HF[0] - dx * .028, HF[1] - dy * .028], .012, G('#d6a640')); } };
     if (it === 'sword') blade(.42, .02, .04);
     if (it === 'dagger') blade(.13, .016, .0);
+    if (it === 'bow' && !sil) { const cx0 = HF[0] - .18, cy0 = HF[1]; c.strokeStyle = G('#6a3a1a'); c.lineWidth = .016; c.beginPath(); c.arc(cx0, cy0, .2, -1.05, 1.05); c.stroke(); c.strokeStyle = 'rgba(240,235,220,.85)'; c.lineWidth = .005; c.beginPath(); c.moveTo(cx0 + cos(-1.05) * .2, cy0 + sin(-1.05) * .2); c.lineTo(HB[0], HB[1]); c.lineTo(cx0 + cos(1.05) * .2, cy0 + sin(1.05) * .2); c.stroke(); }
     if (it === 'claws' && !sil) { c.strokeStyle = '#e8eaee'; c.lineWidth = .006; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(HF[0] + .01, HF[1] - .015 + i * .01); c.quadraticCurveTo(HF[0] + .04, HF[1] - .02 + i * .01, HF[0] + .05, HF[1] - .005 + i * .01); c.stroke(); } }
     if (it === 'spear' || it === 'flag') {
       const sa = a.sp.spear ?? 0, dx = sin(sa), dy = -cos(sa), b0 = [HF[0] - dx * .3, HF[1] - dy * .3], b1 = [HF[0] + dx * (it === 'flag' ? 1.0 : .8), HF[1] + dy * (it === 'flag' ? 1.0 : .8)];
@@ -1636,8 +1642,11 @@ const Cine50 = (() => {
     if (!fresh) { then && then(); return; }
     play('oath', then);
   }
+  // the cinematic rig, for the in-world characters (56-rig.js): draw a figure or a horse into any 2D context
+  function renderTo(ctx2, fn) { const oc = c, og = GRADE; c = ctx2; GRADE = '#ffffff'; RT = true; try { fn(); } finally { c = oc; GRADE = og; RT = false; _silC = null; } }
+  const rig = {renderTo, figure, drawAnimal, makeActor, POSE, LOOK, GAIT, HORSE, shade};
   return {
-    play, has: id => !!SCENES[id], get playing() { return !!ST; }, list: () => ORDER.slice(), intro,
+    rig, play, has: id => !!SCENES[id], get playing() { return !!ST; }, list: () => ORDER.slice(), intro,
     stop: () => finish(), title: id => SCENES[id] ? tx(SCENES[id].title) : ''
   };
 })();

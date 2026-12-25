@@ -24,17 +24,26 @@ function ground45(z, x, y) {
 // not built yet: every frame; a neighbouring cell still generating: every 250 ms — groundMisses45, counted in 460).
 // Hooks: backdrop21 (runtime/380) paints through groundLayer45; when the current cell's mesh is in the buffer,
 // groundMain45 tells paintTerrain22 (runtime/380) not to draw it again.
-var groundMisses45 = 0, groundMain45 = false;
+var groundMisses45 = 0, groundMain45 = false, groundGen45 = 0;
 const groundBuf45 = {c: null, key: '', ox: 0, oy: 0, sx: 0, sy: 0, t: -1e9, complete: false, pending: 0};
 function groundLayer45(z, paint, withMain) {
   const L = groundBuf45, dpr = size.dpr || 1, kx = TW * zoom / 2, ky = TH * zoom / 2;
   const ox = size.w / 2 - (cam.x - cam.y) * kx, oy = size.h * .53 - (cam.x + cam.y) * ky + camElevation45() * zoom;
   const M = Math.round(Math.max(64, Math.min(150, size.w * .14)));
-  const key = state.zone + '|' + zoom.toFixed(4) + '|' + size.w + 'x' + size.h + '|' + dpr + '|' + !!withMain + '|' + (meshCache31.get(z) ? 1 : 0);
+  const base = state.zone + '|' + zoom.toFixed(4) + '|' + size.w + 'x' + size.h + '|' + dpr + '|' + !!withMain + '|' + (meshCache31.get(z) ? 1 : 0);
+  const sun = withMain && typeof sunKey45 === 'function' ? sunKey45() : '', key = base + '|' + sun;
   let dx = ox - L.ox, dy = oy - L.oy;
+  // a new sun step (world/light.js) relights the hill: keep the old picture and fade it out over 1.6 s, so light never pops
+  if (L.c && L.key && L.key !== key && L.key.startsWith(base + '|')) {
+    if (!L.prev) L.prev = document.createElement('canvas');
+    if (L.prev.width !== L.c.width || L.prev.height !== L.c.height) { L.prev.width = L.c.width; L.prev.height = L.c.height; }
+    const pg = L.prev.getContext('2d'); pg.setTransform(1, 0, 0, 1, 0, 0); pg.clearRect(0, 0, L.prev.width, L.prev.height); pg.drawImage(L.c, 0, 0);
+    L.pox = L.ox; L.poy = L.oy; L.psx = L.sx; L.psy = L.sy; L.fade = frameTime;
+  }
   // missing terrain chunks (count % 1000) are built a few per frame: repaint every frame until they are all in, so the
   // blocky stand-in ground is replaced quickly; a neighbouring cell still generating (x1000) is re-checked every 250 ms
-  const due = L.pending % 1000 ? frameTime !== L.t : L.pending && Math.abs(frameTime - L.t) > 250;
+  // (a neighbouring cell still generating: repaint only once some cell has actually finished, groundGen45 in runtime/460)
+  const due = L.pending % 1000 ? frameTime !== L.t : L.pending && groundGen45 !== L.gen;
   if (L.key !== key || Math.abs(dx) > M || Math.abs(dy) > M || due) {
     const W = size.w + 2 * M, H = size.h + 2 * M, cw = Math.round(W * dpr), ch = Math.round(H * dpr);
     if (!L.c) L.c = document.createElement('canvas');
@@ -44,8 +53,13 @@ function groundLayer45(z, paint, withMain) {
     groundMisses45 = 0; size = {w: W, h: H, dpr}; // project() and the painters' culling see the larger buffer as the screen
     try { withCtx37(g, paint); } finally { size = keep; }
     // with the larger "screen", world points land (M, H*.53 - h*.53) further right/down than on the real screen
-    L.key = key; L.ox = ox; L.oy = oy; L.sx = M; L.sy = H * .53 - size.h * .53; L.t = frameTime; L.pending = groundMisses45 || 0; L.complete = !L.pending; dx = dy = 0;
+    L.key = key; L.ox = ox; L.oy = oy; L.sx = M; L.sy = H * .53 - size.h * .53; L.t = frameTime; L.pending = groundMisses45 || 0; L.gen = groundGen45; L.complete = !L.pending; dx = dy = 0;
   }
   ctx.drawImage(L.c, Math.round((dx - L.sx) * dpr) / dpr, Math.round((dy - L.sy) * dpr) / dpr, L.c.width / dpr, L.c.height / dpr);
+  if (L.fade !== undefined) {
+    const k = (frameTime - L.fade) / 1600;
+    if (k >= 1 || k < 0 || L.key.split('|')[0] !== state.zone) L.fade = undefined;
+    else { ctx.save(); ctx.globalAlpha = 1 - k * k * (3 - 2 * k); ctx.drawImage(L.prev, Math.round((ox - L.pox - L.psx) * dpr) / dpr, Math.round((oy - L.poy - L.psy) * dpr) / dpr, L.prev.width / dpr, L.prev.height / dpr); ctx.restore(); }
+  }
   groundMain45 = !!withMain;
 }

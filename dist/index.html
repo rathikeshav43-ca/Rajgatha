@@ -850,7 +850,7 @@ for(const ev of ['pointerup','pointercancel','lostpointercapture'])joyEl.addEven
 joyEl.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('blur',joyReset);addEventListener('resize',joyReset);document.addEventListener('visibilitychange',()=>{if(document.hidden)joyReset()});
 function joystickMoving(){return !!(joy.x||joy.y)}
-function update(dt){if(modal)return;let old=[state.x,state.y],vx=0,vy=0,speed=(state.horse?(gallopActive()?10.5:7)*(typeof rpgRide80==='function'?rpgRide80():1)/* 80-rpg: Netaji */:(sprinting30?5.9:3.8))*(state.stamina<10?.55:1)*grade28()*(state.horse?1:(globalThis.rgSlow?.(zone(),state.x,state.y)??1));let k=(...a)=>a.some(v=>keys.has(v));if(viewMode==='first'){let f=(k('w','arrowup')?1:0)-(k('s','arrowdown')?1:0),r=(k('d','arrowright')?1:0)-(k('a','arrowleft')?1:0);vx=Math.cos(state.yaw)*f-Math.sin(state.yaw)*r;vy=Math.sin(state.yaw)*f+Math.cos(state.yaw)*r}else{if(k('w','arrowup')){vx--;vy--}if(k('s','arrowdown')){vx++;vy++}if(k('a','arrowleft')){vx--;vy++}if(k('d','arrowright')){vx++;vy--}}let force=1;if(joystickMoving()){force=Math.hypot(joy.x,joy.y);if(viewMode==='first'){let f=-joy.y,r=joy.x;vx=Math.cos(state.yaw)*f-Math.sin(state.yaw)*r;vy=Math.sin(state.yaw)*f+Math.cos(state.yaw)*r}else{vx=joy.x/TW+joy.y/TH;vy=-joy.x/TW+joy.y/TH}}if(vx||vy){path=[];pending=null;let d=Math.hypot(vx,vy);vx=vx/d*speed*dt*force;vy=vy/d*speed*dt*force;if(segment16(zone(),state.x,state.y,state.x+vx,state.y))state.x+=vx;if(segment16(zone(),state.x,state.y,state.x,state.y+vy))state.y+=vy}else if(path.length){let [x,y]=path[0],d=Math.hypot(x-state.x,y-state.y),s=speed*dt;if(d<=s){if(segment16(zone(),state.x,state.y,x,y)){state.x=x;state.y=y;path.shift()}else if(!trafficOnly56(zone(),state.x,state.y,x,y)){path=[];pending=null;notify('Path obstructed. Try another route.')}}else{let nx=state.x+(x-state.x)/d*s,ny=state.y+(y-state.y)/d*s;if(segment16(zone(),state.x,state.y,nx,ny)){state.x=nx;state.y=ny}else if(!trafficOnly56(zone(),state.x,state.y,nx,ny)){path=[];pending=null;notify('Path obstructed. Try another route.')}/* a cart or palanquin crossing: wait for it */}if(!path.length&&pending){let id=pending;pending=null;interact(id)}}let moved=Math.hypot(state.x-old[0],state.y-old[1]);if(moved>.001){moveAcc+=moved;if(state.horse)rideAcc+=moved;if(moveAcc>2){state.stamina=Math.max(10,state.stamina-(state.horse?(gallopActive()?1.05:.25):(sprinting30?1.0:.45)));moveAcc=0;refresh()}if(rideAcc>25){rideAcc=0;practiceAward13("riding","Horsemanship",8);refresh()}let gate=getActor('gate');if(gate&&state.horse&&active()==='ride:gate'&&Math.hypot(state.x-gate.x,state.y-gate.y)<1.5){addSkill('Horsemanship',2);advance('ride:gate')}}else{state.stamina=Math.min(100,state.stamina+dt*2.2)}cam.x+=(state.x-cam.x)*Math.min(1,dt*9);cam.y+=(state.y-cam.y)*Math.min(1,dt*9);for(let n of zone().npcs){if(n[0]==='guard1'||n[0]==='guard2'||n[0]==='pguard'){let s=frameTime/3000+(n[0]==='guard2'?2:0),x=n[2]+Math.sin(s)*1.8,y=n[3]+Math.cos(s)*.5;if(walkable(x,y))npcPositions[n[0]]=[x,y]}}let a=nearActor();$('hint').textContent=a?`${matchMedia("(pointer:coarse)").matches&&isMobile45()?"Interact":"E"} · ${a.name}`:path.length?'Following route…':(isMobile45()?'Drag joystick or tap ground':'WASD or click the ground');if(frameTime-lastSave>4000){lastSave=frameTime;save();refresh()}}
+function update(dt){if(modal)return;let old=[state.x,state.y],vx=0,vy=0,speed=(state.horse?(gallopActive()?10.5:7)*(typeof rpgRide80==='function'?rpgRide80():1)/* 80-rpg: Netaji */:(sprinting30?5.9:3.8))*(state.stamina<10?.55:1)*grade28()*(state.horse?1:(globalThis.rgSlow?.(zone(),state.x,state.y)??1));let k=(...a)=>a.some(v=>keys.has(v));if(viewMode==='first'){let f=(k('w','arrowup')?1:0)-(k('s','arrowdown')?1:0),r=(k('d','arrowright')?1:0)-(k('a','arrowleft')?1:0);vx=Math.cos(state.yaw)*f-Math.sin(state.yaw)*r;vy=Math.sin(state.yaw)*f+Math.cos(state.yaw)*r}else{if(k('w','arrowup')){vx--;vy--}if(k('s','arrowdown')){vx++;vy++}if(k('a','arrowleft')){vx--;vy++}if(k('d','arrowright')){vx++;vy--}}let force=1;if(joystickMoving()){force=Math.hypot(joy.x,joy.y);if(viewMode==='first'){let f=-joy.y,r=joy.x;vx=Math.cos(state.yaw)*f-Math.sin(state.yaw)*r;vy=Math.sin(state.yaw)*f+Math.cos(state.yaw)*r}else{vx=joy.x/TW+joy.y/TH;vy=-joy.x/TW+joy.y/TH}}if(vx||vy){path=[];pending=null;let d=Math.hypot(vx,vy);vx=vx/d*speed*dt*force;vy=vy/d*speed*dt*force;/* 57-fx: a horse gathers speed and turns with inertia */if(state.horse&&dt>0){let k=Math.min(1,dt*5);ride50.x+=(vx/dt-ride50.x)*k;ride50.y+=(vy/dt-ride50.y)*k;vx=ride50.x*dt;vy=ride50.y*dt;}else ride50.x=ride50.y=0;if(segment16(zone(),state.x,state.y,state.x+vx,state.y))state.x+=vx;if(segment16(zone(),state.x,state.y,state.x,state.y+vy))state.y+=vy}else if(path.length){let [x,y]=path[0],d=Math.hypot(x-state.x,y-state.y),s=speed*dt;ride50.x=ride50.y=0;if(state.horse){ride50.r=Math.min(1,ride50.r+dt*2.5);s*=.35+.65*ride50.r;}/* 57-fx: tap-to-ride also gathers speed */if(d<=s){if(segment16(zone(),state.x,state.y,x,y)){state.x=x;state.y=y;path.shift()}else if(!trafficOnly56(zone(),state.x,state.y,x,y)){path=[];pending=null;notify('Path obstructed. Try another route.')}}else{let nx=state.x+(x-state.x)/d*s,ny=state.y+(y-state.y)/d*s;if(segment16(zone(),state.x,state.y,nx,ny)){state.x=nx;state.y=ny}else if(!trafficOnly56(zone(),state.x,state.y,nx,ny)){path=[];pending=null;notify('Path obstructed. Try another route.')}/* a cart or palanquin crossing: wait for it */}if(!path.length&&pending){let id=pending;pending=null;interact(id)}}else if(state.horse&&Math.abs(ride50.x)+Math.abs(ride50.y)>.4){/* 57-fx: the horse slows to a stop */let k=Math.max(0,1-dt*4.5);ride50.x*=k;ride50.y*=k;let cx=ride50.x*dt,cy=ride50.y*dt;if(segment16(zone(),state.x,state.y,state.x+cx,state.y))state.x+=cx;else ride50.x=0;if(segment16(zone(),state.x,state.y,state.x,state.y+cy))state.y+=cy;else ride50.y=0;ride50.r=0;}else{ride50.x=ride50.y=ride50.r=0;}let moved=Math.hypot(state.x-old[0],state.y-old[1]);if(moved>.001){moveAcc+=moved;if(state.horse)rideAcc+=moved;if(moveAcc>2){state.stamina=Math.max(10,state.stamina-(state.horse?(gallopActive()?1.05:.25):(sprinting30?1.0:.45)));moveAcc=0;refresh()}if(rideAcc>25){rideAcc=0;practiceAward13("riding","Horsemanship",8);refresh()}let gate=getActor('gate');if(gate&&state.horse&&active()==='ride:gate'&&Math.hypot(state.x-gate.x,state.y-gate.y)<1.5){addSkill('Horsemanship',2);advance('ride:gate')}}else{state.stamina=Math.min(100,state.stamina+dt*2.2)}cam.x+=(state.x-cam.x)*Math.min(1,dt*9);cam.y+=(state.y-cam.y)*Math.min(1,dt*9);for(let n of zone().npcs){if(n[0]==='guard1'||n[0]==='guard2'||n[0]==='pguard'){let s=frameTime/3000+(n[0]==='guard2'?2:0),x=n[2]+Math.sin(s)*1.8,y=n[3]+Math.cos(s)*.5;if(walkable(x,y))npcPositions[n[0]]=[x,y]}}let a=nearActor();$('hint').textContent=a?`${matchMedia("(pointer:coarse)").matches&&isMobile45()?"Interact":"E"} · ${a.name}`:path.length?'Following route…':(isMobile45()?'Drag joystick or tap ground':'WASD or click the ground');if(frameTime-lastSave>4000){lastSave=frameTime;save();refresh()}}
 let loopError44=0;
 /* Frame pacing (battery and heat on phones):
    - at most ~90 frames a second: on 120/144 Hz screens every other refresh is skipped;
@@ -922,7 +922,7 @@ if(night>0){ctx.fillStyle=`rgba(16,30,66,${night*.56})`;ctx.fillRect(0,0,w,h)}
 ctx.save();ctx.translate(w/2,h);let scale=Math.min(w,h)/530;ctx.scale(scale,scale);let sway=(joystickMoving()||keys.size||path.length)?Math.sin(frameTime/115)*3:0;ctx.translate(sway,0);if(state.horse){ctx.fillStyle='#95613e';ctx.beginPath();ctx.moveTo(-103,0);ctx.quadraticCurveTo(-65,-65,-38,-126);ctx.lineTo(-37,-165);ctx.lineTo(-23,-141);ctx.quadraticCurveTo(0,-151,23,-141);ctx.lineTo(37,-165);ctx.lineTo(38,-126);ctx.quadraticCurveTo(65,-65,103,0);ctx.closePath();ctx.fill();ctx.fillStyle='#51382a';ctx.beginPath();ctx.ellipse(0,-82,15,63,0,0,7);ctx.fill();ctx.strokeStyle='#d8b386';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-70,0);ctx.lineTo(-32,-125);ctx.moveTo(70,0);ctx.lineTo(32,-125);ctx.stroke()}else if(state.weapon==='sword'){ctx.translate(125,-12);ctx.rotate(frameTime<attackUntil?-.9:.22);ctx.strokeStyle='#c4b99b';ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-24,-147);ctx.stroke();ctx.strokeStyle='#715036';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(-17,-10);ctx.lineTo(17,-15);ctx.stroke()}else if(state.weapon==='bow'){ctx.translate(80,-12);ctx.strokeStyle='#b58b50';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-25,-140);ctx.quadraticCurveTo(65,-75,-25,0);ctx.stroke();ctx.strokeStyle='#eee0b5';ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(-25,-140);ctx.lineTo(frameTime<attackUntil?-10:-25,-70);ctx.lineTo(-25,0);ctx.stroke()}ctx.restore();ctx.strokeStyle='#ffefd1cc';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(w/2-7,horizon);ctx.lineTo(w/2+7,horizon);ctx.moveTo(w/2,horizon-7);ctx.lineTo(w/2,horizon+7);ctx.stroke();if(projectile&&projectile.zone===state.zone){ctx.fillStyle='#e8cb91';ctx.beginPath();ctx.arc(w/2,horizon,Math.max(1,4*(1-(frameTime-projectile.start)/(projectile.end-projectile.start))),0,7);ctx.fill()}
 // retain actual minimap from shared world, but render camera direction too
 mini.fillStyle='#667c58';mini.fillRect(0,0,170,115);let sx=170/W,sy=115/H;mini.fillStyle='#b79d6b';for(let r of zone().roads)mini.fillRect(r.x*sx,r.y*sy,r.w*sx,r.h*sy);mini.fillStyle='#424b3d';for(let b of [...zone().walls,...zone().buildings])mini.fillRect(b[0]*sx,b[1]*sy,b[2]*sx,b[3]*sy);mini.fillStyle='#fff0bd';mini.beginPath();mini.arc(state.x*sx,state.y*sy,3,0,7);mini.fill();mini.strokeStyle='#fff0bd';mini.beginPath();mini.moveTo(state.x*sx,state.y*sy);mini.lineTo(state.x*sx+ca*11,state.y*sy+sa*11);mini.stroke();}
-render=function(){if(viewMode==='first'){renderFirst();return}baseRender();if(projectile&&projectile.zone===state.zone){let p=clamp((frameTime-projectile.start)/(projectile.end-projectile.start),0,1),x=projectile.x+(projectile.tx-projectile.x)*p,y=projectile.y+(projectile.ty-projectile.y)*p,a=project(x,y,22+Math.sin(p*Math.PI)*10),b=project(x-Math.cos(state.yaw)*.5,y-Math.sin(state.yaw)*.5,22+Math.sin(p*Math.PI)*10);line(a,b,'#f2d18e',2)}let n=darkness();if(n>0){ctx.fillStyle=`rgba(19,31,66,${n*.49})`;ctx.fillRect(0,0,size.w,size.h);for(let a of zone().landmarks.filter(a=>a.type==='camp'||a.type==='exit')){let p=project(a.x,a.y,12);let g=ctx.createRadialGradient(p.x,p.y,1,p.x,p.y,45*zoom);g.addColorStop(0,`rgba(255,180,75,${n*.3})`);g.addColorStop(1,'rgba(255,180,75,0)');ctx.fillStyle=g;ctx.fillRect(p.x-45*zoom,p.y-45*zoom,90*zoom,90*zoom)}}};
+render=function(){if(viewMode==='first'){renderFirst();return}baseRender();if(projectile&&projectile.zone===state.zone){let p=clamp((frameTime-projectile.start)/(projectile.end-projectile.start),0,1),x=projectile.x+(projectile.tx-projectile.x)*p,y=projectile.y+(projectile.ty-projectile.y)*p,a=project(x,y,22+Math.sin(p*Math.PI)*10),b=project(x-Math.cos(state.yaw)*.5,y-Math.sin(state.yaw)*.5,22+Math.sin(p*Math.PI)*10);line(a,b,'#f2d18e',2)}let n=darkness();/* outdoors the night shade is a light map with lamp, torch and window light (nightShade45, world/light.js) */if(n>0&&nightShade45(n))return;if(n>0){ctx.fillStyle=`rgba(19,31,66,${n*.49})`;ctx.fillRect(0,0,size.w,size.h);for(let a of zone().landmarks.filter(a=>a.type==='camp'||a.type==='exit')){let p=project(a.x,a.y,12);let g=ctx.createRadialGradient(p.x,p.y,1,p.x,p.y,45*zoom);g.addColorStop(0,`rgba(255,180,75,${n*.3})`);g.addColorStop(1,'rgba(255,180,75,0)');ctx.fillStyle=g;ctx.fillRect(p.x-45*zoom,p.y-45*zoom,90*zoom,90*zoom)}}};
 
 // Build 004: field encounters, timing combat, gathering, trade and rescue quests.
 const advDefaults=()=>({rescue:0,hunt:0,kills:0,bandits:0,loot:{},cleared:{},journey:null,encounter:null});
@@ -3221,7 +3221,7 @@ function arches33(x,y,w,z0,z1,n,c){for(let i=0;i<n;i++){let xx=x+(i+.5)*w/n,aw=w
 function window33(x,y,z0,z1,w,c,shut){fs33(x,y,w,z0,z1,'#2f2620');if(shut){fs33(x-w*.42,y-.002,w*.4,z0,z1,shut);fs33(x+w*1.02,y-.002,w*.4,z0,z1,shut);}fs33(x-.03,y-.004,w+.06,z1,z1+1.6,c);}
 function windowE33(x,y,z0,z1,d,shut){fe33(x,y,d,z0,z1,'#2f2620');if(shut)fe33(x+.002,y-d*.42,d*.4,z0,z1,shut);}
 function door33(x,y,w,h,frame){fs33(x,y,w,1,h,'#3a2a1e');fs33(x-.06,y-.003,w+.12,h,h+2.2,frame);fs33(x-.06,y-.003,.06,1,h,frame);fs33(x+w,y-.003,.06,1,h,frame);}
-function flag33(x,y,z0,h,c,swallow=true){let base=project(x,y,z0),top=project(x,y,z0+h);line(base,top,'#5d4630',1.4);let t=frameTime/260+x*1.7+y,len=15*zoom,amp=2.6*zoom,pts=[];for(let i=0;i<=6;i++){let u=i/6;pts.push({x:top.x+u*len,y:top.y+Math.sin(t+u*4)*amp*u});}let bottom=pts.map(p=>({x:p.x,y:p.y+9*zoom*(1-(swallow?0:0))})).reverse();ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(let p of pts)ctx.lineTo(p.x,p.y);if(swallow){let m=pts[6],mid={x:m.x-5*zoom,y:m.y+4.5*zoom};ctx.lineTo(mid.x,mid.y);}for(let p of bottom)ctx.lineTo(p.x,p.y);ctx.closePath();ctx.fillStyle=c;ctx.fill();}
+function flag33(x,y,z0,h,c,swallow=true){let base=project(x,y,z0),top=project(x,y,z0+h);line(base,top,'#5d4630',1.4);let t=frameTime/260*(.7+wind50.s*.9)+x*1.7+y,len=15*zoom,amp=2.6*zoom*(.5+wind50.s*1.1),/* 57-fx: flags follow the wind */pts=[];for(let i=0;i<=6;i++){let u=i/6;pts.push({x:top.x+u*len,y:top.y+Math.sin(t+u*4)*amp*u});}let bottom=pts.map(p=>({x:p.x,y:p.y+9*zoom*(1-(swallow?0:0))})).reverse();ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(let p of pts)ctx.lineTo(p.x,p.y);if(swallow){let m=pts[6],mid={x:m.x-5*zoom,y:m.y+4.5*zoom};ctx.lineTo(mid.x,mid.y);}for(let p of bottom)ctx.lineTo(p.x,p.y);ctx.closePath();ctx.fillStyle=c;ctx.fill();}
 function plinth33(x,y,w,d,S,h=4){box(x-.1,y-.1,w+.2,d+.2,h,tint21(S.stone,12),tint21(S.stone,-4),tint21(S.stone,-18));}
 // ── Regional homes ──
 function variant33(b,S){let k=b[7]||region33(state.zone),r=hash33(String(Math.round(b[0]*7)+':'+Math.round(b[1]*13)+':'+k))%100;return {k,r};}
@@ -3773,13 +3773,18 @@ terrainMesh31=function(z,dx=0,dy=0){let {t,w,h,verts}=mesh31(z),base=relief31(zo
 // ── Ground pass: seasonal tint, wet ground, sun shadows and cloud shadows ──
 function sun37(){let h=state.minute/60;if(h<5.6||h>18.6)return null;let u=(h-6)/12,elev=Math.max(.12,Math.sin(Math.PI*clamp(u,0,1))*1.15),az=Math.PI*(.15+.7*clamp(u,0,1));return {dx:Math.cos(az)*1.1,dy:(1-Math.sin(az))*.55+.35,len:1/Math.tan(Math.min(1.25,elev)),warm:1-Math.min(1,Math.sin(Math.PI*clamp(u,0,1))*2.2)};}
 function hull37(pts){pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);let lo=[],up=[];for(let p of pts){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p);}for(let i=pts.length-1;i>=0;i--){let p=pts[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p);}up.pop();lo.pop();return lo.concat(up);}
-function shadows37(z){let s=sun37(),n=darkness();if(!s||n>.6)return;let W=env37.weather?weather37():{cloud:0},a=.2*(1-n)*(1-W.cloud*.75);if(a<.03)return;ctx.fillStyle=`rgba(18,28,22,${a.toFixed(3)})`;let R=26;
- for(let b of z.buildings){let cx=b[0]+b[2]/2,cy=b[1]+b[3]/2;if(Math.abs(cx-cam.x)>R||Math.abs(cy-cam.y)>R)continue;let fp=project(cx,cy);if(fp.x<-260||fp.x>size.w+260||fp.y<-120||fp.y>size.h+260)continue;let k=b[4],hgt=k==='stall30'?40:HEIGHT33[k]?Math.min(90,HEIGHT33[k]*.7):k==='palace'?68:k==='stone'?42:36,L=hgt/26*s.len,ox=s.dx*L,oy=s.dy*L,[x,y,w,d]=b;
-  let pts=hull37([[x,y],[x+w,y],[x+w,y+d],[x,y+d],[x+ox,y+oy],[x+w+ox,y+oy],[x+w+ox,y+d+oy],[x+ox,y+d+oy]]);ctx.beginPath();pts.forEach((p,i)=>{let q=project(p[0],p[1]);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);});ctx.closePath();ctx.fill();}}
+/* Cast shadows follow the sun (sun37): long at dawn and dusk, short at noon, away from the sun, none at night. Buildings and,
+   since world/light.js, walls and ramparts. Each is two fills (full length + a darker 60% core) so the far end is soft. */
+function shadows37(z){let s=sun37(),n=darkness();if(!s||n>.6)return;let W=env37.weather?weather37():{cloud:0},a=.2*(1-n)*(1-W.cloud*.75);if(a<.03)return;let R=26;
+ const cast=(x,y,w,d,hgt,passes=[[1,.62],[.6,.5]])=>{let fp=project(x+w/2,y+d/2);if(fp.x<-300||fp.x>size.w+300||fp.y<-160||fp.y>size.h+300)return;for(let [f,al] of passes){let L=Math.min(10,hgt/26*s.len)*f,ox=s.dx*L,oy=s.dy*L;
+   let pts=hull37([[x,y],[x+w,y],[x+w,y+d],[x,y+d],[x+ox,y+oy],[x+w+ox,y+oy],[x+w+ox,y+d+oy],[x+ox,y+d+oy]]);ctx.fillStyle=`rgba(18,28,22,${(a*al*1.3).toFixed(3)})`;ctx.beginPath();pts.forEach((p,i)=>{let q=project(p[0],p[1]);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);});ctx.closePath();ctx.fill();}};
+ for(let b of z.buildings){let cx=b[0]+b[2]/2,cy=b[1]+b[3]/2;if(Math.abs(cx-cam.x)>R||Math.abs(cy-cam.y)>R)continue;let k=b[4],hgt=k==='stall30'?40:HEIGHT33[k]?Math.min(90,HEIGHT33[k]*.7):k==='palace'?68:k==='stone'?42:36;cast(b[0],b[1],b[2],b[3],hgt);}
+ if(!z.indoor&&typeof wallDrawH16==='function')for(let b of z.walls){if(b[4]==='parapet44'||b[4]==='caveRock49')continue;let cx=b[0]+b[2]/2,cy=b[1]+b[3]/2;if(Math.abs(cx-cam.x)>R+b[2]/2||Math.abs(cy-cam.y)>R+b[3]/2)continue;cast(b[0],b[1],b[2],b[3],wallDrawH16(b[4])*.8,[[1,.85]]);}}
 /* Cloud shadows and fog banks (effects37) are anchored in WORLD coordinates and drift at a fixed speed. They used to be
    placed relative to the camera (modulo a 90-tile span) and drift at a wind-scaled t*speed: as Shivaji climbed, the
    ground under each camera-relative blob changed, so large dark/light patches bobbed up and down the screen, and any
    change in wind or region teleported them. atmo45 returns the nearest copy of a periodic world-anchored blob. */
+let gold37=null; // cached golden-hour gradient (effects37)
 function atmo45(i,salt,span,vx,vy){let t=frameTime/1000,o=zone().worldOffset25||[0,0],cx=cam.x+o[0],cy=cam.y+o[1],bx=(hash33(salt+'x'+i)%1000)/1000*span+t*vx,by=(hash33(salt+'y'+i)%1000)/1000*span+t*vy;bx+=span*Math.round((cx-bx)/span);by+=span*Math.round((cy-by)/span);return [bx-o[0],by-o[1]];}
 function cloudShadows37(){if(!env37.weather)return;let W=weather37(),n=darkness();if(W.cloud<.15||n>.6)return;ctx.globalAlpha=W.cloud*.2*(1-n);for(let i=0;i<7;i++){let [bx,by]=atmo45(i,'c',90,.22,-.1),r=7+(i%3)*3.5,p=project(bx,by),ww=r*TW*zoom,hh=r*TH*zoom;ctx.drawImage(blob37,p.x-ww/2,p.y-hh/2,ww,hh);}ctx.globalAlpha=1;}
 function seasonTint37(){let s=season30(),C=[[105,150,72,.05],[52,128,58,.11],[128,148,64,.05],[198,158,88,.12]],a=C[s.stage],b=C[(s.stage+1)%4],k=s.growth>.75?(s.growth-.75)/.25:0,c=a.map((v,i)=>v+(b[i]-v)*k);ctx.fillStyle=`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${c[3].toFixed(3)})`;ctx.fillRect(0,0,size.w,size.h);if(env37.weather){let W=weather37();if(W.rain>.02||W.cloud>.6){ctx.fillStyle=`rgba(28,44,54,${(W.rain*.13+Math.max(0,W.cloud-.6)*.08).toFixed(3)})`;ctx.fillRect(0,0,size.w,size.h);}}}
@@ -3824,7 +3829,8 @@ function effects37(){let z=zone(),t=frameTime/1000,n=darkness(),W=env37.weather?
  if(env37.ambient){let em=emit37.slice(0,14),cook=(h>=6&&h<8.6)||(h>=17.4&&h<20.6);if(cook)for(let b of near){if(em.length>=22)break;if(!resid37(b[4],b[5]))continue;if((b._h37??=hash33(b[0]*13+':'+b[1]*7))%100>30)continue;em.push({x:b[0]+b[2]*.7,y:b[1]+b[3]*.3,z:roofZ37(b),k:'smoke',s:.45});}
   let wind=.4+W.wind*1.4;for(let e of em)smoke37(e,t,wind);}
  for(let p of dust37s){let q=project(p.x,p.y,3+p.age*9),r=(4+p.age*13)*zoom;ctx.globalAlpha=(1-p.age)*.32;ctx.drawImage(dust37,q.x-r,q.y-r,r*2,r*2);}ctx.globalAlpha=1;
- let sun=sun37();if(sun&&sun.warm>.05&&n<.5){ctx.fillStyle=`rgba(255,168,92,${(sun.warm*.09).toFixed(3)})`;ctx.fillRect(0,0,size.w,size.h);}
+ /* golden hour: a warm grade that deepens toward the horizon (top of the screen), on top of the warm-lit slopes baked by world/light.js */
+ let sun=sun37();if(sun&&sun.warm>.05&&n<.5){if(!gold37||gold37.h!==size.h){let g=ctx.createLinearGradient(0,0,0,size.h);g.addColorStop(0,'rgba(255,150,70,1)');g.addColorStop(1,'rgba(255,190,110,.55)');gold37={g,h:size.h};}ctx.globalAlpha=Math.min(1,sun.warm*.11);ctx.fillStyle=gold37.g;ctx.fillRect(0,0,size.w,size.h);ctx.globalAlpha=1;}
  if(env37.weather&&(W.cloud>.05||W.rain>0)){ctx.fillStyle=`rgba(36,46,58,${(W.cloud*.07+W.rain*.11).toFixed(3)})`;ctx.fillRect(0,0,size.w,size.h);}
  if(n>.18&&env37.ambient){ctx.save();ctx.globalCompositeOperation='lighter';for(let b of near){let k=b[4],hs=(b._g37??=hash33(b[0]*7+':'+b[1]*11))%100,civic=/^(temple|mosque|chavdi|rest|school)33$/.test(k)||k==='palace';if(!(resid37(k,b[5])||civic||k==='ws35'||k==='stall30'))continue;if(!civic&&hs>68)continue;let fl=.85+.15*Math.sin(t*7+hs),p=project(b[0]+b[2]*(.3+(hs%40)/100),b[1]+b[3]+.03,14),r=(civic?20:12)*zoom;ctx.globalAlpha=n*(civic?.55:.42)*fl;ctx.drawImage(glow37,p.x-r,p.y-r,r*2,r*2);let g=project(b[0]+b[2]/2,b[1]+b[3]+.7,0);ctx.globalAlpha=n*.18*fl;ctx.drawImage(glow37,g.x-26*zoom,g.y-9*zoom,52*zoom,18*zoom);}
   for(let q of plan33[state.zone]?.quarters||[]){let [x,y]=q.hub;if(Math.abs(x-cam.x)>R||Math.abs(y-cam.y)>R)continue;let p=project(x,y,26),fl=.8+.2*Math.sin(t*9+x);ctx.globalAlpha=n*.7*fl;ctx.drawImage(glow37,p.x-30*zoom,p.y-30*zoom,60*zoom,60*zoom);}
@@ -4090,7 +4096,7 @@ function* terrainGen38(z){
  const grades=new Float32Array(w*h);if(z.world25)for(let yy=0;yy<h;yy++){for(let xx=0;xx<w;xx++)grades[yy*w+xx]=height28(z,xx+.5,yy+.5);if((yy&15)===15)yield;}
  yield;const palette=paletteGrid47(z,w,h,base);yield;
  const c=document.createElement('canvas');c.width=tw;c.height=th;const g=c.getContext('2d'),im=g.createImageData(tw,th),data=im.data;
- const road=rgb17(z.world25?'#bfab82':coast?'#c4ad83':'#b39b72'),field=rgb17('#978052'),water=rgb17(coast?'#467f8b':'#5b8881'),sand=rgb17('#c9b78d'),ox=z.worldOffset25?.[0]||0,oy=z.worldOffset25?.[1]||0;const wet85=rgb17('#a6926b'),foam85=rgb17('#eef3ea'),rock85=rgb17('#58554c'),dep85=S85?S85.depth:null;
+ const road=rgb17(z.world25?(coast?'#c2a986':'#bc9c74'):coast?'#c4ad83':'#b39b72'),/* inland country roads: trodden red-brown Deccan laterite (world/light.js materials) */field=rgb17('#978052'),water=rgb17(coast?'#467f8b':'#5b8881'),sand=rgb17('#c9b78d'),ox=z.worldOffset25?.[0]||0,oy=z.worldOffset25?.[1]||0;const wet85=rgb17('#a6926b'),foam85=rgb17('#eef3ea'),rock85=rgb17('#58554c'),dep85=S85?S85.depth:null;
  const LA=lattice38(ox*.19+17,(w+ox)*.19+17,oy*.19+71,(h+oy)*.19+71),LB=lattice38(ox*.71+7,(w+ox)*.71+7,oy*.71+13,(h+oy)*.71+13),LR=lattice38(0,w*.5,0,h*.5);
  const cX=new Float32Array(tw),cIx=new Int32Array(tw),cFx=new Float32Array(tw),cI0=new Int32Array(tw),cI1=new Int32Array(tw),cS=new Float32Array(tw);
  for(let px=0;px<tw;px++){let x=(px+.5)/res,gx=x-.5,ix=Math.floor(gx);cX[px]=x;cIx[px]=ix;cFx[px]=smooth22(gx-ix);cI0[px]=Math.max(0,Math.min(w-1,ix));cI1[px]=Math.max(0,Math.min(w-1,ix+1));cS[px]=Math.sin(x*2);}
@@ -4102,7 +4108,7 @@ function* terrainGen38(z){
    let furrow=f>0?Math.sin(y*Math.PI*4+.19*cS[px])*7:0,ripple=q>0?Math.sin(x*5+y*2+field38(LR,x*.5,y*.5)*3)*3:0;
    let sw85=0,dd85=0,fo85=0;if(dep85&&fw>0){let D0=dep85[j0+cI0[px]],D1=dep85[j0+cI1[px]],D2=dep85[j1+cI0[px]],D3=dep85[j1+cI1[px]];sw85=(D0>=0?wa:0)+(D1>=0?wb:0)+(D2>=0?wd:0)+(D3>=0?we:0);if(sw85>0){dd85=Math.max(0,Math.min(1,((D0>=0?D0*wa:0)+(D1>=0?D1*wb:0)+(D2>=0?D2*wd:0)+(D3>=0?D3*we:0))/sw85+(aa-.5)*.16));sw85=Math.min(1,sw85/fw);fo85=sw85*(Math.max(0,1-Math.abs(fw-.6)/.14)+Math.max(0,1-Math.abs(dd85-.1)/.045)*(bb>.52?.42:.1));}}const li85=(dd85*63|0)*3;
    let pz=lp?Math.min(1,smooth22((aa-lp.t)/.16)*lp.a):0,pz2=lp?Math.min(1,smooth22((bb-lp.t2)/.10)*lp.a2):0;for(let k=0;k<3;k++){let shade=palette[(j0+cI0[px])*3+k]*wa+palette[(j0+cI1[px])*3+k]*wb+palette[(j1+cI0[px])*3+k]*wd+palette[(j1+cI1[px])*3+k]*we;let v=shade+nr*(k===1?1:.86);if(pz>0)v=v*(1-pz)+(lp.c[k]+nr*.6)*pz;if(pz2>0)v=v*(1-pz2)+(lp.c2[k]+nr*.7)*pz2;if(s>0)v=v*(1-s)+(sand[k]+nr*.45)*s;if(dep85&&s>0&&fw>.02){let wt=Math.min(.7,fw*1.9)*s;v=v*(1-wt)+(wet85[k]+nr*.4)*wt;}if(rk>0)v=v*(1-rk)+(rock85[k]+nr*1.5+(bb>.6?15:0)+(k===1&&aa>.62?9:0))*rk;if(f>0)v=v*(1-f)+(field[k]+nr*.45+furrow)*f;if(m>0)v=v*(1-m)+(road[k]+nr*.5)*m;if(q>0)v=v*(1-q)+(sw85>0?water[k]*(1-sw85)+SEALUT85[li85+k]*sw85+nr*.22+ripple*(1-dd85*.6):water[k]+nr*.34+ripple)*q;if(fo85>0)v=v*(1-fo85*.7)+foam85[k]*fo85*.7;data[idx+k]=v;}data[idx+3]=255;}
-  if((py&15)===15)yield;}
+  if((py&3)===3)yield;} /* small steps (4 pixel rows, ~1 ms) so the background slice per frame stays small */
  g.putImageData(im,0,0);yield;
  g.save();g.scale(res,res);g.lineCap='round';g.lineJoin='round';
  if(!z.indoor){g.beginPath();for(let b of z.buildings)g.rect(b[0],b[1],b[2],b[3]);for(let b of z.walls)g.rect(b[0],b[1],b[2],b[3]);g.shadowColor='rgba(24,35,25,.22)';g.shadowBlur=res*.65;g.shadowOffsetX=res*.24;g.shadowOffsetY=res*.28;g.fillStyle='rgba(30,38,24,.11)';g.fill();g.shadowColor='transparent';g.shadowBlur=0;g.shadowOffsetX=g.shadowOffsetY=0;
@@ -4120,7 +4126,7 @@ function* terrainGen38(z){
   let dark=new Path2D(),lite=new Path2D();for(let y=0;y<h;y++)for(let x=0;x<w;x++){let nn=noise17(x*31+5,y*17+3);if(nn<.78)continue;let rd=grid[y*w+x]===1;for(let k=0;k<(nn>.93?3:1);k++){let px=Math.floor(x*res+noise17(x*5+k,y*9)*res*.9),py=Math.floor(y*res+noise17(x*11,y*3+k)*res*.9);(rd||nn>.9?dark:lite).rect(px,py,1,rd||nn<=.9?1:2);}}
   g.fillStyle='rgba(18,28,14,.2)';g.fill(dark);g.fillStyle='rgba(235,240,200,.1)';g.fill(lite);}
  const out={canvas:c,w,h,res,tw,th,e37:true};Object.defineProperty(out,'data',{configurable:true,enumerable:true,get(){let d=c.getContext('2d').getImageData(0,0,tw,th).data;Object.defineProperty(out,'data',{value:d,writable:true,configurable:true,enumerable:true});return d;}});
- terrainCache22.set(z,out);while(terrainCache22.size>18)terrainCache22.delete(terrainCache22.keys().next().value);
+ terrainCache22.set(z,out);groundGen45++;/* tells the cached ground layer a waiting cell is ready */while(terrainCache22.size>18)terrainCache22.delete(terrainCache22.keys().next().value);
  if(hv&&!meshCache31.get(z))meshCache31.set(z,{t:out,w,h,verts:hv});
  return out;}
 terrain22=function(z){let c=terrainCache22.get(z);if(c){terrainCache22.delete(z);terrainCache22.set(z,c);return c;}let job=terrainJobs38.get(z)||terrainGen38(z),r;while(!(r=job.next()).done);terrainJobs38.delete(z);return r.value;};
@@ -4144,7 +4150,7 @@ function chunkInfo38(z,m){if(m._i38)return m._i38;let {w,h,verts}=m,st=w+1,cw=Ma
  return m._i38={cw,chh,lo,hi};}
 function vattr38(z,m,x,y,cache){let k=y*(m.w+1)+x;if(cache.has(k))return cache.get(k);let st=m.w+1,V=(a,b)=>m.verts[Math.max(0,Math.min(m.h,b))*st+Math.max(0,Math.min(m.w,a))],hh=V(x,y),hx1=V(x+1,y),hx0=V(x-1,y),hy1=V(x,y+1),hy0=V(x,y-1);
  let dzdx=(hx1-hx0)/((Math.min(m.w,x+1))-(Math.max(0,x-1))||1),dzdy=(hy1-hy0)/((Math.min(m.h,y+1))-(Math.max(0,y-1))||1),light=clamp(-(dzdx*.7+dzdy*.3)*1.4,-46,40),gr=Math.max(Math.abs(hx1-hh),Math.abs(hx0-hh),Math.abs(hy1-hh),Math.abs(hy0-hh));
- let rock=smooth31((gr-3.2)/9)*.9;if(rock>0&&roadAt14(z,x,y))rock*=.12;let strata=(Math.floor(hh/11)%2?-9:6)+((hh%11)<1.3?-12:0),nn=(noise17(x*19,y*23)-.5)*10,v=[92+strata+nn+light,87+strata+nn+light,76+strata+nn+light,rock];cache.set(k,v);return v;}
+ let rock=smooth31((gr-3.2)/9)*.9;if(rock>0&&roadAt14(z,x,y))rock*=.12;let strata=(Math.floor(hh/11)%2?-9:6)+((hh%11)<1.3?-12:0),nn=(noise17(x*19,y*23)-.5)*10,v=[92+strata+nn+light,87+strata+nn+light,76+strata+nn+light,rock];/* materials and sun, world/light.js */if(lightLive45)v=lightVertex45(v,dzdx,dzdy,hh,x,y);cache.set(k,v);return v;}
 function rgba38(v){return `rgba(${clamp(v[0]|0,0,255)},${clamp(v[1]|0,0,255)},${clamp(v[2]|0,0,255)},${clamp(v[3],0,1).toFixed(3)})`;}
 function triPath38(g,S0,S1,S2,grow){let cx=(S0.x+S1.x+S2.x)/3,cy=(S0.y+S1.y+S2.y)/3;g.beginPath();[S0,S1,S2].forEach((p,i)=>{let dx=p.x-cx,dy=p.y-cy,l=Math.hypot(dx,dy)||1,x=p.x+dx/l*grow,y=p.y+dy/l*grow;i?g.lineTo(x,y):g.moveTo(x,y);});g.closePath();}
 function triTex38(g,t,S0,S1,S2,u0,v0,u1,v1,u2,v2){let du1=u1-u0,dv1=v1-v0,du2=u2-u0,dv2=v2-v0,det=du1*dv2-du2*dv1;if(!det)return;let sx1=S1.x-S0.x,sy1=S1.y-S0.y,sx2=S2.x-S0.x,sy2=S2.y-S0.y,a=(sx1*dv2-sx2*dv1)/det,c=(sx2*du1-sx1*du2)/det,b=(sy1*dv2-sy2*dv1)/det,d=(sy2*du1-sy1*du2)/det,e=S0.x-a*u0-c*v0,f=S0.y-b*u0-d*v0;
@@ -4159,10 +4165,7 @@ function chunkTiles38(g,z,m,t,cx,cy,quality){let kx=TW*zoom/2,ky=TH*zoom/2,P=(x,
   if(grade<.12){g.save();g.transform((b.x-a.x)/res,(b.y-a.y)/res,(d.x-a.x)/res,(d.y-a.y)/res,a.x,a.y);g.drawImage(t.canvas,x*res,y*res,res,res,0,0,res+.2,res+.2);g.restore();continue;}
   if(!quality){let ix=((y*res+(res>>1))*t.tw+x*res+(res>>1))*4,col=`rgb(${t.data[ix]},${t.data[ix+1]},${t.data[ix+2]})`;poly([a,b,c],col,col);poly([a,c,d],col,col);continue;}
   triTex38(g,t,a,b,c,x*res,y*res,(x+1)*res,y*res,(x+1)*res,(y+1)*res);triTex38(g,t,a,c,d,x*res,y*res,(x+1)*res,(y+1)*res,x*res,(y+1)*res);
-  let A=vattr38(z,m,x,y,cache),B=vattr38(z,m,x+1,y,cache),C=vattr38(z,m,x+1,y+1,cache),D=vattr38(z,m,x,y+1,cache);triShade38(g,a,b,c,A,B,C);triShade38(g,a,c,d,A,C,D);
-   /* cliff faces read as weathered basalt: the ground texture (8 px a tile) stretched over a 20-80 px rise smeared grass into long green streaks */
-   const rock45=(p,q,r,s)=>{let k=Math.min(.72,(s-16)/36);if(k<=0)return;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(q.x,q.y);g.lineTo(r.x,r.y);g.closePath();g.fillStyle=`rgba(132,127,112,${k.toFixed(3)})`;g.fill();};
-   rock45(a,b,c,Math.max(Math.abs(h1-h0),Math.abs(h3-h1)));rock45(a,c,d,Math.max(Math.abs(h2-h0),Math.abs(h3-h2)));}}
+  let A=vattr38(z,m,x,y,cache),B=vattr38(z,m,x+1,y,cache),C=vattr38(z,m,x+1,y+1,cache),D=vattr38(z,m,x,y+1,cache);triShade38(g,a,b,c,A,B,C);triShade38(g,a,c,d,A,C,D);}}
 function buildChunk38(z,m,t,cx,cy,info){let kx=TW*zoom/2,ky=TH*zoom/2,s=chunkScale38(),x0=cx*CH38,y0=cy*CH38,x1=Math.min(m.w,x0+CH38),y1=Math.min(m.h,y0+CH38),i=cy*info.cw+cx,lo=info.lo[i],hi=info.hi[i];
  let minX=Math.floor(((x0-y1)*kx-3)*s)/s,maxX=(x1-y0)*kx+3,minY=Math.floor(((x0+y0)*ky-hi*zoom-3)*s)/s,maxY=(x1+y1)*ky-lo*zoom+3,cw=Math.ceil((maxX-minX)*s),ch=Math.ceil((maxY-minY)*s);if(cw<1||ch<1||cw*ch>9e6)return null;
  let c=document.createElement('canvas');c.width=cw;c.height=ch;let g=c.getContext('2d');g.setTransform(s,0,0,s,-minX*s,-minY*s);g.imageSmoothingEnabled=true;chunkTiles38(g,z,m,t,cx,cy,true);return {c,x:minX,y:minY,w:cw/s,h:ch/s,px:cw*ch};}
@@ -4172,10 +4175,14 @@ terrainMesh31=function(z,dx=0,dy=0){if((dx||dy)&&(!terrainCache22.has(z)||!meshC
  let kx=TW*zoom/2,ky=TH*zoom/2,Ox=size.w/2-((cam.x-dx)-(cam.y-dy))*kx,Oy=size.h*.53-((cam.x-dx)+(cam.y-dy))*ky+base*zoom,dp=size.dpr||1,Oxr=Math.round(Ox*dp)/dp,Oyr=Math.round(Oy*dp)/dp,zid=zoneIds38.get(m)||(zoneIds38.set(m,++zoneSeq38),zoneSeq38);
  let vis=[];for(let cy=0;cy<info.chh;cy++)for(let cx=0;cx<info.cw;cx++){let i=cy*info.cw+cx,X0=cx*CH38,Y0=cy*CH38,X1=Math.min(m.w,X0+CH38),Y1=Math.min(m.h,Y0+CH38),L=(X0-Y1)*kx+Ox,R=(X1-Y0)*kx+Ox,T=(X0+Y0)*ky-info.hi[i]*zoom+Oy,B=(X1+Y1)*ky-info.lo[i]*zoom+Oy;if(R<-4||L>size.w+4||B<-4||T>size.h+4)continue;vis.push([cx,cy]);}
  vis.sort((a,b)=>a[0]+a[1]-b[0]-b[1]);
- let ccx=cam.x-dx,ccy=cam.y-dy,want=vis.filter(([cx,cy])=>!chunkLRU38.has(zid+'|'+cx+'|'+cy)).sort((a,b)=>Math.hypot((a[0]+.5)*CH38-ccx,(a[1]+.5)*CH38-ccy)-Math.hypot((b[0]+.5)*CH38-ccx,(b[1]+.5)*CH38-ccy)).slice(0,Math.max(0,budget-chunkBuilt38)),build=new Set(want.map(([cx,cy])=>cx+'|'+cy));
- for(let [cx,cy] of vis){let key=zid+'|'+cx+'|'+cy,e=chunkLRU38.get(key);
+ /* chunks are lit for the current sun step (sunKey45, world/light.js); until a chunk is re-lit its previous step is drawn (never the blocky stand-in) */
+ let sk=sunKey45();if(sk!==sunCur45){sunPrev45=sunCur45;sunCur45=sk;}
+ let ccx=cam.x-dx,ccy=cam.y-dy,want=vis.filter(([cx,cy])=>!chunkLRU38.has(zid+'|'+cx+'|'+cy+'|'+sk)).sort((a,b)=>Math.hypot((a[0]+.5)*CH38-ccx,(a[1]+.5)*CH38-ccy)-Math.hypot((b[0]+.5)*CH38-ccx,(b[1]+.5)*CH38-ccy)).slice(0,Math.max(0,budget-chunkBuilt38)),build=new Set(want.map(([cx,cy])=>cx+'|'+cy));
+ for(let [cx,cy] of vis){let key=zid+'|'+cx+'|'+cy+'|'+sk,e=chunkLRU38.get(key);
   if(e){chunkLRU38.delete(key);chunkLRU38.set(key,e);}else if(build.has(cx+'|'+cy)&&chunkMs45<5){chunkBuilt38++;let t0=performance.now();e=buildChunk38(z,m,t,cx,cy,info);chunkMs45+=performance.now()-t0;if(e){chunkLRU38.set(key,e);chunkPx38+=e.px;while(chunkPx38>14e6&&chunkLRU38.size>1){let k0=chunkLRU38.keys().next().value,e0=chunkLRU38.get(k0);chunkLRU38.delete(k0);chunkPx38-=e0.px;}}}
+  if(!e&&sunPrev45){e=chunkLRU38.get(zid+'|'+cx+'|'+cy+'|'+sunPrev45);if(e)groundMisses45++;}
   if(e)ctx.drawImage(e.c,e.x+Oxr,e.y+Oyr,e.w,e.h);else{groundMisses45++;ctx.save();ctx.translate(Ox,Oy);chunkTiles38(ctx,z,m,t,cx,cy,false);ctx.restore();}}};
+var sunCur45='',sunPrev45='';
 // Fort wall pieces are static too: cache them like buildings.
 const wallSprites38=new Map();let wallKey38='';
 const wallBefore38=wall;wall=function(b){if(!spriteOn37||viewMode!=='iso'||zone().indoor)return wallBefore38(b);let env=state.zone+'|'+zoom.toFixed(4)+'|'+size.dpr;if(env!==wallKey38){wallSprites38.clear();wallKey38=env;}
@@ -4193,7 +4200,8 @@ if(typeof tower31==='function'){const towerBefore38=tower31;tower31=function(x,y
 // Trees: cached once, then swayed by skewing the cached image.
 tree=function(x,y){if(viewMode!=='iso'||zone().indoor)return treeBefore37(x,y);let hit=cachedAt38('tree',x+','+y,x,y,[60*zoom,150*zoom,60*zoom,24*zoom],()=>treeBefore37(x,y),900);if(!hit)return treeBefore37(x,y);let {s,a}=hit;if(!env37.ambient){ctx.drawImage(s.c,a.x+s.dx,a.y+s.dy,s.w,s.h);return;}let W=env37.weather?weather37():{wind:.3},k=Math.sin(frameTime/900+x*.9+y*.6)*(.012+W.wind*.035)+Math.sin(frameTime/370+x)*.006*W.wind;ctx.save();ctx.translate(a.x,a.y);ctx.transform(1,0,k,1,0,0);ctx.drawImage(s.c,s.dx,s.dy,s.w,s.h);ctx.restore();};
 // Prefetch runs after each frame within a small time budget.
-const renderBefore38=render;render=function(){let t0=performance.now();renderBefore38();let used=performance.now()-t0;if(viewMode==='iso'&&!zone().indoor)try{prefetch38(Math.max(2,Math.min(8,14-used)));}catch(e){console.warn('prefetch',e);}};
+const renderBefore38=render;render=function(){let t0=performance.now();renderBefore38();let used=performance.now()-t0;/* background terrain for neighbouring cells: a small fixed slice per frame (1.5 ms on phones, up to 4 ms on PC). It used to fill each frame up to 14 ms, keeping a phone's CPU busy (heat, battery) whenever a new cell was being prepared */
+ if(viewMode==='iso'&&!zone().indoor)try{prefetch38(phone45?1.5:Math.max(1,Math.min(4,12-used)));}catch(e){console.warn('prefetch',e);}};
 
 // Build 039 — durable saves, original story encounters, skill progression and volumetric scene objects.
 Object.assign(ATTR8,{Awareness:['Combat perception','+0.25 percentage points to critical hit chance per point'],Resolve:['Mental resilience','+0.35 defence per point']});
@@ -4712,8 +4720,8 @@ function isoSprite42(k,angle,pose){let dir=Math.round(angle/(Math.PI/4)),key=k+'
 // Ground shadow: one soft pre-rendered blob, scaled per sprite (cheaper than a path fill, and overlapping shadows no
 // longer stack into flat dark discs). Trees and tall plants cast a small shadow round the trunk, not the canopy width.
 const shadow45=(()=>{let c=document.createElement('canvas');c.width=c.height=64;let g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(26,40,30,.42)');r.addColorStop(.55,'rgba(26,40,30,.26)');r.addColorStop(1,'rgba(26,40,30,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return c;})();
-const spriteOld42=drawSprite21;drawSprite21=function(a){let k=kind42(a);if(!k||k==='person')return spriteOld42(a);let p=project(a.x,a.y,a.placed45==='wall'?wallTop45(a):0),d=dims42[k],r=isoSprite42(k,heading42(a),pose42(a,k));if(!a.boat){let s=d[0]+d[1],tall=d[2]>=2.6,rx=(tall?Math.min(34,s*3.4):Math.min(58,s*6.2))*zoom,ry=(tall?Math.min(15,s*1.45):Math.min(24,s*2.4))*zoom;ctx.drawImage(shadow45,p.x-rx,p.y+2*zoom-ry,rx*2,ry*2);}ctx.drawImage(r.cv,p.x+r.dx*zoom,p.y+r.dy*zoom,r.ww*zoom,r.hh*zoom);};
-const personOld42=person;person=function(a,player=false){if(player&&state.horse||!player&&a.kind==='cavalry'){let p=project(a.x,a.y),angle=player?state.yaw:heading42(a),r=isoSprite42('horse',angle,{phase:(player?playerMoving49:a.moving)?Math.floor(frameTime/170)%3:0});ellipse(p.x,p.y,20,8,'#15281d66');ctx.drawImage(r.cv,p.x+r.dx*zoom,p.y+r.dy*zoom,r.ww*zoom,r.hh*zoom);let h=1.30*Z42*zoom,w=h*.72;ctx.drawImage(actor21(player?'shivaji':a.id,0,true),p.x-w/2,p.y-1.50*Z42*zoom-h*.77,w,h);if(player){ctx.strokeStyle='#f3d17a';ctx.beginPath();ctx.ellipse(p.x,p.y,13*zoom,6*zoom,0,0,7);ctx.stroke();}return;}let p=project(a.x,a.y),id=player?'shivaji':a.id,walking=player?playerMoving49:a.moving,phase=walking?Math.floor(frameTime/155)%2+1:0,h=((CAST[id]?.kind==='child'?1.40:1.74)*Z42)*zoom,w=h*.72;ellipse(p.x,p.y,8,3.5,'#18261d70');ctx.drawImage(actor21(id,phase,true),p.x-w/2,p.y-h+1*zoom,w,h);if(player){ctx.strokeStyle='#f3d17a';ctx.lineWidth=1.1;ctx.beginPath();ctx.ellipse(p.x,p.y+2*zoom,8*zoom,3.8*zoom,0,0,7);ctx.stroke();}};
+const spriteOld42=drawSprite21;drawSprite21=function(a){let k=kind42(a);if(!k||k==='person')return spriteOld42(a);let p=project(a.x,a.y,a.placed45==='wall'?wallTop45(a):0),d=dims42[k],r=isoSprite42(k,heading42(a),pose42(a,k));if(!a.boat){let s=d[0]+d[1],tall=d[2]>=2.6,rx=(tall?Math.min(34,s*3.4):Math.min(58,s*6.2))*zoom,ry=(tall?Math.min(15,s*1.45):Math.min(24,s*2.4))*zoom;/* by day trees cast a soft shadow away from the sun (castShadow45, world/light.js) */if(!(tall&&castShadow45(p,d[2]*Z42,rx*.6,ry*.75)))ctx.drawImage(shadow45,p.x-rx,p.y+2*zoom-ry,rx*2,ry*2);}ctx.drawImage(r.cv,p.x+r.dx*zoom,p.y+r.dy*zoom,r.ww*zoom,r.hh*zoom);};
+const personOld42=person;person=function(a,player=false){if(player&&state.horse||!player&&a.kind==='cavalry'){let p=project(a.x,a.y),angle=player?state.yaw:heading42(a),r=isoSprite42('horse',angle,{phase:(player?playerMoving49:a.moving)?Math.floor(frameTime/170)%3:0});ellipse(p.x,p.y,20,8,'#15281d66');ctx.drawImage(r.cv,p.x+r.dx*zoom,p.y+r.dy*zoom,r.ww*zoom,r.hh*zoom);let h=1.30*Z42*zoom,w=h*.72;ctx.drawImage(actor21(player?'shivaji':a.id,0,true),p.x-w/2,p.y-1.50*Z42*zoom-h*.77,w,h);if(player){ctx.strokeStyle='#f3d17a';ctx.beginPath();ctx.ellipse(p.x,p.y,13*zoom,6*zoom,0,0,7);ctx.stroke();}return;}let p=project(a.x,a.y),id=player?'shivaji':a.id,walking=player?playerMoving49:a.moving,phase=walking?Math.floor(frameTime/155)%2+1:0,h=((CAST[id]?.kind==='child'?1.40:1.74)*Z42)*zoom,w=h*.72;ellipse(p.x,p.y,8,3.5,'#18261d70');if(!(typeof Rig56==='object'&&Rig56.draw(a,player,p.x,p.y+1*zoom,h)))ctx.drawImage(actor21(id,phase,true),p.x-w/2,p.y-h+1*zoom,w,h);if(player){ctx.strokeStyle='#f3d17a';ctx.lineWidth=1.1;ctx.beginPath();ctx.ellipse(p.x,p.y+2*zoom,8*zoom,3.8*zoom,0,0,7);ctx.stroke();}};
 tree=function(x,y){let k=coastal21(zone())&&noise17(x*10,y*10)>.32?'palm':noise17(x*10,y*10)>.72?'banyan':'tree';drawSprite21({x,y,kind:k,heading42:noise17(x,y)*Math.PI*2});};
 // Height correction for structures without changing collision footprints, objective points or saved coordinates.
 function buildingMetres42(type,name=''){if(/rock24/.test(type))return 2.7;if(type==='wall')return 4.7;if(/mosque|temple|palace|haveli|court|wada/.test(type+' '+String(name||'').toLowerCase()))return 5.6;if(/tower|bastion/.test(type+' '+String(name||'').toLowerCase()))return 6.3;if(/stone/.test(type))return 3.8;if(/hut/.test(type))return 2.35;if(/desk|chest|sacks|bed/.test(type))return type==='desk'?.83:type==='bed'?.55:.65;return 3.05;}
@@ -5152,7 +5160,7 @@ Object.assign(dims42,{mounted44:[2.7,1.0,2.65]});
 const model44=geometry42,mountedCache44=new Map();geometry42=function(k,opt={},low=false){if(k!=='mounted44')return model44(k,opt,low);let key=JSON.stringify([opt.phase,opt.cloth,opt.skin,opt.head,opt.accent,opt.guard,low]);if(mountedCache44.has(key))return mountedCache44.get(key);let horse=model44('horse',opt,low),rider=model44('person',{...opt,guard:opt.guard},low).map(f=>({col:f.col,p:f.p.map(([x,y,z])=>[x-.13,y+(z<.75?Math.sign(y)*.23:0),z<.75?1.02+z*.65:1.50+(z-.75)])}));let mesh=horse.concat(rider);if(mountedCache44.size>60)mountedCache44.clear();mountedCache44.set(key,mesh);return mesh;};
 const kindBase44=kind42;kind42=function(a){if(a.riding44||a.kind==='cavalry')return 'mounted44';return kindBase44(a);};
 const armyBase44=armyVisual9;armyVisual9=function(){let l=armyBase44();for(let a of l){a.riding44=agents12.followers.includes(a)&&state.horse||a.kind==='cavalry';}return l;};
-const personBase44=person;person=function(a,p=false){if(p?state.horse:a.riding44||a.kind==='cavalry'){let P=project(a.x,a.y),r=isoSprite42('mounted44',p?state.yaw:heading42(a),pose42({...a,id:p?'shivaji':a.id,moving:p?playerMoving49:a.moving},'mounted44'));ellipse(P.x,P.y,20,8,'#24302666');ctx.drawImage(r.cv,P.x+r.dx*zoom,P.y+r.dy*zoom,r.ww*zoom,r.hh*zoom);if(p){ctx.strokeStyle='#f1d28a';ctx.beginPath();ctx.ellipse(P.x,P.y,13*zoom,6*zoom,0,0,7);ctx.stroke();}return;}personBase44(a,p);};
+const personBase44=person;person=function(a,p=false){if(p?state.horse:a.riding44||a.kind==='cavalry'){let P=project(a.x,a.y),r=isoSprite42('mounted44',p?state.yaw:heading42(a),pose42({...a,id:p?'shivaji':a.id,moving:p?playerMoving49:a.moving},'mounted44'));ellipse(P.x,P.y,20,8,'#24302666');if(!(typeof Rig56==='object'&&Rig56.ride(a,p,P.x,P.y)))ctx.drawImage(r.cv,P.x+r.dx*zoom,P.y+r.dy*zoom,r.ww*zoom,r.hh*zoom);if(p){ctx.strokeStyle='#f1d28a';ctx.beginPath();ctx.ellipse(P.x,P.y,13*zoom,6*zoom,0,0,7);ctx.stroke();}return;}personBase44(a,p);};
 // World military battles. Units use existing navigation/collision, weapons and the same camera.
 let battle44=null,guard44=false,hold44=false;
 const hud44=document.createElement('div');hud44.id='worldBattle44';hud44.hidden=true;hud44.innerHTML='<b id="battleName44"></b><small id="battleStrength44"></small><div><button id="guard44">Guard · G</button><button id="dodge44">Dodge · Space</button><button id="art44">Skill · K</button><button id="withdraw44">Pause</button></div>';document.body.append(hud44);
@@ -5175,18 +5183,18 @@ function endBattle44(won){let r=battle44;if(!r)return;if(r.encounter45){finishEn
 battlePanel=function(o){if(!battleAllowed(o))return;syncArmy9();let b=battleFor(o);balance13().fortOpen=o.id;save();open('<div class="tag">World battle · '+esc(o.name)+'</div><h1>'+(o.mode==='capture'?'Contest the fort':o.mode==='delay'?'Hold the line':'Defend the fort')+'</h1>'+muster9(o)+'<p>Fight alongside your soldiers on the actual map. Enemies move and attack; terrain, distance and equipped weapons matter. The displayed companies represent the larger campaign force.</p>'+ (b.failed?btn('Retry operation','','fortRetry:'+o.id,false,true):b.done?'':btn(b.world044?'Resume engagement':'Enter battlefield',dv45('Move · F attack · G guard · Space dodge · K skill||Move · Attack · Guard · Dodge · Skill buttons'),'fortStart:'+o.id,force9(o)<required9(o),true)+(emergencyAllowed26(o)?btn('Muster emergency volunteers','','emergency26:'+o.id):'')+btn('Prepare garrison','Spend a provision for morale','fortPrepare:'+o.id,b.prepared||b.supplies<1))+btn('Return to the fort','','close'));};
 startFortTiming=startBattle44;
 function actualTarget44(r,range=Infinity){let nearest=null,d=range;for(let u of r.units){let n=Math.hypot(u.x-state.x,u.y-state.y);if(u.enemy44&&u.hp>0&&n<d&&segment16(zone(),state.x,state.y,u.x,u.y)){nearest=u;d=n;}}return nearest;}
-function attackWorld44(skill=false){let r=battle44;if(!r||modal||r.cool>0||guard44)return;if(r.encounter45){strikeEncounter45(r,skill);return;}let bow=state.weapon==='bow',slot=syncGear8().slots[bow?'bow':'sword'],tech=skill&&arts39().equipped&&usableArt40(arts39().equipped)?SKILL39[arts39().equipped]:null,p=profileAttack40(bow),range=tech?.reach||p.reach;if(skill&&(!tech||r.skill>0)){notify('No ready combat skill. Equip a learned skill in Character.');return;}if(bow&&!count('arrows')){notify('No arrows; switch weapon.');return;}let u=actualTarget44(r,range);if(!u){r.cool=.35;notify('Approach a hostile within weapon range.');return;}let cost=tech?.cost||p.stamina;if(state.stamina<cost){r.cool=.45;notify('Recover stamina.');return;}r.cool=p.delay;r.skill=tech?(tech.cd||4):r.skill;state.stamina=Math.max(0,state.stamina-cost);if(bow)state.items.arrows--;state.yaw=Math.atan2(u.y-state.y,u.x-state.x);attackUntil=performance.now()+330;let dmg=Math.max(5,Math.round(damage8(bow?'bow':'strike')*(tech?.power||1)));u.hp=Math.max(0,u.hp-dmg);if(tech?.area)for(let q of r.units)if(q!==u&&q.enemy44&&q.hp>0&&Math.hypot(q.x-state.x,q.y-state.y)<tech.area&&segment16(zone(),state.x,state.y,q.x,q.y))q.hp=Math.max(0,q.hp-Math.round(dmg*.65));r.fx.push({x:u.x,y:u.y,text:'−'+dmg,t:.8});wear12(slot,1);hitSound13(true,false);}
+function attackWorld44(skill=false){let r=battle44;if(!r||modal||r.cool>0||guard44)return;if(r.encounter45){strikeEncounter45(r,skill);return;}let bow=state.weapon==='bow',slot=syncGear8().slots[bow?'bow':'sword'],tech=skill&&arts39().equipped&&usableArt40(arts39().equipped)?SKILL39[arts39().equipped]:null,p=profileAttack40(bow),range=tech?.reach||p.reach;if(skill&&(!tech||r.skill>0)){notify('No ready combat skill. Equip a learned skill in Character.');return;}if(bow&&!count('arrows')){notify('No arrows; switch weapon.');return;}let u=actualTarget44(r,range);if(!u){r.cool=.35;notify('Approach a hostile within weapon range.');return;}let cost=tech?.cost||p.stamina;if(state.stamina<cost){r.cool=.45;notify('Recover stamina.');return;}r.cool=p.delay;r.skill=tech?(tech.cd||4):r.skill;state.stamina=Math.max(0,state.stamina-cost);if(bow)state.items.arrows--;state.yaw=Math.atan2(u.y-state.y,u.x-state.x);attackUntil=performance.now()+330;let dmg=Math.max(5,Math.round(damage8(bow?'bow':'strike')*(tech?.power||1)));u.hp=Math.max(0,u.hp-dmg);if(typeof fxHit50==='function')fxHit50(r,u,bow,false,dmg);/* 57-fx */if(tech?.area)for(let q of r.units)if(q!==u&&q.enemy44&&q.hp>0&&Math.hypot(q.x-state.x,q.y-state.y)<tech.area&&segment16(zone(),state.x,state.y,q.x,q.y))q.hp=Math.max(0,q.hp-Math.round(dmg*.65));r.fx.push({x:u.x,y:u.y,text:'−'+dmg,t:.8});wear12(slot,1);hitSound13(true,false);}
 quickArt39.onclick=()=>battle44?attackWorld44(true):fieldArt39();
 const useBase44=useWeapon;useWeapon=function(){if(battle44){attackWorld44();return;}return useBase44();};
 function dodgeWorld44(){let r=battle44;if(!r||modal||r.guard>0||state.stamina<9)return;let u=actualTarget44(r),dx=u?state.x-u.x:-Math.cos(state.yaw),dy=u?state.y-u.y:-Math.sin(state.yaw),d=Math.hypot(dx,dy)||1;let x=state.x+dx/d*1.3,y=state.y+dy/d*1.3;if(segment16(zone(),state.x,state.y,x,y)){state.x=x;state.y=y;state.stamina-=9;r.guard=.7;path=[];if(r.encounter45?.training&&tutorial41().stage===2){tutorial41().stage=3;notify('Well dodged. Land the final two strikes.');save();}}}
 function tickBattle44(dt){let r=battle44;if(!r)return;if(state.zone!==r.z||(!r.encounter45&&!battleAllowed(r.o))){if(r.encounter45)finishEncounter45(false,true);else stopBattle44();return;}if(modal||document.hidden){hold44=guard44=false;return;}r.cool=Math.max(0,r.cool-dt);r.skill=Math.max(0,r.skill-dt);r.guard=Math.max(0,r.guard-dt);r.pathClock+=dt;r.saveClock+=dt;if(hold44||keys.has('f'))attackWorld44();let units=r.units.filter(u=>u.hp>0),friends=units.filter(u=>!u.enemy44),enemies=units.filter(u=>u.enemy44);if(!enemies.length){endBattle44(true);return;}if(state.hp<=0){endBattle44(false);return;}let z=zone(),n=nav12(z),player={x:state.x,y:state.y,hp:state.hp,player44:true};
- let slots=attackerSlots45(r,enemies);for(let u of units){if(u.hp<=0||u.comp80&&rpgUnit80(r,u,dt,enemies,z,n))continue;/* 80-rpg: companions keep to Shivaji's side when no foe is near */let targets=(u.enemy44?[...friends,...(slots.has(u.uid)?[player]:[])]:enemies).filter(t=>t.hp>0),enemy=targets.reduce((a,b)=>!a||Math.hypot(b.x-u.x,b.y-u.y)<Math.hypot(a.x-u.x,a.y-u.y)?b:a,null);if(!enemy){u.moving=false;u.path=[];continue;}let dx=enemy.x-u.x,dy=enemy.y-u.y,d=Math.hypot(dx,dy),reach=u.kind==='archers'?4.5:1.1;u.heading42=Math.atan2(dy,dx);u.cool=Math.max(0,u.cool-dt);let los=segment16(z,u.x,u.y,enemy.x,enemy.y);if(d<=reach&&los){u.moving=false;u.path=[];if(u.cool<=0){u.cool=u.kind==='archers'?1.6:1.05;let dmg=u.power80||(u.kind==='cavalry'?7:5);if(enemy.player44){if(slots.has(u.uid))enemyStrike45(r,u,dmg);}else enemy.hp=Math.max(0,enemy.hp-(u.ally46?Math.ceil(dmg*.5):dmg));/* 046: escorts support you; you remain the main fighter */}}else{let speed=u.kind==='cavalry'?4.1:2.7,step=Math.min(dt*speed,Math.max(0,d-reach*.8)),x=u.x+dx/Math.max(d,.01)*step,y=u.y+dy/Math.max(d,.01)*step;if(segment16(z,u.x,u.y,x,y)){u.x=x;u.y=y;u.moving=true;}else{if(r.pathClock>.9){u.path=pathAgent12(n,u,nearest12(n,enemy.x,enemy.y));}advanceAgent12(u,dt,speed);}}}
+ let slots=attackerSlots45(r,enemies);for(let u of units){if(u.hp<=0||u.comp80&&rpgUnit80(r,u,dt,enemies,z,n))continue;/* 80-rpg: companions keep to Shivaji's side when no foe is near */let targets=(u.enemy44?[...friends,...(slots.has(u.uid)?[player]:[])]:enemies).filter(t=>t.hp>0),enemy=targets.reduce((a,b)=>!a||Math.hypot(b.x-u.x,b.y-u.y)<Math.hypot(a.x-u.x,a.y-u.y)?b:a,null);if(!enemy){u.moving=false;u.path=[];continue;}let dx=enemy.x-u.x,dy=enemy.y-u.y,d=Math.hypot(dx,dy),reach=u.kind==='archers'?4.5:1.1;u.heading42=Math.atan2(dy,dx);u.cool=Math.max(0,u.cool-dt);let los=segment16(z,u.x,u.y,enemy.x,enemy.y);if(d<=reach&&los){u.moving=false;u.path=[];if(u.cool<=0){u.cool=u.kind==='archers'?1.6:1.05;let dmg=u.power80||(u.kind==='cavalry'?7:5);if(enemy.player44){if(slots.has(u.uid))enemyStrike45(r,u,dmg);}else{enemy.hp=Math.max(0,enemy.hp-(u.ally46?Math.ceil(dmg*.5):dmg));if(typeof fxUnitHit50==='function')fxUnitHit50(u,enemy);/* 57-fx: arrows, sparks, shove */}/* 046: escorts support you; you remain the main fighter */}}else{let speed=u.kind==='cavalry'?4.1:2.7,step=Math.min(dt*speed,Math.max(0,d-reach*.8)),x=u.x+dx/Math.max(d,.01)*step,y=u.y+dy/Math.max(d,.01)*step;if(segment16(z,u.x,u.y,x,y)){u.x=x;u.y=y;u.moving=true;}else{if(r.pathClock>.9){u.path=pathAgent12(n,u,nearest12(n,enemy.x,enemy.y));}advanceAgent12(u,dt,speed);}}}
  if(r.rpg80)rpgTick80(r,dt);/* 80-rpg: knock-downs, Baji Prabhu, Hiroji */if(!r.units.some(u=>u.enemy44&&u.hp>0)){endBattle44(true);return;}if(state.hp<=0){endBattle44(false);return;}if(r.pathClock>.9)r.pathClock=0;r.fx=r.fx.filter(f=>(f.t-=dt)>0);$('battleName44').textContent=r.o.name;$('battleStrength44').textContent=worldStatus45(r,friends,enemies,slots);$('sp').style.width=state.stamina+'%';$('hp').style.width=state.hp+'%';if(r.saveClock>5){r.saveClock=0;snapshot44();save();}}
 const visualBase44=armyVisual9;armyVisual9=function(){if(battle44&&battle44.z===state.zone)return [...(battle44.encounter45?visualBase44():[]),...battle44.units.filter(a=>a.hp>0)];return visualBase44();};
 const soldierBase44=person;person=function(a,p=false){soldierBase44(a,p);if(!a.battle44||p)return;let P=project(a.x,a.y,a.riding44?55:39),ww=24*zoom;ctx.fillStyle='#1b2924';ctx.fillRect(P.x-ww/2,P.y-8,ww,3);ctx.fillStyle=a.enemy44?'#ca6047':'#a3c66d';ctx.fillRect(P.x-ww/2,P.y-8,ww*a.hp/a.maxHp,3);if(a.comp80){ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.fillStyle='#1b130e';ctx.fillText(a.short80,P.x+1,P.y-11);ctx.fillStyle='#ffd98a';ctx.fillText(a.short80,P.x,P.y-12);}/* 80-rpg: companion names */};
 const encounterBase44=startEncounter;startEncounter=function(g){if(battle44){notify('Finish or pause the field engagement first.');return;}return encounterBase44(g);};
-const tickBase44=update;update=function(dt){tickBase44(dt);tickBattle44(dt);};
-const renderBase44=render;render=function(){renderBase44();if(!battle44||viewMode!=='iso')return;ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillStyle='#ffce83';for(let f of battle44.fx){let P=project(f.x,f.y,45+(1-f.t)*18);ctx.fillText(f.text,P.x,P.y);}};
+const tickBase44=update;update=function(dt){tickBase44(dt);tickBattle44(dt);if(typeof fxTick50==='function')fxTick50(dt);/* 57-fx: particles, projectiles, knockback */};
+const renderBase44=render;render=function(){renderBase44();if(typeof fxDraw50==='function')fxDraw50();/* 57-fx */if(!battle44||viewMode!=='iso')return;ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillStyle='#ffce83';for(let f of battle44.fx){let P=project(f.x,f.y,45+(1-f.t)*18);ctx.fillText(f.text,P.x,P.y);}};
 const saveWorld44=save;save=function(){if(battle44)snapshot44();return saveWorld44();};
 const validateWorld44=validate13;validate13=function(raw){let s=validateWorld44(raw);for(let [k,b] of Object.entries(s.localActs?.battles||{})){let v=raw.localActs?.battles?.[k]?.world044;if(v&&Array.isArray(v.units)&&v.units.length<=28&&Number.isFinite(v.ownTotal)&&Number.isFinite(v.enemyTotal))b.world044={ownTotal:clamp(v.ownTotal,1,5000),enemyTotal:clamp(v.enemyTotal,1,5000),units:v.units.filter(u=>u&&Number.isFinite(u.x)&&Number.isFinite(u.y)&&Number.isFinite(u.hp)).map(u=>({uid:String(u.uid||'').slice(0,12),id:u.enemy44?'milEnemy9':unitArt12(u.kind),name:u.enemy44?'Opposing soldier':'Swarajya soldier',x:u.x,y:u.y,hp:clamp(u.hp,0,100),maxHp:clamp(u.maxHp||45,1,100),kind:['infantry','archers','cavalry'].includes(u.kind)?u.kind:'infantry',enemy44:!!u.enemy44,riding44:!!u.riding44}))};}return s;};
 const applyWorld44=applyState13;applyState13=function(s){battle44=null;hud44.hidden=true;return applyWorld44(s);};
@@ -5244,7 +5252,7 @@ function enemyStrike45(r,u,base){
  if(c?.training){if(state.q===0&&active()==='spar'&&tutorial41().stage===1&&guard44){tutorial41().stage=2;notify(dv45('Guard successful. Release Guard (G) and Dodge (Space).||Guard successful. Release Guard and press Dodge.'));save();}return;}
  let damage=c?Math.max(2,foeStats13(c.remaining[u.index45].id,false,c.level13,c.group).power-defense8()*.65):base-defense8()*.22;
  let hurt=r.guard>0?0:Math.max(1,Math.round(damage*(guard44?.25:1)));
- state.hp=Math.max(0,state.hp-hurt);r.fx.push({x:state.x,y:state.y,text:hurt?'−'+hurt:'Evaded',t:.7});
+ state.hp=Math.max(0,state.hp-hurt);r.fx.push({x:state.x,y:state.y,text:hurt?'−'+hurt:'Evaded',t:.7});if(typeof fxPlayerHit50==='function')fxPlayerHit50(u,hurt);/* 57-fx */
 }
 function worldStatus45(r,friends,enemies,slots){
  if(r.encounter45?.training&&state.q===0&&active()==='spar'){let q=drill41[tutorial41().stage]||drill41[0];return q[0]+' · '+dv45(q[1]);}
@@ -5279,7 +5287,7 @@ function strikeEncounter45(r,skill){
  state.yaw=Math.atan2(u.y-state.y,u.x-state.x);attackUntil=performance.now()+330;
  let critical=!c.training&&Math.random()<Math.min(.35,.06+focus8()),dmg=c.training?1:Math.max(3,Math.round(damage8(bow?'bow':'strike')*(tech?.power||1)*(critical?1.45:1)));
  u.hp=Math.max(0,u.hp-dmg);if(tech?.stagger)u.cool+=tech.stagger;
- r.fx.push({x:u.x,y:u.y,text:'−'+dmg,t:.8});
+ r.fx.push({x:u.x,y:u.y,text:'−'+dmg,t:.8});if(typeof fxHit50==='function')fxHit50(r,u,bow,critical,dmg);/* 57-fx: sparks, arrow arc, knockback */
  if(tech?.area)for(let q of r.units)if(q!==u&&q.enemy44&&q.hp>0&&Math.hypot(q.x-state.x,q.y-state.y)<=tech.area&&segment16(zone(),state.x,state.y,q.x,q.y)){q.hp=Math.max(0,q.hp-Math.round(dmg*.72));q.cool+=tech.stagger||0;}
  if(tech?.guard)r.guard=tech.guard;
  c.turn=Math.min(10000,c.turn+1);
@@ -5810,7 +5818,7 @@ const lifeUpdate48=update;update=function(dt){let r=lifeUpdate48(dt);if(!modal&&
 const meshLife48=meshFirst39;meshFirst39=function(a,F){if(kind42(a)==='hiddenWell48')return true;return meshLife48(a,F);};
 const lifeSprites48=sprites21;sprites21=function(z){let out=lifeSprites48(z);if(z!==zone())return out;let id=state.zone;for(let a of props48(id)){if(a.markerOnly48)continue;if(a.kind==='children48'){if(state.minute<380||state.minute>1100)continue;for(let i=0;i<2;i++){let t=frameTime/1200+i*Math.PI,x=a.x+Math.cos(t)*.55,y=a.y+Math.sin(t)*.55;out.push({x,y,kind:'person',height:1.3,id:i?'child48a':'child48b',img:actor21(i?'child48a':'child48b',1,true),moving:true});}}else out.push({...a,img:art21.cart});}
  for(let a of civilVehicles48[id]||[])out.push({...a,id:undefined,height:dims42[a.kind][2],img:art21.cart,move:a.moving});return out;};
-const lifeDraw48=drawSprite21;drawSprite21=function(a){if(a.kind==='person'&&/^child48/.test(a.id||'')){person(a);return;}lifeDraw48(a);if(a.kind==='lantern48'&&darkness()>.3){let p=project(a.x,a.y,1.84*Z42),r=18*zoom,g=ctx.createRadialGradient(p.x,p.y,1,p.x,p.y,r);g.addColorStop(0,'#ffc87180');g.addColorStop(1,'#ffc87100');ctx.fillStyle=g;ctx.fillRect(p.x-r,p.y-r,r*2,r*2);}};
+const lifeDraw48=drawSprite21;drawSprite21=function(a){if(a.kind==='person'&&/^child48/.test(a.id||'')){person(a);return;}lifeDraw48(a);if(a.kind==='lantern48'&&darkness()>.3){let p=project(a.x,a.y,1.84*Z42),r=18*zoom,g=ctx.createRadialGradient(p.x,p.y,1,p.x,p.y,r);g.addColorStop(0,'#ffc87180');g.addColorStop(1,'#ffc87100');ctx.fillStyle=g;ctx.fillRect(p.x-r,p.y-r,r*2,r*2);lightAt45(p.x,p.y+18*zoom,75*zoom*(.94+.06*Math.sin(frameTime/110+a.x)),.8);/* light pool in the night light map (world/light.js) */}};
 
 // 049: physically contextual entrances, purpose-built underground chambers, visible combat.
 Object.assign(dims42,{hideout49:[3.2,1.9,1.25],rockDen49:[5.1,3.5,2.7]});
@@ -6346,17 +6354,26 @@ function ground45(z, x, y) {
 // not built yet: every frame; a neighbouring cell still generating: every 250 ms — groundMisses45, counted in 460).
 // Hooks: backdrop21 (runtime/380) paints through groundLayer45; when the current cell's mesh is in the buffer,
 // groundMain45 tells paintTerrain22 (runtime/380) not to draw it again.
-var groundMisses45 = 0, groundMain45 = false;
+var groundMisses45 = 0, groundMain45 = false, groundGen45 = 0;
 const groundBuf45 = {c: null, key: '', ox: 0, oy: 0, sx: 0, sy: 0, t: -1e9, complete: false, pending: 0};
 function groundLayer45(z, paint, withMain) {
   const L = groundBuf45, dpr = size.dpr || 1, kx = TW * zoom / 2, ky = TH * zoom / 2;
   const ox = size.w / 2 - (cam.x - cam.y) * kx, oy = size.h * .53 - (cam.x + cam.y) * ky + camElevation45() * zoom;
   const M = Math.round(Math.max(64, Math.min(150, size.w * .14)));
-  const key = state.zone + '|' + zoom.toFixed(4) + '|' + size.w + 'x' + size.h + '|' + dpr + '|' + !!withMain + '|' + (meshCache31.get(z) ? 1 : 0);
+  const base = state.zone + '|' + zoom.toFixed(4) + '|' + size.w + 'x' + size.h + '|' + dpr + '|' + !!withMain + '|' + (meshCache31.get(z) ? 1 : 0);
+  const sun = withMain && typeof sunKey45 === 'function' ? sunKey45() : '', key = base + '|' + sun;
   let dx = ox - L.ox, dy = oy - L.oy;
+  // a new sun step (world/light.js) relights the hill: keep the old picture and fade it out over 1.6 s, so light never pops
+  if (L.c && L.key && L.key !== key && L.key.startsWith(base + '|')) {
+    if (!L.prev) L.prev = document.createElement('canvas');
+    if (L.prev.width !== L.c.width || L.prev.height !== L.c.height) { L.prev.width = L.c.width; L.prev.height = L.c.height; }
+    const pg = L.prev.getContext('2d'); pg.setTransform(1, 0, 0, 1, 0, 0); pg.clearRect(0, 0, L.prev.width, L.prev.height); pg.drawImage(L.c, 0, 0);
+    L.pox = L.ox; L.poy = L.oy; L.psx = L.sx; L.psy = L.sy; L.fade = frameTime;
+  }
   // missing terrain chunks (count % 1000) are built a few per frame: repaint every frame until they are all in, so the
   // blocky stand-in ground is replaced quickly; a neighbouring cell still generating (x1000) is re-checked every 250 ms
-  const due = L.pending % 1000 ? frameTime !== L.t : L.pending && Math.abs(frameTime - L.t) > 250;
+  // (a neighbouring cell still generating: repaint only once some cell has actually finished, groundGen45 in runtime/460)
+  const due = L.pending % 1000 ? frameTime !== L.t : L.pending && groundGen45 !== L.gen;
   if (L.key !== key || Math.abs(dx) > M || Math.abs(dy) > M || due) {
     const W = size.w + 2 * M, H = size.h + 2 * M, cw = Math.round(W * dpr), ch = Math.round(H * dpr);
     if (!L.c) L.c = document.createElement('canvas');
@@ -6366,10 +6383,108 @@ function groundLayer45(z, paint, withMain) {
     groundMisses45 = 0; size = {w: W, h: H, dpr}; // project() and the painters' culling see the larger buffer as the screen
     try { withCtx37(g, paint); } finally { size = keep; }
     // with the larger "screen", world points land (M, H*.53 - h*.53) further right/down than on the real screen
-    L.key = key; L.ox = ox; L.oy = oy; L.sx = M; L.sy = H * .53 - size.h * .53; L.t = frameTime; L.pending = groundMisses45 || 0; L.complete = !L.pending; dx = dy = 0;
+    L.key = key; L.ox = ox; L.oy = oy; L.sx = M; L.sy = H * .53 - size.h * .53; L.t = frameTime; L.pending = groundMisses45 || 0; L.gen = groundGen45; L.complete = !L.pending; dx = dy = 0;
   }
   ctx.drawImage(L.c, Math.round((dx - L.sx) * dpr) / dpr, Math.round((dy - L.sy) * dpr) / dpr, L.c.width / dpr, L.c.height / dpr);
+  if (L.fade !== undefined) {
+    const k = (frameTime - L.fade) / 1600;
+    if (k >= 1 || k < 0 || L.key.split('|')[0] !== state.zone) L.fade = undefined;
+    else { ctx.save(); ctx.globalAlpha = 1 - k * k * (3 - 2 * k); ctx.drawImage(L.prev, Math.round((ox - L.pox - L.psx) * dpr) / dpr, Math.round((oy - L.poy - L.psy) * dpr) / dpr, L.prev.width / dpr, L.prev.height / dpr); ctx.restore(); }
+  }
   groundMain45 = !!withMain;
+}
+// Lighting and terrain materials (Phase 2).
+//  - Sun: sunAt45(minute) is the same sun as sun37 (runtime/440) as a light vector. Terrain is lit in steps of 25 in-game
+//    minutes (sunKey45): terrain chunks (runtime/460) are re-lit for the new step and the cached ground layer
+//    (world/ground.js) crossfades from the old picture, so the light never pops.
+//  - lightVertex45: per terrain vertex, Lambert sun shading by slope (lit faces warm at golden hour, faces turned away cool)
+//    and materials by slope and altitude: grass on flats (the ground texture), red Deccan laterite on slopes, dark basalt
+//    on steep faces, drier straw-coloured ground high up, all varied by noise17. Baked once per chunk; costs nothing per frame.
+//  - castShadow45: trees and tall props (drawSprite21, runtime/510) cast a soft shadow away from the sun, long at dawn and
+//    dusk, short at noon, none at night. Buildings and walls cast theirs in shadows37 (runtime/440).
+//  - nightShade45: the night shade (runtime/040) is a low-resolution light map: a dark tint with soft holes punched by
+//    lamps, torches, campfires, lit windows, temple deepmalas and Shivaji's torch, plus a warm glow, gently flickering.
+// `var` on purpose: these are read by runtime files that may run before this file has (see ground.js).
+var lightLive45 = true, lights45 = [];
+function sunAt45(min) {
+  const h = min / 60; if (h < 5.6 || h > 18.6) return null;
+  const u = clamp((h - 6) / 12, 0, 1), el = Math.max(.12, Math.sin(Math.PI * u) * 1.15), az = Math.PI * (.15 + .7 * u),
+    dx = Math.cos(az) * 1.1, dy = (1 - Math.sin(az)) * .55 + .35, n = Math.hypot(dx, dy);
+  return {lx: -dx / n * Math.cos(el), ly: -dy / n * Math.cos(el), lz: Math.sin(el), warm: 1 - Math.min(1, Math.sin(Math.PI * u) * 2.2)};
+}
+function sunKey45() { if (!lightLive45) return '-'; const m = Math.round(state.minute / 25) * 25; return sunAt45(m) ? 's' + m : 'n'; }
+function sunNow45() { const k = sunKey45(); return k[0] === 's' ? sunAt45(+k.slice(1)) : null; }
+
+// Per terrain vertex (called from vattr38, runtime/460, whose [r,g,b,a] attribute is drawn as a smooth gradient over each
+// triangle, so neighbouring triangles never show seams): v = the vertex's rock colour/alpha; gx,gy: rise (px) per tile along
+// x and y; hh: height; x,y: vertex. Layers composited over v: red laterite on slopes, darker basalt where it is rock,
+// straw-coloured dry heights, then the sun (faces turned away darker and cooler, faces toward it warm at golden hour).
+function lightVertex45(v, gx, gy, hh, x, y) {
+  const S = 1 / 30, nx = -gx * S, ny = -gy * S, nl = Math.hypot(nx, ny, 1), slope = Math.hypot(gx, gy), sn = sunNow45();
+  const nz = .7 + .6 * noise17(x * 3 + 11, y * 3 + 7); // natural variation, 0.7..1.3
+  let [r, g, b, a] = v;
+  if (a > 0) { const k = Math.min(1, a) * .45; r -= (r - 70) * k; g -= (g - 66) * k; b -= (b - 60) * k; a = Math.min(.92, a * 1.08); } // basalt
+  const over = (R, G, B, A) => { if (A <= .004) return; const o = A + a * (1 - A); r = (R * A + r * a * (1 - A)) / o; g = (G * A + g * a * (1 - A)) / o; b = (B * A + b * a * (1 - A)) / o; a = o; };
+  if (slope > 4) over(160, 88, 54, Math.min(.28, (slope - 4) / 20) * (slope < 22 ? 1 : Math.max(0, 1 - (slope - 22) / 16)) * nz); // laterite
+  if (hh > 170) over(186, 168, 112, Math.min(.14, (hh - 170) / 700) * nz); // dry heights
+  if (sn) { const lam = Math.max(0, (nx * sn.lx + ny * sn.ly + sn.lz) / nl), d = (lam - sn.lz) * (1 + sn.warm * .4);
+    if (d < -.01) over(30, 34, 52, Math.min(.32, -d * .5)); else if (d > .01) sn.warm > .3 ? over(255, 186, 110, Math.min(.2, d * .4)) : over(255, 244, 220, Math.min(.14, d * .3)); }
+  return [r, g, b, a];
+}
+// Soft cast shadow of a tall sprite standing at screen point p (feet), height hpx (projection px), shadow half-width rx/ry (px).
+// Returns false when there is no sun (the caller then draws its round contact shadow).
+function castShadow45(p, hpx, rx, ry) {
+  if (!lightLive45 || viewMode !== 'iso') return false;
+  const s = sun37(), n = darkness(); if (!s || n > .5) return false;
+  const W = env37.weather ? weather37() : {cloud: 0}, a = (1 - n * 2) * (1 - W.cloud * .7); if (a < .08) return false;
+  const L = Math.min(4.5, hpx / 26 * s.len), vx = (s.dx - s.dy) * TW * zoom / 2, vy = (s.dx + s.dy) * TH * zoom / 2, len = Math.hypot(vx, vy) * L;
+  ctx.save(); ctx.translate(p.x, p.y + 2 * zoom); ctx.rotate(Math.atan2(vy, vx)); ctx.globalAlpha *= a;
+  ctx.drawImage(shadow45, -rx * .5, -ry, len + rx, ry * 2);
+  ctx.restore(); return true;
+}
+
+// ---- night light map ------------------------------------------------------------------------------------------------
+const lightMap45 = {c: null, blob: null, warm: null};
+function lightBlob45(warm) {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  if (warm) { r.addColorStop(0, 'rgba(255,170,80,.55)'); r.addColorStop(.45, 'rgba(255,140,60,.18)'); r.addColorStop(1, 'rgba(255,120,40,0)'); }
+  else { r.addColorStop(0, 'rgba(0,0,0,1)'); r.addColorStop(.5, 'rgba(0,0,0,.65)'); r.addColorStop(1, 'rgba(0,0,0,0)'); }
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64); return c;
+}
+function lightAt45(x, y, r, s = .8) { if (lightLive45 && lights45.length < 120) lights45.push([x, y, r, s]); }
+// Called from the night shade in runtime/040 with n = darkness(). Returns false when it does not apply (indoors, first person).
+function nightShade45(n) {
+  if (!lightLive45) return false;
+  if (viewMode !== 'iso' || zone().indoor) { lights45.length = 0; return false; }
+  const L = lightMap45, sc = 1 / 3, w = Math.max(1, Math.ceil(size.w * sc)), h = Math.max(1, Math.ceil(size.h * sc)), t = frameTime / 1000, z = zone();
+  if (!L.c) { L.c = document.createElement('canvas'); L.blob = lightBlob45(false); L.warm = lightBlob45(true); }
+  if (L.c.width !== w || L.c.height !== h) { L.c.width = w; L.c.height = h; }
+  const g = L.c.getContext('2d'), fl = (x, k) => .93 + .07 * Math.sin(t * k + x);
+  // light sources (screen px)
+  if (n > .3 && !state.horse) { const p = project(state.x, state.y); lightAt45(p.x, p.y - 18 * zoom, 150 * zoom * fl(1, 11), .85); }
+  else if (n > .3) { const p = project(state.x, state.y); lightAt45(p.x, p.y - 30 * zoom, 120 * zoom * fl(1, 11), .7); }
+  for (const a of z.landmarks) if (a.type === 'camp' || a.type === 'exit') { const p = project(a.x, a.y, 12); lightAt45(p.x, p.y, 85 * zoom * fl(a.x, 9), .75); }
+  const R = 22;
+  for (const b of z.buildings) {
+    const cx = b[0] + b[2] / 2, cy = b[1] + b[3] / 2; if (Math.abs(cx - cam.x) > R || Math.abs(cy - cam.y) > R) continue;
+    const k = b[4], hs = (b._g37 ??= hash33(b[0] * 7 + ':' + b[1] * 11)) % 100, civic = /^(temple|mosque|chavdi|rest|school)33$/.test(k) || k === 'palace';
+    if (!((typeof resid37 === 'function' && resid37(k, b[5])) || civic || k === 'ws35' || k === 'stall30')) continue; if (!civic && hs > 68) continue;
+    const p = project(b[0] + b[2] * (.3 + (hs % 40) / 100), b[1] + b[3] + .03, 14); lightAt45(p.x, p.y, (civic ? 95 : 58) * zoom * fl(hs, 7), civic ? .7 : .55);
+  }
+  if (typeof PARTS70 === 'object' && PARTS70[state.zone]) for (const b of PARTS70[state.zone]) {
+    if (Math.abs(b[0] - cam.x) > 30 || Math.abs(b[1] - cam.y) > 30) continue; const k = b[4];
+    if (k === 'deepmala70') { const p = project(b[0] + b[2] / 2, b[1] + b[2] / 2, 60); lightAt45(p.x, p.y, 170 * zoom * fl(b[0], 9), .95); }
+    else if (k === 'temple70' || k === 'vimana70' || k === 'gopuram70') { const p = project(b[0] + b[2] / 2, b[1] + b[3] - 1, 16); lightAt45(p.x, p.y, 115 * zoom * fl(b[1], 8), .8); }
+  }
+  // dark tint with soft holes
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, w, h);
+  g.fillStyle = `rgba(19,31,66,${(n * .52).toFixed(3)})`; g.fillRect(0, 0, w, h);
+  g.globalCompositeOperation = 'destination-out';
+  for (const [x, y, r, s] of lights45) { if (x < -r || y < -r || x > size.w + r || y > size.h + r) continue; g.globalAlpha = s; g.drawImage(L.blob, (x - r) * sc, (y - r) * sc, 2 * r * sc, 2 * r * sc); }
+  ctx.save(); ctx.setTransform(size.dpr, 0, 0, size.dpr, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(L.c, 0, 0, size.w, size.h);
+  ctx.globalCompositeOperation = 'lighter';
+  for (const [x, y, r, s] of lights45) { if (x < -r || y < -r || x > size.w + r || y > size.h + r) continue; ctx.globalAlpha = Math.min(1, n * s * .55); ctx.drawImage(L.warm, x - r * .7, y - r * .7, r * 1.4, r * 1.4); }
+  ctx.restore(); lights45.length = 0; return true;
 }
 
 // ===== platform/10-touch.js =====
@@ -6869,6 +6984,7 @@ const Cine50 = (() => {
 
   // ---------- canvas state ----------
   let root, cv, c, subEl, capEl, skipBtn, voiceBtn, hintEl;
+  let RT = false;   // true while the in-world rig (56-rig.js) renders into its sprite cache
   let W = 0, H = 0, DPR = 1, K = 1, BT = 0, BH = 0, BAR = 0, CAM = {x: 800, y: 450, z: 1}, SHAKE = 0, ST = null;
   const sprites = {};
   function sprite(key, w, h, draw) { if (sprites[key]) return sprites[key]; const s = document.createElement('canvas'); s.width = w; s.height = h; draw(s.getContext('2d'), w, h); return sprites[key] = s; }
@@ -6985,7 +7101,7 @@ const Cine50 = (() => {
     tongue(s * .55, s * 1.9, '#ff5a14', .75); tongue(s * .4, s * 1.45, '#ffa024', .85); tongue(s * .22, s * .95, '#fff0b0', .95);
     c.globalAlpha = 1;
   }
-  function addLight(x, y, p, r, s, kind = 'flame', seed = Math.random() * 9) { ST.lights.push({x, y, p, r, s, kind, seed}); }
+  function addLight(x, y, p, r, s, kind = 'flame', seed = Math.random() * 9) { if (ST && !RT) ST.lights.push({x, y, p, r, s, kind, seed}); }
 
   // ---------- structures ----------
   function stoneFill(x, y, w, h, col) { const g = c.createLinearGradient(x, y, x, y + h); g.addColorStop(0, G(shade(col, .12))); g.addColorStop(1, G(shade(col, -.25))); c.fillStyle = g; c.fillRect(x, y, w, h); }
@@ -7296,6 +7412,9 @@ const Cine50 = (() => {
     rideCharge: {l: .18, h: .05, uF: 1.55, fF: .12, uB: .55, fB: .9, tF: 1.1, sF: -1.4, tB: 1.1, sB: -1.4, w: -.05},
     rideWave: {l: -.04, h: .12, uF: 2.5, fF: .4, uB: .45, fB: 1.05, tF: 1.05, sF: -1.3, tB: 1.05, sB: -1.3, w: .5},
     sitWave: {l: -.02, h: .12, uF: 2.5, fF: .4, uB: .35, fB: .9, tF: 1.5, sF: -1.48, tB: 1.42, sB: -1.4, w: .5},
+    dodge: {l: -.22, h: .12, uF: .7, fF: 1.2, uB: .5, fB: 1.0, tF: .65, sF: -1.0, tB: -.45, sB: -.35, w: .4},
+    bowDraw: {l: .02, h: .05, uF: 1.55, fF: 0, uB: 1.45, fB: 2.9, tF: .3, sF: -.1, tB: -.25, sB: .05, w: .5},
+    work: {l: .3, h: -.2, uF: .7, fF: .5, uB: .55, fB: .55, tF: .2, sF: -.2, tB: -.1, sB: -.08, w: .5},
     look: {l: -.05, h: .28, uF: 2.2, fF: 1.5, uB: -.1, fB: .2, tF: .07, sF: -.05, tB: -.07, sB: .03, w: .5}
   };
   const KEYS = ['l', 'h', 'uF', 'fF', 'uB', 'fB', 'tF', 'sF', 'tB', 'sB', 'w'];
@@ -7380,7 +7499,7 @@ const Cine50 = (() => {
     const HC = at(NB, .072, .008 + P.h * .02);
     const arm = (sh, u, f) => { const A = u + P.l, E = [sh[0] + .155 * sin(A), sh[1] + .155 * cos(A)], B = A + f; return [E, [E[0] + .148 * sin(B), E[1] + .148 * cos(B)], B]; };
     const [EF, HF, AFa] = arm(SF, P.uF, P.fF), [EB, HB] = arm(SB, P.uB, P.fB);
-    const ln = (pts, w, cl, o = true) => { c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); if (o && !sil) { c.strokeStyle = out; c.lineWidth = w + .014; c.stroke(); } c.strokeStyle = cl; c.lineWidth = w; c.stroke(); };
+    const CH = L.chunk || 1, ln = (pts, w, cl, o = true) => { w *= CH; c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); if (o && !sil) { c.strokeStyle = out; c.lineWidth = w + .014; c.stroke(); } c.strokeStyle = cl; c.lineWidth = w; c.stroke(); };
     const dot = (q, r, cl) => { c.fillStyle = cl; c.beginPath(); c.arc(q[0], q[1], r, 0, TAU); c.fill(); };
     c.save(); c.translate(a.x, a.y); c.scale(S * a.face, S);
     if (a.sp.lie) { c.translate(0, -.1); c.rotate(-Math.PI / 2); }
@@ -7414,6 +7533,7 @@ const Cine50 = (() => {
     }
     if (!sil && !priest) {
       if (!woman) { c.strokeStyle = G(shade(robe, -.18)); c.lineWidth = .008; c.beginPath(); const n0 = at(NB, -.02, .02); c.moveTo(n0[0], n0[1]); c.quadraticCurveTo(ch[0] - .01, ch[1], wF[0] - .02, wF[1] + .01); c.stroke(); c.beginPath(); c.moveTo((wF[0] + hF[0]) / 2 - .02, (wF[1] + hF[1]) / 2); c.lineTo(hF[0] - .06, hF[1] - .01); c.stroke(); }
+      if (L.vest && !woman) { c.fillStyle = G(L.vest); c.beginPath(); c.moveTo(sB2[0], sB2[1]); c.lineTo(sF2[0], sF2[1]); c.quadraticCurveTo(ch[0] + .01, ch[1], wF[0], wF[1]); c.lineTo(wB[0], wB[1]); c.closePath(); c.fill(); }
       if (L.mail) { c.fillStyle = G('#9aa0a8'); c.beginPath(); c.moveTo(sB2[0], sB2[1]); c.lineTo(sF2[0], sF2[1]); c.lineTo(ch[0], ch[1] + .04); c.lineTo(wB[0], wB[1] - .05); c.fill(); }
       if (woman) { c.strokeStyle = G(L.border); c.lineWidth = .018; c.beginPath(); c.moveTo(hB[0], hB[1] - .01); c.quadraticCurveTo((hF[0] + hB[0]) / 2, Math.max(hF[1], hB[1]) + .015, hF[0], hF[1] - .01); c.stroke(); c.beginPath(); c.moveTo(sF2[0], sF2[1] + .02); c.lineTo(wB[0] + .02, wB[1] + .04); c.stroke(); }
       else { const sw = sin(t * 2 + a.ph) * .01, s0 = at(hip, .07, .045 * wd); c.strokeStyle = G(L.sash); c.lineWidth = .034; c.beginPath(); c.moveTo(wB[0] + .004, wB[1] + .01); c.lineTo(wF[0] - .004, wF[1] + .01); c.stroke(); c.lineWidth = .02; c.beginPath(); c.moveTo(s0[0], s0[1] + .01); c.quadraticCurveTo(s0[0] + .02 + sw, s0[1] + .07, s0[0] + .01 + sw, s0[1] + .14); c.stroke(); }
@@ -7478,6 +7598,7 @@ const Cine50 = (() => {
     const blade = (len, wdt, curve) => { const dx = sin(wA), dy = cos(wA), px = -dy, py = dx, ex = HF[0] + dx * len, ey = HF[1] + dy * len; c.strokeStyle = sil ? a.silC : '#e2e6ec'; c.lineWidth = wdt; c.beginPath(); c.moveTo(HF[0] + dx * .03, HF[1] + dy * .03); c.quadraticCurveTo(HF[0] + dx * len * .55 - px * curve, HF[1] + dy * len * .55 - py * curve, ex, ey); c.stroke(); if (!sil) { c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = wdt * .3; c.stroke(); c.strokeStyle = G('#d6a640'); c.lineWidth = .016; c.beginPath(); c.moveTo(HF[0] + dx * .02 - px * .035, HF[1] + dy * .02 - py * .035); c.lineTo(HF[0] + dx * .02 + px * .035, HF[1] + dy * .02 + py * .035); c.stroke(); dot([HF[0] - dx * .028, HF[1] - dy * .028], .012, G('#d6a640')); } };
     if (it === 'sword') blade(.42, .02, .04);
     if (it === 'dagger') blade(.13, .016, .0);
+    if (it === 'bow' && !sil) { const cx0 = HF[0] - .18, cy0 = HF[1]; c.strokeStyle = G('#6a3a1a'); c.lineWidth = .016; c.beginPath(); c.arc(cx0, cy0, .2, -1.05, 1.05); c.stroke(); c.strokeStyle = 'rgba(240,235,220,.85)'; c.lineWidth = .005; c.beginPath(); c.moveTo(cx0 + cos(-1.05) * .2, cy0 + sin(-1.05) * .2); c.lineTo(HB[0], HB[1]); c.lineTo(cx0 + cos(1.05) * .2, cy0 + sin(1.05) * .2); c.stroke(); }
     if (it === 'claws' && !sil) { c.strokeStyle = '#e8eaee'; c.lineWidth = .006; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(HF[0] + .01, HF[1] - .015 + i * .01); c.quadraticCurveTo(HF[0] + .04, HF[1] - .02 + i * .01, HF[0] + .05, HF[1] - .005 + i * .01); c.stroke(); } }
     if (it === 'spear' || it === 'flag') {
       const sa = a.sp.spear ?? 0, dx = sin(sa), dy = -cos(sa), b0 = [HF[0] - dx * .3, HF[1] - dy * .3], b1 = [HF[0] + dx * (it === 'flag' ? 1.0 : .8), HF[1] + dy * (it === 'flag' ? 1.0 : .8)];
@@ -8462,10 +8583,200 @@ const Cine50 = (() => {
     if (!fresh) { then && then(); return; }
     play('oath', then);
   }
+  // the cinematic rig, for the in-world characters (56-rig.js): draw a figure or a horse into any 2D context
+  function renderTo(ctx2, fn) { const oc = c, og = GRADE; c = ctx2; GRADE = '#ffffff'; RT = true; try { fn(); } finally { c = oc; GRADE = og; RT = false; _silC = null; } }
+  const rig = {renderTo, figure, drawAnimal, makeActor, POSE, LOOK, GAIT, HORSE, shade};
   return {
-    play, has: id => !!SCENES[id], get playing() { return !!ST; }, list: () => ORDER.slice(), intro,
+    rig, play, has: id => !!SCENES[id], get playing() { return !!ST; }, list: () => ORDER.slice(), intro,
     stop: () => finish(), title: id => SCENES[id] ? tx(SCENES[id].title) : ''
   };
+})();
+
+// ===== platform/56-rig.js =====
+// In-world character animation: articulated figures from the cinematic rig (50-cinema.js) drawn as cached sprites.
+// Each person's frame is keyed by (look, pose, frame, facing, size bucket) and kept in an LRU canvas cache, so a figure's
+// paths are built once per frame of its cycle, never per person per frame. Walk/run cycles (10 frames) advance with the
+// screen distance actually covered, so feet stay planted; idle breathing (4 frames); facing follows the heading on screen.
+// Fights: strike / guard / dodge / bow draw; companions knocked down and getting up; riding with the horse gait cycle.
+// At the default camera (figures under 52 px) foot people keep the old sprite art for readability and gain motion by transforms;
+// close-up figures and all riders use the articulated rig. Hooks (surgical): runtime/510 foot people and runtime/540 mounted
+// people call Rig56.draw / Rig56.ride and fall back to the old sprites when these return false.
+const Rig56 = (() => {
+  const TAU = Math.PI * 2, MAX = 900, BUILDS = 8, MIN_PX = 26, RIG_PX = 52, WALK = 10;
+  const cache = new Map(), looks = new Map(), mem = new WeakMap(), horses = new Map();
+  let builds = 0, frameMark = -1, playerMem = null, misses = 0, hits = 0;
+  const rig = () => (typeof Cine50 === 'object' && Cine50.rig) || null;
+  const now = () => (typeof frameTime === 'number' && frameTime) || performance.now();
+  const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0) / 4294967296; };
+  const isEnemy = a => !!a.enemy44 || /bandit|milEnemy|enemy|raider|mughal|adil/i.test((a.id || '') + ' ' + (a.group || ''));
+  const isGuard = a => !!a.battle44 || /guard|captain|soldier|chief|milFriendly|milCavalry|maval/i.test((a.id || '') + ' ' + (a.group || ''));
+
+  // ---- look: CAST colours and role -> rig look (cached per id) ----
+  function lookOf(a, player) {
+    const id = player ? 'shivaji' : (a.id || 'villager'), raw = a.raw || [], d = (typeof CAST === 'object' && CAST[id]) || {};
+    const k = id + '|' + (d.kind || '') + '|' + (d.cloth || raw[4] || '') + '|' + (isEnemy(a) ? 'e' : '') + (isGuard(a) ? 'g' : '');
+    let L = looks.get(k); if (L) return L;
+    const R = rig(), sh = R.shade, hv = hash(id), pick = (arr, o) => arr[Math.floor(hash(id + o) * arr.length)];
+    const cloth = d.cloth || (raw[4] && raw[4][0] === '#' && raw[4].length === 7 ? raw[4] : pick(['#c9b48c', '#a8452c', '#e6dac0', '#5a6a8c', '#8a5a3a', '#d6c49a', '#6a7a4a', '#b07a4a'], 'c'));
+    const acc = d.accent || pick(['#b0262c', '#d68a1a', '#2c4a7a', '#7a2a4a', '#3a6a3a', '#c9a34a'], 'a'), head = d.head || pick(['#c0392b', '#ece4d4', '#d68a1a', '#7a2a4a', '#2a5a8a', '#e2b23a'], 'h');
+    const skin = d.skin || pick(['#a8724a', '#b8845a', '#9c6842', '#c49066'], 's'), kind = d.kind || (hv < .22 ? 'woman' : hv < .3 ? 'elder' : hv < .36 ? 'merchant' : '');
+    if (id === 'shivaji') L = {tur: 'pheta', tc: '#f08a1a', robe: '#f2e8d0', sash: acc, leg: '#e6dac0', skin, beard: kind === 'child' ? 'none' : 'goatee', plume: 1, pearls: 1, hem: .45};
+    else if (/woman|widow|healer|jija/i.test(kind + id)) L = {kind: 'woman', saree: cloth, border: d.trim || '#d9a83a', blouse: acc, skin, grey: kind === 'royalWoman' && id !== 'jijabai' ? 0 : 0};
+    else if (isEnemy(a)) L = {tur: hash(id) < .5 ? 'helmet' : 'mughal', tc: hash(id) < .5 ? '#8a9098' : '#ece8dc', robe: hash(id + 'r') < .5 ? '#4a5e42' : '#6a5a48', sash: '#a08040', leg: '#a89878', skin, beard: 'full', hem: .5, mail: 1};
+    else if (isGuard(a) || kind === 'guard' || kind === 'captain') L = {tur: 'pheta', tc: head, robe: cloth, sash: acc, leg: sh(cloth, -.1), skin, beard: kind === 'captain' ? 'big' : 'mous', hem: .3, shield: 1};
+    else if (kind === 'elder') L = {tur: 'pheta', tc: head, robe: cloth, sash: acc, leg: sh(cloth, -.08), skin, beard: 'full', beardC: '#d8d4cc', hem: .6};
+    else if (kind === 'merchant' || kind === 'scribe') L = {tur: 'pagadi', tc: head, robe: cloth, sash: acc, leg: sh(cloth, -.08), skin, beard: 'mous', hem: .7};
+    else if (kind === 'child') L = {tur: 'pheta', tc: head, robe: cloth, sash: acc, leg: sh(cloth, -.08), skin, beard: 'none', hem: .3};
+    else L = {tur: 'pheta', tc: head, robe: cloth, sash: acc, leg: sh(cloth, -.1), skin, beard: 'mous', hem: .2};
+    // game-scale readability: the old sprites' weight and contrast (thicker limbs, wider torso, accent vest, dark trousers)
+    L.chunk = 1.6; L.wide = (L.wide || 1) * 1.2; if (L.kind !== 'woman' && L.kind !== 'priest') { L.vest = L.vest || (id === 'shivaji' ? acc : sh(acc, -.05)); L.leg = sh(L.leg || cloth, -.32); }
+    L.key = k; looks.set(k, L); return L;
+  }
+  function itemOf(a, player, fighting) {
+    if (player) { const w = typeof state === 'object' ? state.weapon : 'none'; return w === 'bow' ? (fighting ? 'bow' : null) : w === 'sword' ? (fighting ? 'sword' : 'sheath') : null; }
+    const d = (typeof CAST === 'object' && CAST[a.id]) || {};
+    if (a.battle44) return isEnemy(a) ? 'sword' : (hash(a.id || '') < .4 ? 'spear' : 'sword');
+    if (d.kind === 'guard' || /guard/.test(a.id || '')) return 'spear';
+    if (d.kind === 'captain') return 'sheath';
+    if (d.kind === 'scribe') return 'scroll';
+    return null;
+  }
+
+  // ---- per-actor motion memory (WeakMap: never written into save data) ----
+  function memOf(a, player) {
+    if (player) return playerMem || (playerMem = {face: 1, ph: 0, lx: null, ly: null, t: 0, v: 0, down: 0, rise: 0});
+    let m = mem.get(a); if (!m) { m = {face: hash(String(a.id) + (a.x | 0)) < .5 ? 1 : -1, ph: hash(String(a.id)), lx: null, ly: null, t: 0, v: 0, down: 0, rise: 0}; mem.set(a, m); }
+    return m;
+  }
+  // advance the gait phase by the screen distance covered (feet stay planted) and turn to face the movement
+  function step(m, x, y, cycleH) {
+    const t = now(), dt = m.t ? Math.min(.2, (t - m.t) / 1000) : 0; m.t = t;
+    if (m.lx == null || Math.hypot(x - m.lx, y - m.ly) > 4) { m.lx = x; m.ly = y; return 0; }
+    const dx = x - m.lx, dy = y - m.ly; m.lx = x; m.ly = y;
+    const tw = typeof TW === 'number' ? TW : 64, th = typeof TH === 'number' ? TH : 32, mm = typeof M42 === 'number' ? M42 : 1;
+    const sx = (dx - dy) * tw / (2 * mm), sy = (dx + dy) * th / (2 * mm), px = Math.hypot(sx, sy);
+    if (Math.abs(sx) > .02) m.face = sx > 0 ? 1 : -1;
+    m.ph = (m.ph + px / cycleH) % 1;
+    const v = dt > 0 ? Math.hypot(dx, dy) / dt : 0; m.v += (v - m.v) * Math.min(1, dt * 6);
+    return px;
+  }
+  function humanH() { return (typeof Z42 === 'number' ? Z42 : 40) * 1.74; }
+
+  // ---- poses ----
+  const pose = (R, name) => ({...(R.POSE[name] || R.POSE.stand)});
+  function walkPose(R, f, run) {
+    const p = pose(R, 'stand'), ph = f / WALK * TAU, s = Math.sin(ph), c = Math.cos(ph), st = run ? .55 : .38;
+    p.tF = st * s; p.tB = -st * s; p.sF = -.08 - (run ? .9 : .6) * Math.max(0, c); p.sB = -.08 - (run ? .9 : .6) * Math.max(0, -c);
+    p.uF = .1 - (run ? .55 : .35) * s; p.uB = -.1 + (run ? .55 : .35) * s; p.fF = run ? -.9 : -.15 - .1 * s; p.fB = run ? 1.0 : .18; p.l = run ? .22 : .06;
+    return p;
+  }
+  function choose(a, player, m) {
+    const t = now(), moving = player ? (typeof playerMoving49 !== 'undefined' && playerMoving49) : a.moving;
+    if (!player && a.down80) { m.down = 1; return ['lie', 0]; }
+    if (!player && m.down) { m.down = 0; m.rise = t + 900; }
+    if (m.rise > t) return [m.rise - t > 450 ? 'kneelSword' : 'kneel', 0];
+    if (player) {
+      const b = typeof battle44 !== 'undefined' && battle44, atk = typeof attackUntil === 'number' && performance.now() < attackUntil;
+      if (atk) return [state.weapon === 'bow' ? 'bowDraw' : 'strike', 0];
+      if (b && typeof guard44 !== 'undefined' && guard44) return ['guard', 0];
+      if (b && b.guard > .35) return ['dodge', 0];
+    } else if (a.battle44 && !moving && !a.down80) {
+      const k = Math.floor(t / 420 + m.ph * 7) % 6; return [['guard', 'guard', 'strike', 'guard', 'slash', 'guard'][k], 0];
+    }
+    if (moving) return [m.v > 4.2 ? 'run' : 'walk', Math.floor(m.ph * WALK) % WALK];
+    const d = (typeof CAST === 'object' && CAST[a.id]) || {};
+    if (!player && d.kind === 'worker' && hash(String(a.id)) < .6) return [(Math.floor(t / 650 + m.ph * 3) % 3) === 1 ? 'work' : 'stand', Math.floor(t / 650 + m.ph * 3) % 3 === 1 ? 1 : 0];
+    return ['idle', Math.floor(t / 520 + m.ph * 4) % 4];
+  }
+
+  // ---- LRU sprite cache ----
+  // game-scale styling, applied once when a frame is cached: a sturdier build (wider) and a dark 1px outline like the world art
+  let tmp = null;
+  function outline(cv) {
+    if (!tmp) tmp = document.createElement('canvas');
+    tmp.width = cv.width; tmp.height = cv.height; const o = tmp.getContext('2d'), g = cv.getContext('2d');
+    o.drawImage(cv, 0, 0); o.globalCompositeOperation = 'source-in'; o.fillStyle = 'rgba(30,18,10,.9)'; o.fillRect(0, 0, cv.width, cv.height);
+    g.globalCompositeOperation = 'destination-over'; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) g.drawImage(tmp, dx, dy); g.globalCompositeOperation = 'source-over';
+  }
+  function sprite(key, w, h, paint, sx = 1) {
+    let cv = cache.get(key);
+    if (cv) { cache.delete(key); cache.set(key, cv); hits++; return cv; }
+    const t = now(); if (t !== frameMark) { frameMark = t; builds = 0; }
+    if (builds >= BUILDS) return null; builds++; misses++;
+    cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const g = cv.getContext('2d'); g.save(); g.scale(sx, 1); rig().renderTo(g, paint); g.restore(); outline(cv);
+    cache.set(key, cv); if (cache.size > MAX) cache.delete(cache.keys().next().value);
+    return cv;
+  }
+  const bucket = px => Math.max(MIN_PX, Math.round(px / 6) * 6);
+  const fig = (R, L, x, y, hb, face, cur, item, extra) => ({sp: {noShadow: 1, ...(extra || {})}, L, x, y, s: hb / 230, face, item, cur, ph: 0, sil: false, ride: false});
+
+  // small figures (default camera): keep the old sprite's silhouette, colour and weight, and only add motion — step frames
+  // locked to distance, bob, lean into the movement, facing, breathing, and fight / knock-down poses as cheap transforms
+  function animOld(a, player, m, pn, px, py, hPx) {
+    if (typeof actor21 !== 'function') return false;
+    const id = player ? 'shivaji' : a.id, t = now(), moving = pn === 'walk' || pn === 'run', run = pn === 'run';
+    const art = actor21(id, moving ? 1 + (Math.floor(m.ph * 4) & 1) : 0, true), w = hPx * .72, f = m.face;
+    let rot = 0, dx = 0, dy = 0, sx = 1, sy = 1;
+    if (moving) { const b = Math.abs(Math.sin(m.ph * TAU * 2)); dy = -b * hPx * (run ? .06 : .035); rot = f * (run ? .13 : .05); }
+    else if (pn === 'idle') { const br = Math.sin(t / 700 + m.ph * 9); sy = 1 + .014 * br; sx = 1 - .007 * br; }
+    else if (pn === 'strike' || pn === 'slash') { const q = Math.sin(Math.min(1, ((t / 330) + m.ph) % 1) * Math.PI); rot = f * .24 * q; dx = f * hPx * .09 * q; }
+    else if (pn === 'guard') { rot = -f * .08; sx = 1.04; sy = .95; }
+    else if (pn === 'dodge') { dx = -f * hPx * .12; sx = 1.1; sy = .84; rot = -f * .12; }
+    else if (pn === 'bowDraw') { rot = -f * .06; sx = 1.03; }
+    else if (pn === 'work') { rot = f * .18; sy = .96; }
+    else if (pn === 'lie') { rot = f * Math.PI / 2; dy = -hPx * .02; }
+    else if (pn === 'kneel' || pn === 'kneelSword') { rot = f * Math.PI / 2 * Math.max(0, (m.rise - t) / 900); sy = .9; }
+    ctx.save(); ctx.translate(px + dx, py + dy); if (rot) ctx.rotate(rot); ctx.scale(sx * (f < 0 ? -1 : 1), sy);
+    ctx.drawImage(art, -w / 2, -hPx, w, hPx); ctx.restore();
+    return true;
+  }
+  // foot people: returns true when drawn
+  function draw(a, player, px, py, hPx) {
+    const R = rig(); if (!R || !(hPx >= 8)) return false;
+    const m = memOf(a, player), x = player ? state.x : a.x, y = player ? state.y : a.y, H0 = humanH();
+    if (!player) { const hd = typeof heading42 === 'function' && a.moving ? heading42(a) : null; if (hd != null && Number.isFinite(hd)) { const sx = Math.cos(hd) - Math.sin(hd); if (Math.abs(sx) > .2) m.face = sx > 0 ? 1 : -1; } }
+    const run0 = m.v > 4.2; step(m, x, y, H0 * (run0 ? 1.7 : 1.24));
+    if (player && typeof state === 'object' && Number.isFinite(state.yaw) && (performance.now() < (typeof attackUntil === 'number' ? attackUntil : 0) || (typeof battle44 !== 'undefined' && battle44))) { const sx = Math.cos(state.yaw) - Math.sin(state.yaw); if (Math.abs(sx) > .15) m.face = sx > 0 ? 1 : -1; }
+    const [pn, f] = choose(a, player, m);
+    if (hPx < RIG_PX) return animOld(a, player, m, pn, px, py, hPx);
+    const fighting = /strike|guard|slash|dodge|bowDraw/.test(pn), L = lookOf(a, player), item = itemOf(a, player, fighting);
+    const SX = 1.1, hb = bucket(hPx), lie = pn === 'lie', w = Math.ceil(hb * (lie ? 1.5 : 1.3) * SX), h = Math.ceil(hb * (lie ? .7 : 1.5)), base = h - Math.ceil(hb * .04);
+    const key = L.key + '|' + pn + '|' + f + '|' + m.face + '|' + hb + '|' + item;
+    const cv = sprite(key, w, h, () => {
+      const cur = pn === 'walk' || pn === 'run' ? walkPose(R, f, pn === 'run') : pose(R, lie ? 'stand' : pn === 'idle' ? 'stand' : pn);
+      const fa = fig(R, L, (lie ? w * (m.face > 0 ? .78 : .22) : w / 2) / SX, base, hb, m.face, cur, lie ? null : item, lie ? {lie: 1} : null);
+      R.figure(fa, pn === 'idle' ? f * .83 : 0, 1);
+    }, SX);
+    if (!cv) return animOld(a, player, m, pn, px, py, hPx);
+    const k = hPx / hb; ctx.drawImage(cv, px - w * k / 2, py - base * k, w * k, h * k);
+    return true;
+  }
+  // mounted people (player on his horse, cavalry): horse gait walk / trot / gallop from speed, phase from distance
+  function ride(a, player, px, py) {
+    const R = rig(), z = typeof zoom === 'number' ? zoom : 1, H0 = humanH(), hPx = H0 * z * .92; if (!R || !(hPx >= MIN_PX)) return false;
+    const m = memOf(a, player), x = player ? state.x : a.x, y = player ? state.y : a.y, moving = player ? (typeof playerMoving49 !== 'undefined' && playerMoving49) : a.moving;
+    const gait = !moving ? 'stand' : m.v > 5.5 ? 'gallop' : m.v > 2.8 ? 'trot' : 'walk', g = R.GAIT[gait === 'stand' ? 'walk' : gait];
+    if (!player) { const hd = typeof heading42 === 'function' ? heading42(a) : null; if (hd != null && Number.isFinite(hd)) { const sx = Math.cos(hd) - Math.sin(hd); if (Math.abs(sx) > .2) m.face = sx > 0 ? 1 : -1; } }
+    else if (Number.isFinite(state.yaw)) { const sx = Math.cos(state.yaw) - Math.sin(state.yaw); if (Math.abs(sx) > .15) m.face = sx > 0 ? 1 : -1; }
+    step(m, x, y, H0 * .92 * g.stride);
+    const atk = player && typeof attackUntil === 'number' && performance.now() < attackUntil, f = gait === 'stand' ? 0 : Math.floor(m.ph * WALK) % WALK;
+    const L = lookOf(a, player), rp = atk ? (state.weapon === 'bow' ? 'bowDraw' : 'rideCharge') : (a.battle44 && !player ? (Math.floor(now() / 500 + m.ph * 5) % 3 === 0 ? 'rideSword' : 'ride') : 'ride');
+    const item = player ? (state.weapon === 'bow' ? (atk ? 'bow' : null) : state.weapon === 'sword' ? (atk ? 'sword' : 'sheath') : null) : (a.battle44 ? 'sword' : 'spear');
+    const coat = player ? 'white' : ['bay', 'black', 'grey', 'chestnut'][Math.floor(hash(String(a.id)) * 4)];
+    const SX = 1.15, hb = bucket(hPx), w = Math.ceil(hb * 2.3 * SX), h = Math.ceil(hb * 2.35), base = h - Math.ceil(hb * .05);
+    const key = 'H|' + L.key + '|' + coat + '|' + gait + '|' + f + '|' + m.face + '|' + hb + '|' + rp + '|' + item;
+    const cv = sprite(key, w, h, () => {
+      let hs = horses.get(coat + player); if (!hs) { hs = R.makeActor({animal: 'horse', x: 0, y: 0, coat, plume: player ? 1 : 0, cloth: player ? '#f08a1a' : undefined, noShadow: 1, rider: {who: 'maval', pose: 'ride'}}); horses.set(coat + player, hs); }
+      hs.x = w / 2 / SX; hs.y = base; hs.s = hb / 230; hs.face = m.face; hs.sil = false; hs.g = g; hs.mv = gait === 'stand' ? 0 : 1; hs.phase = f / WALK; hs.rear = 0; hs.graze = 0;
+      hs.rider.L = L; hs.rider.cur = pose(R, rp); hs.rider.item = item; hs.rider.sp = {ride: 1, noShadow: 1};
+      R.drawAnimal(hs, f * .3, 1);
+    }, SX);
+    if (!cv) return false;
+    const k = hPx / hb; ctx.drawImage(cv, px - w * k / 2, py - base * k, w * k, h * k);
+    return true;
+  }
+  return {draw, ride, stats: () => ({cached: cache.size, hits, misses}), clear: () => cache.clear()};
 })();
 
 // ===== platform/56-traffic.js =====
@@ -8859,6 +9170,271 @@ function trafficOnly56(z, x0, y0, x1, y1) {
   if (T.clock - (T.pwAt || 0) > .25) T.pw = 0;
   T.pw += T.clock - (T.pwAt || 0); T.pwAt = T.clock; if (T.pw > 4) return false;
   T.off = true; try { return segment16(z, x0, y0, x1, y1); } finally { T.off = false; }
+}
+
+// ===== platform/57-fx.js =====
+// Particles and physics feel. One pooled particle system (typed arrays, swap-remove, no per-frame allocation of
+// particles) drawn in one batched pass after the world (normal blend, then additive), world-anchored with project(),
+// culled off-screen, capped at 300 live particles on phones (fewer when the adaptive resolution steps down, perf45.cap)
+// and 600 on PC. Plus ballistic projectiles (arrows, cannonballs) with ground shadows, knockback/stagger on hits,
+// horse inertia (state in ride50, used by update in runtime/030) and a shared wind value (wind50, read by flag33).
+//   FX50.burst(kind, x, y, {n, z, speed, up, spread, size})   kinds: spark flash dust smoke fire ember incense splash ripple petal firefly trail
+//   FX50.shoot(x0, y0, z0, x1, y1, z1, kind, onLand)          kind 'arrow' | 'ball'; onLand 'dust' | 'flash' | 'smoke' | null
+// Hooks (one line each, guarded): runtime/540 update wrapper → fxTick50(dt), render wrapper → fxDraw50(),
+//   tickBattle44 unit hits → fxUnitHit50; runtime/550 strikeEncounter45 → fxHit50, enemyStrike45 → fxPlayerHit50;
+//   runtime/030 update (horse inertia, ride50); runtime/390 flag33 (wind50).
+globalThis.wind50 = {s: .35};
+globalThis.ride50 = {x: 0, y: 0, r: 0};
+const FXN50 = 600;
+const fxX = new Float32Array(FXN50), fxY = new Float32Array(FXN50), fxZ = new Float32Array(FXN50), fxVX = new Float32Array(FXN50), fxVY = new Float32Array(FXN50),
+  fxVZ = new Float32Array(FXN50), fxL = new Float32Array(FXN50), fxM = new Float32Array(FXN50), fxS = new Float32Array(FXN50), fxK = new Uint8Array(FXN50);
+let fxN50 = 0;
+// kind: [blend 0 normal / 1 additive, gravity px/s², drag per s, grow per s, alpha, draw 0 sprite / 1 streak / 2 ring / 3 petal, sprite colour]
+const FXK50 = {
+  spark: [1, 260, 1.5, 0, 1, 1, '#ffd36b'], flash: [1, 0, 0, 1.2, .65, 0, '#fff1c0'], dust: [0, -6, 2.2, 1.6, .38, 0, '#b88a5e'],
+  smoke: [0, -14, 1.2, 1.1, .34, 0, '#8e8a84'], fire: [1, -40, 2, -.6, .85, 0, '#ff8a2a'], ember: [1, -22, .6, -.4, 1, 0, '#ffb347'],
+  incense: [0, -12, .4, .9, .22, 0, '#d8d2c8'], splash: [0, 300, .5, 0, .7, 0, '#cfe3ea'], ripple: [0, 0, 0, 2.2, .55, 2, '#d9ecf0'],
+  petal: [0, 18, .2, 0, .95, 3, '#e8608a'], firefly: [1, 0, .3, 0, 1, 0, '#d8ff7a'], trail: [1, 0, 3, 0, .5, 0, '#fff4d0']
+};
+const FXNAME50 = Object.keys(FXK50), FXI50 = Object.fromEntries(FXNAME50.map((k, i) => [k, i])), FXT50 = FXNAME50.map(k => FXK50[k]);
+const fxSprite50 = FXT50.map(([, , , , , , col]) => {
+  const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'), r = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+  r.addColorStop(0, col); r.addColorStop(.45, col + 'cc'); r.addColorStop(1, col + '00'); g.fillStyle = r; g.fillRect(0, 0, 32, 32); return c;
+});
+function fxCap50() { return typeof phone45 !== 'undefined' && phone45 ? Math.round(300 * (perf45.cap >= 1.5 ? 1 : perf45.cap >= 1.25 ? .6 : .4)) : FXN50; }
+function fxAdd50(k, x, y, z, vx, vy, vz, life, size) {
+  if (fxN50 >= fxCap50()) return -1;
+  const i = fxN50++; fxK[i] = k; fxX[i] = x; fxY[i] = y; fxZ[i] = z; fxVX[i] = vx; fxVY[i] = vy; fxVZ[i] = vz; fxL[i] = life; fxM[i] = life; fxS[i] = size; return i;
+}
+const FX50 = {
+  burst(kind, x, y, o = {}) {
+    const k = FXI50[kind]; if (k === undefined || !Number.isFinite(x)) return;
+    const n = o.n ?? 6, z = o.z ?? 6, sp = o.speed ?? 1, up = o.up ?? 40, size = o.size ?? 6, life = o.life ?? .7;
+    for (let j = 0; j < n; j++) {
+      const a = Math.random() * 6.283, v = sp * (.4 + Math.random() * .8);
+      fxAdd50(k, x + (Math.random() - .5) * (o.spread ?? .2), y + (Math.random() - .5) * (o.spread ?? .2), z, Math.cos(a) * v, Math.sin(a) * v, up * (.5 + Math.random()), life * (.7 + Math.random() * .6), size * (.7 + Math.random() * .6));
+    }
+  },
+  shoot(x0, y0, z0, x1, y1, z1, kind = 'arrow', onLand = 'dust') { shoot50(x0, y0, z0, x1, y1, z1, kind === 'ball' ? 1 : 0, onLand); },
+  count: () => fxN50
+};
+globalThis.FX50 = FX50;
+// ---- projectiles: ballistic arc u∈[0,1]: position lerp, height lerp + peak·4u(1−u); shadow on the ground ----
+const PJN50 = 48, pj50 = {x0: new Float32Array(PJN50), y0: new Float32Array(PJN50), z0: new Float32Array(PJN50), x1: new Float32Array(PJN50), y1: new Float32Array(PJN50),
+  z1: new Float32Array(PJN50), t: new Float32Array(PJN50), d: new Float32Array(PJN50), pk: new Float32Array(PJN50), k: new Uint8Array(PJN50), land: new Uint8Array(PJN50)};
+let pjN50 = 0; const PJA50 = Object.values(pj50);
+const LAND50 = {dust: 1, flash: 2, smoke: 3};
+function shoot50(x0, y0, z0, x1, y1, z1, k, onLand) {
+  if (pjN50 >= PJN50) return;
+  const i = pjN50++, dist = Math.hypot(x1 - x0, y1 - y0);
+  pj50.x0[i] = x0; pj50.y0[i] = y0; pj50.z0[i] = z0; pj50.x1[i] = x1; pj50.y1[i] = y1; pj50.z1[i] = z1; pj50.t[i] = 0;
+  pj50.d[i] = k ? .55 + dist * .08 : .12 + dist * .055; pj50.pk[i] = k ? 18 + dist * 5 : 6 + dist * 2.2; pj50.k[i] = k; pj50.land[i] = LAND50[onLand] || 0;
+}
+function pjPos50(i, u, out) {
+  out.x = pj50.x0[i] + (pj50.x1[i] - pj50.x0[i]) * u; out.y = pj50.y0[i] + (pj50.y1[i] - pj50.y0[i]) * u;
+  out.z = pj50.z0[i] + (pj50.z1[i] - pj50.z0[i]) * u + pj50.pk[i] * 4 * u * (1 - u);
+}
+const pjA50 = {x: 0, y: 0, z: 0}, pjB50 = {x: 0, y: 0, z: 0};
+// ---- per-frame update ----
+let fxEnvZone50 = '', fxSites50 = [], fxCannons50 = [], fxAcc50 = {rain: 0, step: 0, gallop: 0, site: 0, fly: 0, petal: 0, horse: 0, cannon: 2}, fxKB50 = {x: 0, y: 0, t: 0};
+function fxTick50(dt) {
+  if (!dt || typeof state === 'undefined' || !state) return;
+  if (modal && !battle44) return;
+  // particles
+  for (let i = 0; i < fxN50; i++) {
+    const T = FXT50[fxK[i]], dr = Math.max(0, 1 - T[2] * dt);
+    fxL[i] -= dt;
+    if (fxL[i] <= 0) { const j = --fxN50; fxK[i] = fxK[j]; fxX[i] = fxX[j]; fxY[i] = fxY[j]; fxZ[i] = fxZ[j]; fxVX[i] = fxVX[j]; fxVY[i] = fxVY[j]; fxVZ[i] = fxVZ[j]; fxL[i] = fxL[j]; fxM[i] = fxM[j]; fxS[i] = fxS[j]; i--; continue; }
+    fxVX[i] *= dr; fxVY[i] *= dr; fxVZ[i] -= T[1] * dt;
+    if (fxK[i] === FXI50.petal) { fxVX[i] += Math.sin(fxL[i] * 3 + i) * .9 * dt + wind50.s * .25 * dt; fxVZ[i] = Math.max(fxVZ[i], -22); }
+    if (fxK[i] === FXI50.firefly) { fxVX[i] += (Math.random() - .5) * 2 * dt; fxVY[i] += (Math.random() - .5) * 2 * dt; fxVZ[i] = Math.sin(fxL[i] * 2 + i) * 6; }
+    fxX[i] += fxVX[i] * dt; fxY[i] += fxVY[i] * dt; fxZ[i] += fxVZ[i] * dt;
+    if (fxZ[i] < 0) { fxZ[i] = 0; if (fxK[i] === FXI50.splash || fxK[i] === FXI50.spark) fxL[i] = Math.min(fxL[i], .05); if (fxK[i] === FXI50.petal) { fxVX[i] = fxVY[i] = 0; } }
+  }
+  // projectiles
+  for (let i = 0; i < pjN50; i++) {
+    pj50.t[i] += dt;
+    const u = pj50.t[i] / pj50.d[i];
+    if (pj50.k[i] === 0 && fxN50 < fxCap50() * .8) { pjPos50(i, Math.min(1, u), pjA50); fxAdd50(FXI50.trail, pjA50.x, pjA50.y, pjA50.z, 0, 0, 0, .14, 3); }
+    if (u >= 1) {
+      const x = pj50.x1[i], y = pj50.y1[i], L = pj50.land[i];
+      if (L === 1) FX50.burst('dust', x, y, {n: pj50.k[i] ? 10 : 3, z: 2, speed: pj50.k[i] ? 1.4 : .5, up: 16, size: pj50.k[i] ? 12 : 6, life: .9});
+      if (L === 2) { FX50.burst('flash', x, y, {n: 1, z: 22, speed: 0, up: 0, size: 14, life: .16}); FX50.burst('spark', x, y, {n: 3, z: 22, speed: 1.2, up: 40, size: 2, life: .3}); }
+      if (pj50.k[i] === 1) FX50.burst('smoke', x, y, {n: 4, z: 4, speed: .4, up: 10, size: 14, life: 1.6});
+      const j = --pjN50; for (const a of PJA50) a[i] = a[j]; i--;
+    }
+  }
+  // knockback (units and the player) — short slides that respect walls
+  const Z = zone();
+  if (fxKB50.t > 0) { const s = Math.min(dt, fxKB50.t); fxKB50.t -= s; const nx = state.x + fxKB50.x * s, ny = state.y + fxKB50.y * s; if (segment16(Z, state.x, state.y, nx, ny)) { state.x = nx; state.y = ny; } else fxKB50.t = 0; }
+  if (battle44) for (const u of battle44.units) if (u.kbt50 > 0) { const s = Math.min(dt, u.kbt50); u.kbt50 -= s; const nx = u.x + u.kbx50 * s, ny = u.y + u.kby50 * s; if (segment16(Z, u.x, u.y, nx, ny)) { u.x = nx; u.y = ny; } else u.kbt50 = 0; }
+  // environment
+  let Wx = null; try { Wx = env37.weather ? weather37() : null; } catch (e) {}
+  wind50.s = Math.max(.1, Math.min(1, Wx ? .25 + Wx.wind * .75 : .35));
+  if (viewMode !== 'iso' || Z.indoor) return;
+  fxEnv50(dt, Z, Wx);
+}
+function fxEnv50(dt, Z, Wx) {
+  if (fxEnvZone50 !== state.zone) {
+    fxEnvZone50 = state.zone;
+    fxSites50 = Z.landmarks.filter(a => a.type === 'faith70' || a.type === 'camp');
+    let cs = []; try { cs = (extraMilitary28[state.zone] || []).filter(o => o.kind === 'cannon28'); } catch (e) {}
+    fxCannons50 = cs;
+  }
+  const A = fxAcc50, R = 9 / zoom, night = darkness(), rain = Wx ? Wx.rain : 0, cap = fxCap50();
+  // rain: splashes on the ground, rings on water
+  if (rain > .15) {
+    A.rain += dt * rain * (cap > 200 ? 40 : 18);
+    while (A.rain >= 1) {
+      A.rain--;
+      const x = cam.x + (Math.random() - .5) * R * 2.2, y = cam.y + (Math.random() - .5) * R * 2.2;
+      if (x < 0 || y < 0 || x > (Z.width || W) || y > (Z.height || H)) continue;
+      let wet = false; for (const b of Z.water) if (x >= b[0] && x < b[0] + b[2] && y >= b[1] && y < b[1] + b[3]) { wet = true; break; }
+      if (wet) fxAdd50(FXI50.ripple, x, y, 0, 0, 0, 0, .7, 3);
+      else fxAdd50(FXI50.splash, x, y, 1, (Math.random() - .5) * .3, (Math.random() - .5) * .3, 30 + Math.random() * 30, .35, 2);
+    }
+  }
+  // Shivaji: gallop dust, footstep puffs on dry ground, rings and spray when wading a ford
+  if (playerMoving49) {
+    let inWater = false; for (const b of Z.water) if (state.x >= b[0] && state.x < b[0] + b[2] && state.y >= b[1] && state.y < b[1] + b[3]) { inWater = true; break; }
+    const bx = state.x - Math.cos(state.yaw || 0) * .5, by = state.y - Math.sin(state.yaw || 0) * .5;
+    if (inWater) {
+      A.step += dt * (state.horse ? 8 : 4);
+      while (A.step >= 1) { A.step--; fxAdd50(FXI50.ripple, state.x, state.y, 0, 0, 0, 0, .8, 4); FX50.burst('splash', bx, by, {n: 3, z: 3, speed: .6, up: 60, size: 3, life: .45}); }
+    } else if (rain < .15) {
+      const rate = state.horse ? (gallopActive() ? 20 : 11) : sprinting30 ? 3.4 : 2.2;
+      A.step += dt * rate;
+      while (A.step >= 1) { A.step--; FX50.burst('dust', bx, by, {n: state.horse ? 2 : 1, z: 2, speed: .35, up: 8, size: state.horse ? 9 : 5, life: state.horse ? 1 : .6}); }
+    }
+  }
+  // horses of the army and of escorts
+  if (rain < .15 && cap > 120) {
+    A.horse += dt * 5;
+    if (A.horse >= 1) {
+      A.horse = 0;
+      const list = battle44?.z === state.zone ? battle44.units : (typeof agents12 !== 'undefined' && agents12.zone === state.zone ? agents12.followers : null);
+      if (list) for (const u of list) if (u.moving && (u.riding44 || u.kind === 'cavalry') && Math.abs(u.x - cam.x) < R && Math.abs(u.y - cam.y) < R) FX50.burst('dust', u.x, u.y, {n: 1, z: 2, speed: .3, up: 8, size: 8, life: .9});
+    }
+  }
+  // temples (incense, deepmala embers at night) and camps (smoke, embers at night)
+  A.site += dt * 3;
+  if (A.site >= 1) {
+    A.site = 0;
+    for (const s of fxSites50) {
+      if (Math.abs(s.x - cam.x) > R * 1.3 || Math.abs(s.y - cam.y) > R * 1.3) continue;
+      if (s.type === 'faith70') { fxAdd50(FXI50.incense, s.x + (Math.random() - .5) * .3, s.y - .6, 10, wind50.s * .15, 0, 10, 2.4, 5); if (night > .3) fxAdd50(FXI50.ember, s.x + (Math.random() - .5) * 1.4, s.y - .8, 14, 0, 0, 14, 1.4, 3); }
+      else { fxAdd50(FXI50.smoke, s.x, s.y, 8, wind50.s * .2, 0, 14, 2.2, 9); if (night > .3) { fxAdd50(FXI50.ember, s.x, s.y, 6, (Math.random() - .5) * .3, (Math.random() - .5) * .3, 26, 1.2, 3); fxAdd50(FXI50.fire, s.x, s.y, 3, 0, 0, 8, .5, 7); } }
+    }
+  }
+  // fireflies at night in wooded country
+  if (night > .45 && Z.world25 && cap > 120) {
+    const L = LAND45.get(Z);
+    if (L === 'dense' || L === 'shola' || L === 'valley' || L === 'pass') {
+      A.fly += dt * 3;
+      if (A.fly >= 1) { A.fly = 0; let n = 0; for (let i = 0; i < fxN50; i++) if (fxK[i] === FXI50.firefly) n++; if (n < 26) fxAdd50(FXI50.firefly, cam.x + (Math.random() - .5) * R * 2, cam.y + (Math.random() - .5) * R * 2, 10 + Math.random() * 14, 0, 0, 0, 4 + Math.random() * 3, 4); }
+    }
+  }
+  // falling petals: a festival in town, or the days of the coronation at Raigad
+  let fest = false; try { fest = typeof fest70 === 'function' && !!fest70() && !!(typeof plan33 !== 'undefined' && plan33[state.zone]); } catch (e) {}
+  if (!fest && state.zone === 'raigad') { try { fest = (Codex50.book().ev_coronation || -9) >= state.days - 1; } catch (e) {} }
+  if (fest) {
+    A.petal += dt * (cap > 200 ? 9 : 4);
+    while (A.petal >= 1) { A.petal--; fxAdd50(FXI50.petal, cam.x + (Math.random() - .5) * R * 2, cam.y + (Math.random() - .5) * R * 2 - 2, 70 + Math.random() * 40, (Math.random() - .5) * .2, (Math.random() - .5) * .2, -10, 6, 3); }
+  }
+  // fort cannons fire over the walls during a battle: muzzle fire and smoke, a ball in a high arc landing in dust
+  if (battle44?.z === state.zone && fxCannons50.length) {
+    A.cannon -= dt;
+    if (A.cannon <= 0) {
+      A.cannon = 2.5 + Math.random() * 3;
+      const near = fxCannons50.filter(c => Math.abs(c.x - cam.x) < R * 1.6 && Math.abs(c.y - cam.y) < R * 1.6);
+      const c = near[Math.floor(Math.random() * near.length)];
+      if (c) {
+        const top = typeof wallTop45 === 'function' ? wallTop45(c) : 20, h = c.heading42 ?? Math.random() * 6.28;
+        FX50.burst('fire', c.x, c.y, {n: 3, z: top + 6, speed: .6, up: 10, size: 10, life: .25});
+        FX50.burst('smoke', c.x, c.y, {n: 6, z: top + 6, speed: .5, up: 12, size: 14, life: 2});
+        const foes = battle44.units.filter(u => u.enemy44 && u.hp > 0), f = foes[Math.floor(Math.random() * foes.length)];
+        const tx = f ? f.x + (Math.random() - .5) * 3 : c.x + Math.cos(h) * 7, ty = f ? f.y + (Math.random() - .5) * 3 : c.y + Math.sin(h) * 7;
+        shoot50(c.x, c.y, top + 6, tx, ty, 0, 1, 'dust');
+      }
+    }
+  }
+}
+// ---- draw: normal-blend sprites, then additive sprites; streaks, rings and petals in batched paths ----
+function fxDraw50() {
+  if ((!fxN50 && !pjN50) || viewMode !== 'iso' || zone().indoor) return;
+  const zm = zoom, w = size.w, h = size.h;
+  ctx.save();
+  for (let pass = 0; pass < 2; pass++) {
+    ctx.globalCompositeOperation = pass ? 'lighter' : 'source-over';
+    for (let i = 0; i < fxN50; i++) {
+      const T = FXT50[fxK[i]]; if (T[0] !== pass || T[5] !== 0) continue;
+      const p = project(fxX[i], fxY[i], fxZ[i]); if (p.x < -30 || p.x > w + 30 || p.y < -30 || p.y > h + 30) continue;
+      const age = 1 - fxL[i] / fxM[i], s = Math.max(1, fxS[i] * (1 + T[3] * age) * zm);
+      let a = T[4] * (age < .15 ? age / .15 : 1 - (age - .15) / .85);
+      if (fxK[i] === FXI50.firefly) a = .5 + .5 * Math.sin(fxL[i] * 5 + i);
+      if (fxK[i] === FXI50.ember) a *= .6 + .4 * Math.sin(fxL[i] * 20 + i);
+      ctx.globalAlpha = Math.max(0, Math.min(1, a)); ctx.drawImage(fxSprite50[fxK[i]], p.x - s, p.y - s, s * 2, s * 2);
+    }
+  }
+  ctx.globalAlpha = 1;
+  // sparks: short additive streaks along their motion
+  ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 1.6 * zm; ctx.beginPath();
+  for (let i = 0; i < fxN50; i++) if (fxK[i] === FXI50.spark) { const p = project(fxX[i], fxY[i], fxZ[i]); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - (fxVX[i] - fxVY[i]) * 5 * zm, p.y - (fxVX[i] + fxVY[i]) * 2.5 * zm + fxVZ[i] * .03 * zm); }
+  ctx.stroke();
+  ctx.globalCompositeOperation = 'source-over';
+  // ripples
+  ctx.strokeStyle = 'rgba(225,240,245,.55)'; ctx.lineWidth = 1; ctx.beginPath();
+  for (let i = 0; i < fxN50; i++) if (fxK[i] === FXI50.ripple) { const p = project(fxX[i], fxY[i], 0), r = fxS[i] * (1 + 2.2 * (1 - fxL[i] / fxM[i])) * zm; if (p.x < -20 || p.x > w + 20 || p.y < -20 || p.y > h + 20) continue; ctx.moveTo(p.x + r, p.y); ctx.ellipse(p.x, p.y, r, r * .45, 0, 0, 6.283); }
+  ctx.stroke();
+  // petals: pink and marigold, turning as they fall
+  for (let c = 0; c < 2; c++) {
+    ctx.fillStyle = c ? '#f2a516' : '#e8608a'; ctx.beginPath();
+    for (let i = c; i < fxN50; i++) if (fxK[i] === FXI50.petal && (i & 1) === c) { const p = project(fxX[i], fxY[i], fxZ[i]); if (p.x < -10 || p.x > w + 10 || p.y < -10 || p.y > h + 10) continue; const r = 2.6 * zm; ctx.moveTo(p.x + r, p.y); ctx.ellipse(p.x, p.y, r, Math.max(.4, r * Math.abs(Math.sin(fxL[i] * 4 + i))), fxL[i] + i, 0, 6.283); }
+    ctx.fill();
+  }
+  // projectiles: ground shadow, then the arrow shaft or the ball
+  for (let i = 0; i < pjN50; i++) {
+    const u = Math.min(1, pj50.t[i] / pj50.d[i]); pjPos50(i, u, pjA50); pjPos50(i, Math.max(0, u - .07), pjB50);
+    const sh = project(pjA50.x, pjA50.y, 0), p = project(pjA50.x, pjA50.y, pjA50.z);
+    if (p.x < -40 || p.x > w + 40 || p.y < -60 || p.y > h + 40) continue;
+    ctx.fillStyle = 'rgba(20,28,20,.28)'; ctx.beginPath(); ctx.ellipse(sh.x, sh.y, (pj50.k[i] ? 4 : 3) * zm, (pj50.k[i] ? 2 : 1) * zm, 0, 0, 6.283); ctx.fill();
+    if (pj50.k[i]) { ctx.fillStyle = '#2a2622'; ctx.beginPath(); ctx.arc(p.x, p.y, 3 * zm, 0, 6.283); ctx.fill(); }
+    else { const q = project(pjB50.x, pjB50.y, pjB50.z); ctx.strokeStyle = '#5a3d22'; ctx.lineWidth = 1.5 * zm; ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(p.x, p.y); ctx.stroke(); }
+  }
+  ctx.restore();
+}
+// ---- combat feel (called from runtime/550 and 540) ----
+function fxPush50(u, fromX, fromY, dist, time) {
+  const dx = u.x - fromX, dy = u.y - fromY, d = Math.hypot(dx, dy) || 1;
+  u.kbx50 = dx / d * dist / time; u.kby50 = dy / d * dist / time; u.kbt50 = time;
+}
+// Shivaji's blow lands on u: sparks and a flash for steel, an arrow in flight for the bow; knockback and stagger.
+function fxHit50(r, u, bow, critical, dmg) {
+  try {
+    if (bow) { shoot50(state.x, state.y, 26, u.x, u.y, 22, 0, 'flash'); return; }
+    const mx = (u.x + state.x) / 2 + (u.x - state.x) * .25, my = (u.y + state.y) / 2 + (u.y - state.y) * .25;
+    FX50.burst('spark', mx, my, {n: critical ? 9 : 5, z: 24, speed: critical ? 2.2 : 1.6, up: 70, size: 2, life: .35});
+    FX50.burst('flash', mx, my, {n: 1, z: 24, speed: 0, up: 0, size: critical ? 16 : 11, life: .14});
+    FX50.burst('dust', u.x, u.y, {n: 2, z: 2, speed: .5, up: 8, size: 6, life: .6});
+    if (u.kind !== 'boar' && u.kind !== 'wolf' || dmg > 8) { fxPush50(u, state.x, state.y, critical ? .55 : .3, .14); u.cool = Math.max(u.cool, critical ? .55 : .3); }
+  } catch (e) {}
+}
+// A foe's blow lands on Shivaji: a ringing clash when guarded, a shove when it hurts.
+function fxPlayerHit50(u, hurt) {
+  try {
+    const mx = (u.x + state.x) / 2, my = (u.y + state.y) / 2;
+    FX50.burst('spark', mx, my, {n: hurt ? 3 : 7, z: 24, speed: 1.6, up: 60, size: 2, life: .3});
+    if (hurt >= 8) { const dx = state.x - u.x, dy = state.y - u.y, d = Math.hypot(dx, dy) || 1; fxKB50.x = dx / d * .3 / .12; fxKB50.y = dy / d * .3 / .12; fxKB50.t = .12; FX50.burst('dust', state.x, state.y, {n: 2, z: 2, speed: .5, up: 8, size: 6, life: .6}); }
+  } catch (e) {}
+}
+// Unit against unit in a battle: archers loose an arrow in an arc; steel strikes spark and shove a little.
+function fxUnitHit50(u, t) {
+  try {
+    if (Math.abs(t.x - cam.x) > 16 || Math.abs(t.y - cam.y) > 16) return;
+    if (u.kind === 'archers') { shoot50(u.x, u.y, 24, t.x, t.y, 20, 0, 'flash'); return; }
+    if (fxN50 < fxCap50() * .7) FX50.burst('spark', (u.x + t.x) / 2, (u.y + t.y) / 2, {n: 3, z: 22, speed: 1.3, up: 50, size: 2, life: .28});
+    if (!t.kbt50) fxPush50(t, u.x, u.y, .15, .1);
+  } catch (e) {}
 }
 
 // ===== platform/60-saga.js =====
@@ -15153,4 +15729,4 @@ if (typeof addLocale50 === 'function') {
 }
 </script><script>
 (()=>{addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||typeof e.key!=='string')e.stopImmediatePropagation()},true);const el=id=>document.getElementById(id),pick=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}},mob41=(pick('rajgatha-device','')||(matchMedia('(pointer:coarse)').matches?'mobile':'pc'))==='mobile',L41=({hi:{"Follow gold objective markers to find your next mission.":"अगला अभियान पाने के लिए सुनहरे लक्ष्य-चिह्नों के पीछे चलें।","Click a hostile or press Attack (F) within reach to engage.":"पहुँच में आए शत्रु पर क्लिक करें या आक्रमण (F) दबाएँ।","Tap a hostile or press Attack within reach to engage.":"पहुँच में आए शत्रु पर टैप करें या आक्रमण बटन दबाएँ।","Guard (G) reduces incoming damage; Dodge (Space) avoids attacks.":"रक्षा (G) से चोट कम लगती है; बचाव चाल (Space) से वार टलते हैं।","Guard reduces incoming damage; Dodge avoids attacks.":"रक्षा से चोट कम लगती है; बचाव चाल से वार टलते हैं।","Use Character to allocate attributes and equip traditional weapons.":"गुण बाँटने और पारंपरिक शस्त्र धारण करने के लिए चरित्र खोलें।","Bow attacks consume arrows. Switch to melee if you run out.":"धनुष से वार में तीर खर्च होते हैं। तीर खत्म हों तो हाथापाई के शस्त्र पर लौटें।","Export a JSON save before moving to another browser or game version.":"दूसरे ब्राउज़र या खेल के नए संस्करण पर जाने से पहले JSON सेव निर्यात करें।","Choose Wide, Normal, Near or Close-up with the camera button (Z); it stays selected.":"कैमरा बटन (Z) से विस्तृत, सामान्य, पास या बहुत पास दृश्य चुनें; चुना हुआ बना रहता है।","Choose Wide, Normal, Near or Close-up with the camera button; it stays selected.":"कैमरा बटन से विस्तृत, सामान्य, पास या बहुत पास दृश्य चुनें; चुना हुआ बना रहता है।","Stop moving briefly to recover stamina; use rations on long journeys.":"सहनशक्ति लौटाने के लिए थोड़ी देर रुकें; लंबी यात्राओं में राशन का उपयोग करें।","Tip: ":"सुझाव: ","Preparing your journey…":"आपकी यात्रा की तैयारी हो रही है…","Preparing the regional landscapes":"प्रादेशिक भू-दृश्य तैयार हो रहे हैं","Ready":"तैयार","The game could not start. Retry loading; your saved progress has not been intentionally reset.":"खेल शुरू नहीं हो सका। फिर से लोड करें; आपकी सहेजी गई प्रगति जानबूझकर मिटाई नहीं गई है।","Retry loading":"फिर से लोड करें","RAJGATHA":"राजगाथा","THE RISE OF SWARAJYA":"स्वराज्य का उदय"},mr:{"Follow gold objective markers to find your next mission.":"पुढची मोहीम शोधण्यासाठी सोनेरी उद्दिष्ट-खुणांच्या मागे चला.","Click a hostile or press Attack (F) within reach to engage.":"टप्प्यात आलेल्या शत्रूवर क्लिक करा किंवा हल्ला (F) दाबा.","Tap a hostile or press Attack within reach to engage.":"टप्प्यात आलेल्या शत्रूवर टॅप करा किंवा हल्ला बटण दाबा.","Guard (G) reduces incoming damage; Dodge (Space) avoids attacks.":"बचाव (G) केल्याने इजा कमी होते; चकवा (Space) दिल्याने वार टळतात.","Guard reduces incoming damage; Dodge avoids attacks.":"बचाव केल्याने इजा कमी होते; चकवा दिल्याने वार टळतात.","Use Character to allocate attributes and equip traditional weapons.":"गुणविशेष वाटण्यासाठी आणि पारंपरिक शस्त्रे सज्ज करण्यासाठी चरित्र उघडा.","Bow attacks consume arrows. Switch to melee if you run out.":"धनुष्याच्या वारात बाण खर्च होतात. बाण संपले तर हातघाईच्या शस्त्राकडे वळा.","Export a JSON save before moving to another browser or game version.":"दुसऱ्या ब्राउझरवर किंवा खेळाच्या नव्या आवृत्तीवर जाण्यापूर्वी JSON जतन निर्यात करा.","Choose Wide, Normal, Near or Close-up with the camera button (Z); it stays selected.":"कॅमेरा बटणाने (Z) विस्तृत, सामान्य, जवळ किंवा अगदी जवळ दृश्य निवडा; निवड तशीच राहते.","Choose Wide, Normal, Near or Close-up with the camera button; it stays selected.":"कॅमेरा बटणाने विस्तृत, सामान्य, जवळ किंवा अगदी जवळ दृश्य निवडा; निवड तशीच राहते.","Stop moving briefly to recover stamina; use rations on long journeys.":"दमसास परत मिळवण्यासाठी थोडा वेळ थांबा; लांबच्या प्रवासात शिधा वापरा.","Tip: ":"सूचना: ","Preparing your journey…":"तुमच्या प्रवासाची तयारी सुरू आहे…","Preparing the regional landscapes":"प्रादेशिक भूदृश्ये तयार होत आहेत","Ready":"तयार","The game could not start. Retry loading; your saved progress has not been intentionally reset.":"खेळ सुरू होऊ शकला नाही. पुन्हा लोड करा; तुमची जतन केलेली प्रगती मुद्दाम पुसलेली नाही.","Retry loading":"पुन्हा लोड करा","RAJGATHA":"राजगाथा","THE RISE OF SWARAJYA":"स्वराज्याचा उदय"}})[pick('rajgatha-language','en')]||{},tl=s=>L41[s]||s,tips=['Follow gold objective markers to find your next mission.','Click a hostile or press Attack (F) within reach to engage.||Tap a hostile or press Attack within reach to engage.','Guard (G) reduces incoming damage; Dodge (Space) avoids attacks.||Guard reduces incoming damage; Dodge avoids attacks.','Use Character to allocate attributes and equip traditional weapons.','Bow attacks consume arrows. Switch to melee if you run out.','Export a JSON save before moving to another browser or game version.','Choose Wide, Normal, Near or Close-up with the camera button (Z); it stays selected.||Choose Wide, Normal, Near or Close-up with the camera button; it stays selected.','Stop moving briefly to recover stamina; use rations on long journeys.'].map(t=>tl(t.includes('||')?t.split('||')[mob41?1:0]:t));document.querySelectorAll('#load41 h1,#load41 .loadSub41,#loadPhase41,#loadRetry41').forEach(e=>e.textContent=tl(e.textContent.trim()));el('loadTip41').textContent=tl('Tip: ')+tips[0];let i=0,done=false;const timer=setInterval(()=>{if(!done)el('loadTip41').textContent=tl('Tip: ')+tips[++i%tips.length]},3500);window.rajLoad41={phase(msg,p){if(done)return;el('loadPhase41').textContent=tl(msg);el('loadBar41').style.width=p+'%'},finish(){if(done&&el('load41').hidden)return;done=true;clearInterval(timer);el('loadBar41').style.width='100%';el('loadPhase41').textContent=tl('Ready');const overlay=el('load41');overlay.style.opacity='0';setTimeout(()=>overlay.hidden=true,250)},error(){if(done)return;done=true;clearInterval(timer);el('loadPhase41').textContent=tl('The game could not start. Retry loading; your saved progress has not been intentionally reset.');el('loadRetry41').hidden=false}};addEventListener('error',()=>window.rajLoad41.error());addEventListener('unhandledrejection',()=>window.rajLoad41.error());requestAnimationFrame(()=>requestAnimationFrame(()=>{window.rajLoad41.phase('Preparing the regional landscapes',22);setTimeout(()=>{const source=el('runtime41');const script=document.createElement('script');script.text=source.textContent;document.body.appendChild(script);source.remove()},0)}))})();
-</script><script>window.RAJGATHA_VERSION="0.46.1";if('serviceWorker'in navigator&&location.protocol.startsWith('http')&&!window.Capacitor)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
+</script><script>window.RAJGATHA_VERSION="0.47.0";if('serviceWorker'in navigator&&location.protocol.startsWith('http')&&!window.Capacitor)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>

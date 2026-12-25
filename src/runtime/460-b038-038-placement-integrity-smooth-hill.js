@@ -137,7 +137,7 @@ function* terrainGen38(z){
  const grades=new Float32Array(w*h);if(z.world25)for(let yy=0;yy<h;yy++){for(let xx=0;xx<w;xx++)grades[yy*w+xx]=height28(z,xx+.5,yy+.5);if((yy&15)===15)yield;}
  yield;const palette=paletteGrid47(z,w,h,base);yield;
  const c=document.createElement('canvas');c.width=tw;c.height=th;const g=c.getContext('2d'),im=g.createImageData(tw,th),data=im.data;
- const road=rgb17(z.world25?'#bfab82':coast?'#c4ad83':'#b39b72'),field=rgb17('#978052'),water=rgb17(coast?'#467f8b':'#5b8881'),sand=rgb17('#c9b78d'),ox=z.worldOffset25?.[0]||0,oy=z.worldOffset25?.[1]||0;const wet85=rgb17('#a6926b'),foam85=rgb17('#eef3ea'),rock85=rgb17('#58554c'),dep85=S85?S85.depth:null;
+ const road=rgb17(z.world25?(coast?'#c2a986':'#bc9c74'):coast?'#c4ad83':'#b39b72'),/* inland country roads: trodden red-brown Deccan laterite (world/light.js materials) */field=rgb17('#978052'),water=rgb17(coast?'#467f8b':'#5b8881'),sand=rgb17('#c9b78d'),ox=z.worldOffset25?.[0]||0,oy=z.worldOffset25?.[1]||0;const wet85=rgb17('#a6926b'),foam85=rgb17('#eef3ea'),rock85=rgb17('#58554c'),dep85=S85?S85.depth:null;
  const LA=lattice38(ox*.19+17,(w+ox)*.19+17,oy*.19+71,(h+oy)*.19+71),LB=lattice38(ox*.71+7,(w+ox)*.71+7,oy*.71+13,(h+oy)*.71+13),LR=lattice38(0,w*.5,0,h*.5);
  const cX=new Float32Array(tw),cIx=new Int32Array(tw),cFx=new Float32Array(tw),cI0=new Int32Array(tw),cI1=new Int32Array(tw),cS=new Float32Array(tw);
  for(let px=0;px<tw;px++){let x=(px+.5)/res,gx=x-.5,ix=Math.floor(gx);cX[px]=x;cIx[px]=ix;cFx[px]=smooth22(gx-ix);cI0[px]=Math.max(0,Math.min(w-1,ix));cI1[px]=Math.max(0,Math.min(w-1,ix+1));cS[px]=Math.sin(x*2);}
@@ -149,7 +149,7 @@ function* terrainGen38(z){
    let furrow=f>0?Math.sin(y*Math.PI*4+.19*cS[px])*7:0,ripple=q>0?Math.sin(x*5+y*2+field38(LR,x*.5,y*.5)*3)*3:0;
    let sw85=0,dd85=0,fo85=0;if(dep85&&fw>0){let D0=dep85[j0+cI0[px]],D1=dep85[j0+cI1[px]],D2=dep85[j1+cI0[px]],D3=dep85[j1+cI1[px]];sw85=(D0>=0?wa:0)+(D1>=0?wb:0)+(D2>=0?wd:0)+(D3>=0?we:0);if(sw85>0){dd85=Math.max(0,Math.min(1,((D0>=0?D0*wa:0)+(D1>=0?D1*wb:0)+(D2>=0?D2*wd:0)+(D3>=0?D3*we:0))/sw85+(aa-.5)*.16));sw85=Math.min(1,sw85/fw);fo85=sw85*(Math.max(0,1-Math.abs(fw-.6)/.14)+Math.max(0,1-Math.abs(dd85-.1)/.045)*(bb>.52?.42:.1));}}const li85=(dd85*63|0)*3;
    let pz=lp?Math.min(1,smooth22((aa-lp.t)/.16)*lp.a):0,pz2=lp?Math.min(1,smooth22((bb-lp.t2)/.10)*lp.a2):0;for(let k=0;k<3;k++){let shade=palette[(j0+cI0[px])*3+k]*wa+palette[(j0+cI1[px])*3+k]*wb+palette[(j1+cI0[px])*3+k]*wd+palette[(j1+cI1[px])*3+k]*we;let v=shade+nr*(k===1?1:.86);if(pz>0)v=v*(1-pz)+(lp.c[k]+nr*.6)*pz;if(pz2>0)v=v*(1-pz2)+(lp.c2[k]+nr*.7)*pz2;if(s>0)v=v*(1-s)+(sand[k]+nr*.45)*s;if(dep85&&s>0&&fw>.02){let wt=Math.min(.7,fw*1.9)*s;v=v*(1-wt)+(wet85[k]+nr*.4)*wt;}if(rk>0)v=v*(1-rk)+(rock85[k]+nr*1.5+(bb>.6?15:0)+(k===1&&aa>.62?9:0))*rk;if(f>0)v=v*(1-f)+(field[k]+nr*.45+furrow)*f;if(m>0)v=v*(1-m)+(road[k]+nr*.5)*m;if(q>0)v=v*(1-q)+(sw85>0?water[k]*(1-sw85)+SEALUT85[li85+k]*sw85+nr*.22+ripple*(1-dd85*.6):water[k]+nr*.34+ripple)*q;if(fo85>0)v=v*(1-fo85*.7)+foam85[k]*fo85*.7;data[idx+k]=v;}data[idx+3]=255;}
-  if((py&15)===15)yield;}
+  if((py&3)===3)yield;} /* small steps (4 pixel rows, ~1 ms) so the background slice per frame stays small */
  g.putImageData(im,0,0);yield;
  g.save();g.scale(res,res);g.lineCap='round';g.lineJoin='round';
  if(!z.indoor){g.beginPath();for(let b of z.buildings)g.rect(b[0],b[1],b[2],b[3]);for(let b of z.walls)g.rect(b[0],b[1],b[2],b[3]);g.shadowColor='rgba(24,35,25,.22)';g.shadowBlur=res*.65;g.shadowOffsetX=res*.24;g.shadowOffsetY=res*.28;g.fillStyle='rgba(30,38,24,.11)';g.fill();g.shadowColor='transparent';g.shadowBlur=0;g.shadowOffsetX=g.shadowOffsetY=0;
@@ -167,7 +167,7 @@ function* terrainGen38(z){
   let dark=new Path2D(),lite=new Path2D();for(let y=0;y<h;y++)for(let x=0;x<w;x++){let nn=noise17(x*31+5,y*17+3);if(nn<.78)continue;let rd=grid[y*w+x]===1;for(let k=0;k<(nn>.93?3:1);k++){let px=Math.floor(x*res+noise17(x*5+k,y*9)*res*.9),py=Math.floor(y*res+noise17(x*11,y*3+k)*res*.9);(rd||nn>.9?dark:lite).rect(px,py,1,rd||nn<=.9?1:2);}}
   g.fillStyle='rgba(18,28,14,.2)';g.fill(dark);g.fillStyle='rgba(235,240,200,.1)';g.fill(lite);}
  const out={canvas:c,w,h,res,tw,th,e37:true};Object.defineProperty(out,'data',{configurable:true,enumerable:true,get(){let d=c.getContext('2d').getImageData(0,0,tw,th).data;Object.defineProperty(out,'data',{value:d,writable:true,configurable:true,enumerable:true});return d;}});
- terrainCache22.set(z,out);while(terrainCache22.size>18)terrainCache22.delete(terrainCache22.keys().next().value);
+ terrainCache22.set(z,out);groundGen45++;/* tells the cached ground layer a waiting cell is ready */while(terrainCache22.size>18)terrainCache22.delete(terrainCache22.keys().next().value);
  if(hv&&!meshCache31.get(z))meshCache31.set(z,{t:out,w,h,verts:hv});
  return out;}
 terrain22=function(z){let c=terrainCache22.get(z);if(c){terrainCache22.delete(z);terrainCache22.set(z,c);return c;}let job=terrainJobs38.get(z)||terrainGen38(z),r;while(!(r=job.next()).done);terrainJobs38.delete(z);return r.value;};
@@ -191,7 +191,7 @@ function chunkInfo38(z,m){if(m._i38)return m._i38;let {w,h,verts}=m,st=w+1,cw=Ma
  return m._i38={cw,chh,lo,hi};}
 function vattr38(z,m,x,y,cache){let k=y*(m.w+1)+x;if(cache.has(k))return cache.get(k);let st=m.w+1,V=(a,b)=>m.verts[Math.max(0,Math.min(m.h,b))*st+Math.max(0,Math.min(m.w,a))],hh=V(x,y),hx1=V(x+1,y),hx0=V(x-1,y),hy1=V(x,y+1),hy0=V(x,y-1);
  let dzdx=(hx1-hx0)/((Math.min(m.w,x+1))-(Math.max(0,x-1))||1),dzdy=(hy1-hy0)/((Math.min(m.h,y+1))-(Math.max(0,y-1))||1),light=clamp(-(dzdx*.7+dzdy*.3)*1.4,-46,40),gr=Math.max(Math.abs(hx1-hh),Math.abs(hx0-hh),Math.abs(hy1-hh),Math.abs(hy0-hh));
- let rock=smooth31((gr-3.2)/9)*.9;if(rock>0&&roadAt14(z,x,y))rock*=.12;let strata=(Math.floor(hh/11)%2?-9:6)+((hh%11)<1.3?-12:0),nn=(noise17(x*19,y*23)-.5)*10,v=[92+strata+nn+light,87+strata+nn+light,76+strata+nn+light,rock];cache.set(k,v);return v;}
+ let rock=smooth31((gr-3.2)/9)*.9;if(rock>0&&roadAt14(z,x,y))rock*=.12;let strata=(Math.floor(hh/11)%2?-9:6)+((hh%11)<1.3?-12:0),nn=(noise17(x*19,y*23)-.5)*10,v=[92+strata+nn+light,87+strata+nn+light,76+strata+nn+light,rock];/* materials and sun, world/light.js */if(lightLive45)v=lightVertex45(v,dzdx,dzdy,hh,x,y);cache.set(k,v);return v;}
 function rgba38(v){return `rgba(${clamp(v[0]|0,0,255)},${clamp(v[1]|0,0,255)},${clamp(v[2]|0,0,255)},${clamp(v[3],0,1).toFixed(3)})`;}
 function triPath38(g,S0,S1,S2,grow){let cx=(S0.x+S1.x+S2.x)/3,cy=(S0.y+S1.y+S2.y)/3;g.beginPath();[S0,S1,S2].forEach((p,i)=>{let dx=p.x-cx,dy=p.y-cy,l=Math.hypot(dx,dy)||1,x=p.x+dx/l*grow,y=p.y+dy/l*grow;i?g.lineTo(x,y):g.moveTo(x,y);});g.closePath();}
 function triTex38(g,t,S0,S1,S2,u0,v0,u1,v1,u2,v2){let du1=u1-u0,dv1=v1-v0,du2=u2-u0,dv2=v2-v0,det=du1*dv2-du2*dv1;if(!det)return;let sx1=S1.x-S0.x,sy1=S1.y-S0.y,sx2=S2.x-S0.x,sy2=S2.y-S0.y,a=(sx1*dv2-sx2*dv1)/det,c=(sx2*du1-sx1*du2)/det,b=(sy1*dv2-sy2*dv1)/det,d=(sy2*du1-sy1*du2)/det,e=S0.x-a*u0-c*v0,f=S0.y-b*u0-d*v0;
@@ -206,10 +206,7 @@ function chunkTiles38(g,z,m,t,cx,cy,quality){let kx=TW*zoom/2,ky=TH*zoom/2,P=(x,
   if(grade<.12){g.save();g.transform((b.x-a.x)/res,(b.y-a.y)/res,(d.x-a.x)/res,(d.y-a.y)/res,a.x,a.y);g.drawImage(t.canvas,x*res,y*res,res,res,0,0,res+.2,res+.2);g.restore();continue;}
   if(!quality){let ix=((y*res+(res>>1))*t.tw+x*res+(res>>1))*4,col=`rgb(${t.data[ix]},${t.data[ix+1]},${t.data[ix+2]})`;poly([a,b,c],col,col);poly([a,c,d],col,col);continue;}
   triTex38(g,t,a,b,c,x*res,y*res,(x+1)*res,y*res,(x+1)*res,(y+1)*res);triTex38(g,t,a,c,d,x*res,y*res,(x+1)*res,(y+1)*res,x*res,(y+1)*res);
-  let A=vattr38(z,m,x,y,cache),B=vattr38(z,m,x+1,y,cache),C=vattr38(z,m,x+1,y+1,cache),D=vattr38(z,m,x,y+1,cache);triShade38(g,a,b,c,A,B,C);triShade38(g,a,c,d,A,C,D);
-   /* cliff faces read as weathered basalt: the ground texture (8 px a tile) stretched over a 20-80 px rise smeared grass into long green streaks */
-   const rock45=(p,q,r,s)=>{let k=Math.min(.72,(s-16)/36);if(k<=0)return;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(q.x,q.y);g.lineTo(r.x,r.y);g.closePath();g.fillStyle=`rgba(132,127,112,${k.toFixed(3)})`;g.fill();};
-   rock45(a,b,c,Math.max(Math.abs(h1-h0),Math.abs(h3-h1)));rock45(a,c,d,Math.max(Math.abs(h2-h0),Math.abs(h3-h2)));}}
+  let A=vattr38(z,m,x,y,cache),B=vattr38(z,m,x+1,y,cache),C=vattr38(z,m,x+1,y+1,cache),D=vattr38(z,m,x,y+1,cache);triShade38(g,a,b,c,A,B,C);triShade38(g,a,c,d,A,C,D);}}
 function buildChunk38(z,m,t,cx,cy,info){let kx=TW*zoom/2,ky=TH*zoom/2,s=chunkScale38(),x0=cx*CH38,y0=cy*CH38,x1=Math.min(m.w,x0+CH38),y1=Math.min(m.h,y0+CH38),i=cy*info.cw+cx,lo=info.lo[i],hi=info.hi[i];
  let minX=Math.floor(((x0-y1)*kx-3)*s)/s,maxX=(x1-y0)*kx+3,minY=Math.floor(((x0+y0)*ky-hi*zoom-3)*s)/s,maxY=(x1+y1)*ky-lo*zoom+3,cw=Math.ceil((maxX-minX)*s),ch=Math.ceil((maxY-minY)*s);if(cw<1||ch<1||cw*ch>9e6)return null;
  let c=document.createElement('canvas');c.width=cw;c.height=ch;let g=c.getContext('2d');g.setTransform(s,0,0,s,-minX*s,-minY*s);g.imageSmoothingEnabled=true;chunkTiles38(g,z,m,t,cx,cy,true);return {c,x:minX,y:minY,w:cw/s,h:ch/s,px:cw*ch};}
@@ -219,7 +216,11 @@ terrainMesh31=function(z,dx=0,dy=0){if((dx||dy)&&(!terrainCache22.has(z)||!meshC
  let kx=TW*zoom/2,ky=TH*zoom/2,Ox=size.w/2-((cam.x-dx)-(cam.y-dy))*kx,Oy=size.h*.53-((cam.x-dx)+(cam.y-dy))*ky+base*zoom,dp=size.dpr||1,Oxr=Math.round(Ox*dp)/dp,Oyr=Math.round(Oy*dp)/dp,zid=zoneIds38.get(m)||(zoneIds38.set(m,++zoneSeq38),zoneSeq38);
  let vis=[];for(let cy=0;cy<info.chh;cy++)for(let cx=0;cx<info.cw;cx++){let i=cy*info.cw+cx,X0=cx*CH38,Y0=cy*CH38,X1=Math.min(m.w,X0+CH38),Y1=Math.min(m.h,Y0+CH38),L=(X0-Y1)*kx+Ox,R=(X1-Y0)*kx+Ox,T=(X0+Y0)*ky-info.hi[i]*zoom+Oy,B=(X1+Y1)*ky-info.lo[i]*zoom+Oy;if(R<-4||L>size.w+4||B<-4||T>size.h+4)continue;vis.push([cx,cy]);}
  vis.sort((a,b)=>a[0]+a[1]-b[0]-b[1]);
- let ccx=cam.x-dx,ccy=cam.y-dy,want=vis.filter(([cx,cy])=>!chunkLRU38.has(zid+'|'+cx+'|'+cy)).sort((a,b)=>Math.hypot((a[0]+.5)*CH38-ccx,(a[1]+.5)*CH38-ccy)-Math.hypot((b[0]+.5)*CH38-ccx,(b[1]+.5)*CH38-ccy)).slice(0,Math.max(0,budget-chunkBuilt38)),build=new Set(want.map(([cx,cy])=>cx+'|'+cy));
- for(let [cx,cy] of vis){let key=zid+'|'+cx+'|'+cy,e=chunkLRU38.get(key);
+ /* chunks are lit for the current sun step (sunKey45, world/light.js); until a chunk is re-lit its previous step is drawn (never the blocky stand-in) */
+ let sk=sunKey45();if(sk!==sunCur45){sunPrev45=sunCur45;sunCur45=sk;}
+ let ccx=cam.x-dx,ccy=cam.y-dy,want=vis.filter(([cx,cy])=>!chunkLRU38.has(zid+'|'+cx+'|'+cy+'|'+sk)).sort((a,b)=>Math.hypot((a[0]+.5)*CH38-ccx,(a[1]+.5)*CH38-ccy)-Math.hypot((b[0]+.5)*CH38-ccx,(b[1]+.5)*CH38-ccy)).slice(0,Math.max(0,budget-chunkBuilt38)),build=new Set(want.map(([cx,cy])=>cx+'|'+cy));
+ for(let [cx,cy] of vis){let key=zid+'|'+cx+'|'+cy+'|'+sk,e=chunkLRU38.get(key);
   if(e){chunkLRU38.delete(key);chunkLRU38.set(key,e);}else if(build.has(cx+'|'+cy)&&chunkMs45<5){chunkBuilt38++;let t0=performance.now();e=buildChunk38(z,m,t,cx,cy,info);chunkMs45+=performance.now()-t0;if(e){chunkLRU38.set(key,e);chunkPx38+=e.px;while(chunkPx38>14e6&&chunkLRU38.size>1){let k0=chunkLRU38.keys().next().value,e0=chunkLRU38.get(k0);chunkLRU38.delete(k0);chunkPx38-=e0.px;}}}
+  if(!e&&sunPrev45){e=chunkLRU38.get(zid+'|'+cx+'|'+cy+'|'+sunPrev45);if(e)groundMisses45++;}
   if(e)ctx.drawImage(e.c,e.x+Oxr,e.y+Oyr,e.w,e.h);else{groundMisses45++;ctx.save();ctx.translate(Ox,Oy);chunkTiles38(ctx,z,m,t,cx,cy,false);ctx.restore();}}};
+var sunCur45='',sunPrev45='';

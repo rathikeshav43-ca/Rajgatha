@@ -15,5 +15,6 @@ if(typeof tower31==='function'){const towerBefore38=tower31;tower31=function(x,y
 // Trees: cached once, then swayed by skewing the cached image.
 tree=function(x,y){if(viewMode!=='iso'||zone().indoor)return treeBefore37(x,y);let hit=cachedAt38('tree',x+','+y,x,y,[60*zoom,150*zoom,60*zoom,24*zoom],()=>treeBefore37(x,y),900);if(!hit)return treeBefore37(x,y);let {s,a}=hit;if(!env37.ambient){ctx.drawImage(s.c,a.x+s.dx,a.y+s.dy,s.w,s.h);return;}let W=env37.weather?weather37():{wind:.3},k=Math.sin(frameTime/900+x*.9+y*.6)*(.012+W.wind*.035)+Math.sin(frameTime/370+x)*.006*W.wind;ctx.save();ctx.translate(a.x,a.y);ctx.transform(1,0,k,1,0,0);ctx.drawImage(s.c,s.dx,s.dy,s.w,s.h);ctx.restore();};
 // Prefetch runs after each frame within a small time budget.
-const renderBefore38=render;render=function(){let t0=performance.now();renderBefore38();let used=performance.now()-t0;if(viewMode==='iso'&&!zone().indoor)try{prefetch38(Math.max(2,Math.min(8,14-used)));}catch(e){console.warn('prefetch',e);}};
+const renderBefore38=render;render=function(){let t0=performance.now();renderBefore38();let used=performance.now()-t0;/* background terrain for neighbouring cells: a small fixed slice per frame (1.5 ms on phones, up to 4 ms on PC). It used to fill each frame up to 14 ms, keeping a phone's CPU busy (heat, battery) whenever a new cell was being prepared */
+ if(viewMode==='iso'&&!zone().indoor)try{prefetch38(phone45?1.5:Math.max(1,Math.min(4,12-used)));}catch(e){console.warn('prefetch',e);}};
 
